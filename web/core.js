@@ -3894,8 +3894,20 @@ ${blocks.join("\n\n")}`;
 
   function listIdSafe(url) { try { return listIdFrom(url); } catch (e) { return String(url).slice(-14); } }
 
+  // 0.8.6: the Sunday reminder about your goals, from the summary Home keeps (goals_cache): null when nothing's due.
+  // Sunday from 18:00, once a day at most (goal_told), unless the reminder is off (goal_remind).
+  function goalNote(db, now = new Date()) {
+    if (db.get("goal_remind", "1") !== "1" || now.getDay() !== 0 || now.getHours() < 18) return null;
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    if (db.get("goal_told", "") === day) return null;
+    let l = []; try { l = JSON.parse(db.get("goals_cache", "[]")) || []; } catch (e) { return null; }
+    l = l.filter(x => x && x.pace && x.pace !== "done"); if (!l.length) return null;
+    const behind = l.filter(x => /behind/.test(x.pace));
+    db.set("goal_told", day);
+    return { id: hashId("goals" + day), title: behind.length ? `Goals: ${behind.length} behind` : "Goals: on track", text: l.map(x => `${x.name}: ${x.done}/${x.total}, ${x.pace.replace(/ · .*/, "")}`).join(" · "), tab: "home" };
+  }
   const Core = {
-    MEDIA, PROFILES, SECRET_RX, norm, parseYear, mediumFromImdb, mediumFromText, ratio, TitleIndex, Store,
+    goalNote, MEDIA, PROFILES, SECRET_RX, norm, parseYear, mediumFromImdb, mediumFromText, ratio, TitleIndex, Store,
     parseCsv, parseImdbText, importImdbCsv, importFranchiseFile, traktEntries, routeTraktFile, storeTrakt, importTraktZip,
     breathe, jsonParts, BUSY: CONFIG_BUSY, consumed, Exclusion, canonStatus, canonStatusAsync, franchiseProgress, isUnreleased, gameCanon, keepImdbEps, canonFrom, upNext, missingCanon, discrepancies, computeStats,
     recommend, sourceHealth, personWorks, DEVICE_RX, imdbWhy, IMDB_CAUSES, T_FIELDS, resetGql: () => { gqlBlocked = false; }, tmdbPosters, VMap, apiTitles, pageOrApi, gqlInfo, imdbReset: () => { gqlBlocked = false; }, imdbGql, gqlList, gqlRatings, imdbUr, authorizeUrl, exchangeCode, Trakt, traktSync, imdbList, imdbRatings, imdbWatchlist, imdbUserId, listIdFrom, walkTitles, browseTitles, pageExtract, pageProbe, probeFor, TMDB, collectionScan, season0Scan,

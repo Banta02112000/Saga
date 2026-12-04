@@ -293,7 +293,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.8.5";
+  const VERSION = "0.8.6";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -603,6 +603,10 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.8.6", ["Remakes from Wikipedia's list of video game remakes and remasters (a copy is built into the app): a remake you have as a game of its own joins its original (Resident Evil 4 2023 under Resident Evil 4, GoldenEye 007 Reloaded under the 1997 GoldenEye), and listed remakes you don't have are added to the original's versions so it sorts by its first release. Done once on the phone with a copy kept first; it's one step in Changes to your games, with Undo.",
+      "Check your games › Possible remakes says what Wikipedia's list knows: \"Wikipedia: remake\", or \"not among its remakes\" for games that only share a name (Dead Space 2011, Tomb Raider 2013). A remaster is no longer offered as the original of a later game (Modern Warfare Remastered / Modern Warfare 2019).",
+      "Tonight: two series instead of one, series you haven't touched in four months only when nothing else fits, a game from your Next list when nothing is Playing, and Something else to set today's picks aside for 12 hours. Watchlist films without a length (most from IMDb) have it looked up on TMDB, 15 at a time, so a film can be suggested.",
+      "Goals: a notification on Sunday evenings with how they're going (on track or how many behind). Switch it off on the Goals card."]],
     ["0.8.5", ["Remakes are found by name now: \"Resident Evil 2 (2019)\", \"… Remake\" and \"… Remastered\" match their original even when IMDb names them differently, a version is never older than its original, and Find on a game ranks the closest titles first.",
       "Check your games › Possible remakes: games with the same name years apart, with Its remake, Remaster, Re-release or Two different games, or Ask the AI which are remakes (or copy and paste) and untick what it got wrong. Reboots like God of War (2018) stay apart unless you join them.",
       "Tonight on Home: tap 30 min, 1 h, 2 h or 3 h+ and get a run of episodes of the series you're watching, a watchlist film that fits, a session of the game you're playing and pages of your book.",
@@ -5072,6 +5076,14 @@
         }
         db.set("fix_mergelist_v1", "1"); db.flush();
       }
+      // 0.8.6: Wikipedia's list of remakes and remasters: the ones you have as games join their original, the others are
+      // added to its versions. Once, a copy kept first; one step in Changes to your games, with Undo.
+      if (!db.get("fix_remakes_wiki_v1") && globalThis.GAME_REMAKES && (!navigator.webdriver || window.__wantMerge)) {
+        try { snapshot("before Saga applied Wikipedia's list of remakes (0.8.6)"); } catch (e) { return; }
+        const r = games.applyKnownRemakes(); games.save(); db.set("fix_remakes_wiki_v1", "1"); db.flush(); changed("games");
+        if (r && (r.joined || r.added)) logIt(`From Wikipedia's list of remakes: ${fmt(r.joined)} joined to their original, ${fmt(r.added)} versions added`);
+        if (ui.sec === "games") render();
+      }
       if (navigator.webdriver || !Native.native || db.get("fix_steamshared_v1")) return;
       const st = await GC.fixSharedSteam(games, Native.http);
       db.set("fix_steamshared_v1", "1"); db.flush();
@@ -5123,5 +5135,5 @@
   const last = parseFloat(db.get("last_sync", "0")) || 0;
   const hasSources = db.get("username") || db.get("imdb_user") || db.get("canon_urls") || db.get("imdb_lists");
   if (db.get("auto_sync") === "1" && hasSources && Date.now() / 1000 - last > AUTO_SYNC_HOURS * 3600) { db.set("sync_open", "0"); doSync(); db.set("sync_open", "1"); }
-  window.__app = { secOn, viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
+  window.__app = { secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
 })();

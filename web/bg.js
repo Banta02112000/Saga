@@ -24,6 +24,8 @@
     if (db.get("bg_enabled", "1") !== "1") return "background checks are off";
     const { report, notes } = await C.backgroundRun(db, http);
     for (const n of notes) A.notify(n.id, n.title, n.text, n.tab || "home");
+    // 0.8.6: how your goals are going, Sunday evenings
+    try { const g = C.goalNote(db); if (g) A.notify(g.id, g.title, g.text, g.tab); } catch (e) { /* next run */ }
     db.flush();
     return report + await website(db) + await library(db) + releases() + await books() + await games(db);
   }

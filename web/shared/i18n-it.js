@@ -1382,7 +1382,15 @@ window.BANTA_IT = {
 "Films for Letterboxd (.csv)": "Film per Letterboxd (.csv)",
 "Games (.csv)": "Giochi (.csv)",
 "Files other sites import. Letterboxd: Settings › Import & Export › Import your data, pick the file. Games: a CSV with title, platform, status, rating, finished date and hours, for Backloggd, HowLongToBeat or a spreadsheet.": "File che altri siti importano. Letterboxd: Settings › Import & Export › Import your data, scegli il file. Giochi: un CSV con titolo, piattaforma, stato, voto, data di fine e ore, per Backloggd, HowLongToBeat o un foglio di calcolo.",
-"Nothing to export": "Niente da esportare"
+"Nothing to export": "Niente da esportare",
+"Listed by Wikipedia": "Nell'elenco di Wikipedia",
+"Apply Wikipedia's list": "Applica l'elenco di Wikipedia",
+"not among its remakes on Wikipedia": "non è tra i suoi remake su Wikipedia",
+"Something else": "Altro",
+"Looking up how long your watchlist films are…": "Cerco quanto durano i film della tua watchlist…",
+"Weekly reminder on": "Promemoria settimanale attivo",
+"Weekly reminder off": "Promemoria settimanale spento",
+"A notification on Sunday evenings with how your goals are going": "Una notifica la domenica sera con l'andamento dei tuoi obiettivi"
 };
 window.BANTA_IT_PAT = [
 [
@@ -2608,5 +2616,29 @@ window.BANTA_IT_PAT = [
 [
 "(.+) · on your watchlist",
 "$1 · nella tua watchlist"
+],
+[
+"Remakes and remasters from Wikipedia's list of them\\. The ones you have as games of their own join their original; (\\d+) more listed versions are added to their original, so it sorts by its first release\\.",
+"Remake e remaster dall'elenco di Wikipedia. Quelli che hai come giochi a sé si uniscono al loro originale; altre $1 versioni elencate vengono aggiunte al loro originale, così si ordina per la prima uscita."
+],
+[
+"Remakes and remasters from Wikipedia's list of them\\. The ones you have as games of their own join their original\\.",
+"Remake e remaster dall'elenco di Wikipedia. Quelli che hai come giochi a sé si uniscono al loro originale."
+],
+[
+"(remake|remaster) of (.+) \\((\\d+|\\?)\\)",
+"$1 di $2 ($3)"
+],
+[
+"Wikipedia: (remake|remaster)",
+"Wikipedia: $1"
+],
+[
+"(\\d[\\d,.]*) joined, (\\d[\\d,.]*) versions added \\(Changes › Undo\\)",
+"$1 uniti, $2 versioni aggiunte (Modifiche › Annulla)"
+],
+[
+"(.+) · on your Next list",
+"$1 · nella tua lista Prossimo da giocare"
 ]
 ];

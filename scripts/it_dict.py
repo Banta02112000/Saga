@@ -808,3 +808,18 @@ P += [
   (rf"a (.+) session · about (.+) to finish", "una sessione di $1 · circa $2 per finire"), (r"a (.+) session", "una sessione di $1"),
   (rf"about {N} pages · {N} left", "circa $1 pagine · $2 rimaste"), (rf"about {N} pages", "circa $1 pagine"), (r"(.+) · on your watchlist", "$1 · nella tua watchlist"),
 ]
+# 0.8.6
+D.update({
+  "Listed by Wikipedia": "Nell'elenco di Wikipedia", "Apply Wikipedia's list": "Applica l'elenco di Wikipedia",
+  "not among its remakes on Wikipedia": "non è tra i suoi remake su Wikipedia", "Something else": "Altro",
+  "Looking up how long your watchlist films are…": "Cerco quanto durano i film della tua watchlist…",
+  "Weekly reminder on": "Promemoria settimanale attivo", "Weekly reminder off": "Promemoria settimanale spento",
+  "A notification on Sunday evenings with how your goals are going": "Una notifica la domenica sera con l'andamento dei tuoi obiettivi",
+})
+P += [
+  (r"Remakes and remasters from Wikipedia's list of them\. The ones you have as games of their own join their original; (\d+) more listed versions are added to their original, so it sorts by its first release\.", "Remake e remaster dall'elenco di Wikipedia. Quelli che hai come giochi a sé si uniscono al loro originale; altre $1 versioni elencate vengono aggiunte al loro originale, così si ordina per la prima uscita."),
+  (r"Remakes and remasters from Wikipedia's list of them\. The ones you have as games of their own join their original\.", "Remake e remaster dall'elenco di Wikipedia. Quelli che hai come giochi a sé si uniscono al loro originale."),
+  (r"(remake|remaster) of (.+) \((\d+|\?)\)", "$1 di $2 ($3)"), (r"Wikipedia: (remake|remaster)", "Wikipedia: $1"),
+  (rf"{N} joined, {N} versions added \(Changes › Undo\)", "$1 uniti, $2 versioni aggiunte (Modifiche › Annulla)"),
+  (r"(.+) · on your Next list", "$1 · nella tua lista Prossimo da giocare"),
+]

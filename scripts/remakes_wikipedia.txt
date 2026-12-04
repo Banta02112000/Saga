@@ -1,0 +1,441 @@
+# Original | year | Remake or remaster | year | kind (remake/remaster). One game to one game only: collections and
+# compilations (HD Collection, Trilogy, All-Stars, 1 + 2…) are left out. From Wikipedia's "List of video game remakes
+# and remasters" (CC BY-SA 4.0), read 2026-12-04. Build web/remakes-data.js with scripts/gen_remakes.py.
+1942|1984|1942: Joint Strike|2008|remake
+A Boy and His Blob: Trouble on Blobolonia|1989|A Boy and His Blob|2009|remake
+Ace Combat 2|1997|Ace Combat: Assault Horizon Legacy|2011|remake
+ActRaiser|1990|ActRaiser: Renaissance|2021|remake
+Age of Empires|1997|Age of Empires: Definitive Edition|2018|remaster
+Age of Empires II|1999|Age of Empires II: HD Edition|2013|remaster
+Age of Empires II|1999|Age of Empires II: Definitive Edition|2019|remaster
+Age of Mythology|2002|Age of Mythology: Extended Edition|2014|remaster
+Age of Empires III|2005|Age of Empires III: Definitive Edition|2020|remaster
+Alan Wake|2010|Alan Wake Remastered|2021|remaster
+Alex Kidd in Miracle World|1987|Alex Kidd in Miracle World DX|2021|remake
+Alien Syndrome|1987|Sega Ages 2500 Vol. 14: Alien Syndrome|2004|remake
+Ankh: The Tales of Mystery|1998|Ankh|2005|remake
+Another World|1991|Another World – 20th Anniversary Edition|2011|remaster
+Archon: The Light and the Dark|1983|Archon Classic|2010|remake
+Arkanoid|1986|Arkanoid Live!|2009|remake
+Assassin's Creed III|2012|Assassin's Creed III Remastered|2019|remaster
+Assassin's Creed III: Liberation|2012|Assassin's Creed: Liberation HD|2014|remaster
+Assassin's Creed III: Liberation|2012|Assassin's Creed III: Liberation Remastered|2019|remaster
+Assassin's Creed IV: Black Flag|2013|Assassin's Creed Black Flag Resynced|2026|remake
+Assassin's Creed Rogue|2014|Assassin's Creed Rogue Remastered|2018|remaster
+Assault Suit Leynos|1990|Assault Suit Leynos|2015|remake
+Asterix & Obelix XXL|2003|Asterix & Obelix XXL Romastered|2020|remaster
+Asterix & Obelix XXL 2: Mission: Las Vegum|2006|Asterix & Obelix XXL 2|2018|remaster
+Balloon Fight|1985|Tingle's Balloon Fight|2007|remake
+Banjo-Kazooie|1998|Banjo-Kazooie|2008|remaster
+Banjo-Tooie|2000|Banjo-Tooie|2009|remaster
+Banshee's Last Cry|1994|Kamaitachi no Yoru: Rinne Saisei|2017|remake
+Battletoads|1991|Battletoads|2020|remake
+Battlezone|1998|Battlezone 98 Redux|2016|remaster
+Beyond Good & Evil|2003|Beyond Good & Evil HD|2011|remaster
+Bionic Commando|1988|Bionic Commando Rearmed|2008|remake
+BioShock|2007|BioShock Remastered|2016|remaster
+BioShock 2|2010|BioShock 2 Remastered||remaster
+Black Belt|1986|Sega Ages 2500 Vol. 11: Hokuto no Ken|2004|remake
+Blade Runner|1997|Blade Runner Enhanced Edition|2022|remaster
+Blood|1997|Blood: Fresh Supply|2019|remaster
+Braid|2008|Braid Anniversary Edition|2024|remaster
+Broken Sword: The Shadow of the Templars|1996|Broken Sword: Shadow of the Templars – The Director's Cut|2009|remake
+Broken Sword II: The Smoking Mirror|1997|Broken Sword II: The Smoking Mirror – Remastered|2010|remaster
+Bubble Bobble|1986|Bubble Bobble: Old and New|2003|remake
+Bully|2006|Bully: Scholarship Edition|2008|remaster
+Bully|2006|Bully: Anniversary Edition|2016|remaster
+Burnout Paradise|2008|Burnout Paradise Remastered|2018|remaster
+Call of Duty 4: Modern Warfare|2007|Call of Duty: Modern Warfare Remastered|2016|remaster
+Call of Duty: Modern Warfare 2|2009|Call of Duty: Modern Warfare 2 Campaign Remastered|2020|remaster
+Castlevania|1986|Castlevania Chronicles|1993|remake
+Castlevania: Lords of Shadow – Mirror of Fate|2013|Castlevania: Lords of Shadow – Mirror of Fate HD|2013|remaster
+Castlevania: Rondo of Blood|1993|Castlevania: The Dracula X Chronicles|2007|remake
+Castlevania: The Adventure|1989|Castlevania: The Adventure ReBirth|2009|remake
+Castle of Illusion Starring Mickey Mouse|1990|Castle of Illusion Starring Mickey Mouse|2013|remake
+Catherine|2011|Catherine: Full Body|2019|remake
+Cave Story|2004|Cave Story 3D|2011|remake
+Cave Story|2004|Cave Story+|2011|remaster
+Centipede|1980|Centipede|1998|remake
+Chaos;Head|2008|Chaos;Head NoAH|2009|remaster
+Chrono Cross|1999|Chrono Cross: The Radical Dreamers Edition|2022|remaster
+Commandos 2: Men of Courage|2001|Commandos 2: HD Remaster|2020|remaster
+Commandos 3: Destination Berlin|2003|Commandos 3: HD Remaster|2022|remaster
+Conker's Bad Fur Day|2001|Conker: Live & Reloaded|2005|remake
+Constructor|1997|Constructor|2017|remaster
+Cossacks: European Wars|2001|Cossacks 3|2016|remake
+Cotton: Fantastic Night Dreams|1991|Cotton Reboot!|2021|remake
+Counter-Strike|1999|Counter-Strike: Source|2004|remake
+Crash Team Racing|1999|Crash Team Racing Nitro-Fueled|2019|remake
+Crisis Core: Final Fantasy VII|2007|Crisis Core: Final Fantasy VII Reunion|2022|remaster
+Daikoukai Jidai IV: Porto Estado|1999|Uncharted Waters IV: Rota Nova|2006|remake
+Danganronpa 2: Goodbye Despair|2012|Danganronpa 2×2|2026|remake
+Dark Souls|2011|Dark Souls: Remastered|2018|remaster
+Dark Souls II|2014|Dark Souls II: Scholar of the First Sin|2015|remaster
+Darksiders|2010|Darksiders: Warmastered Edition|2016|remaster
+Darksiders II|2012|Darksiders II: Deathinitive Edition|2015|remaster
+Day of Defeat|2003|Day of Defeat: Source|2005|remake
+Day of the Tentacle|1993|Day of the Tentacle Remastered|2016|remaster
+Dead or Alive 2|1999|Dead or Alive Ultimate|2004|remake
+Dead Rising|2006|Dead Rising Deluxe Remaster|2024|remaster
+Dead Space|2008|Dead Space|2023|remake
+Death Rally|1996|Death Rally|2011|remake
+Defender|1981|Defender|2002|remake
+Defender of the Crown|1986|Robin Hood: Defender of the Crown|2003|remake
+Demon's Souls|2009|Demon's Souls|2020|remake
+Destroy All Humans!|2005|Destroy All Humans!|2020|remake
+Destroy All Humans! 2|2006|Destroy All Humans! 2: Reprobed|2022|remake
+Devil May Cry 4|2008|Devil May Cry 4: Special Edition|2015|remaster
+Diablo II|2000|Diablo II: Resurrected|2021|remaster
+Diddy Kong Racing|1997|Diddy Kong Racing DS|2007|remake
+Dinosaur|1990|Dinosaur Resurrection|2002|remake
+DmC: Devil May Cry|2013|DmC: Definitive Edition|2015|remaster
+Doom 3|2004|Doom 3: BFG Edition|2012|remaster
+Donkey Kong Country Returns|2010|Donkey Kong Country Returns HD|2025|remaster
+Double Dragon|1987|Double Dragon Advance|2003|remake
+Double Dragon II: The Revenge|1988|Double Dragon II: Wander of the Dragons|2013|remake
+Dragon Quest III|1988|Dragon Quest III|1996|remake
+Dragon Quest III|1988|Dragon Quest III|2000|remake
+Dragon Quest III|1988|Dragon Quest III HD-2D Remake|2024|remake
+Dragon Quest IV|1990|Dragon Quest IV|2001|remake
+Dragon Quest IV|1990|Dragon Quest IV: Chapters of the Chosen|2007|remake
+Dragon Quest V|1992|Dragon Quest V: Tenkū no Hanayome|2004|remake
+Dragon Quest V|1992|Dragon Quest V: Hand of the Heavenly Bride|2008|remake
+Dragon Quest VI|1995|Dragon Quest VI: Realms of Revelation|2010|remake
+Dragon Quest VII|2000|Dragon Quest VII: Fragments of the Forgotten Past|2013|remake
+Dragon Quest VII|2000|Dragon Quest VII Reimagined|2026|remake
+DuckTales|1989|DuckTales: Remastered|2013|remake
+Duke Nukem 3D|1996|Duke Nukem 3D 20th Anniversary World Tour|2016|remaster
+Dune II|1992|Dune 2000|1998|remake
+Earthworm Jim|1994|Earthworm Jim HD|2010|remake
+Epic Mickey|2010|Epic Mickey: Rebrushed|2024|remake
+Fahrenheit|2005|Fahrenheit: Indigo Prophecy Remastered|2016|remaster
+Famicom Detective Club: The Missing Heir|1988|Famicom Detective Club: The Missing Heir|2021|remake
+Famicom Detective Club: The Girl Who Stands Behind|1989|Famicom Detective Club: The Girl Who Stands Behind|1998|remake
+Famicom Detective Club: The Girl Who Stands Behind|1989|Famicom Detective Club: The Girl Who Stands Behind|2021|remake
+Fantasy Zone|1986|Sega Ages 2500 Vol. 3: Fantasy Zone|2003|remake
+Far Cry 3|2012|Far Cry 3: Classic Edition|2018|remaster
+Far Cry 3: Blood Dragon|2013|Far Cry 3: Blood Dragon Classic Edition|2021|remaster
+Fatal Frame II: Crimson Butterfly|2003|Project Zero 2: Wii Edition|2012|remake
+Fatal Frame II: Crimson Butterfly|2003|Fatal Frame II: Crimson Butterfly Remake|2026|remake
+Fatal Frame: Maiden of Black Water|2014|Fatal Frame: Maiden of Black Water|2021|remaster
+Fatal Frame: Mask of the Lunar Eclipse|2008|Fatal Frame: Mask of the Lunar Eclipse|2023|remaster
+Final Fantasy|1987|Final Fantasy|2000|remake
+Final Fantasy|1987|Final Fantasy Origins|2002|remake
+Final Fantasy|1987|Final Fantasy: Anniversary Edition|2007|remake
+Final Fantasy|1987|Final Fantasy Pixel Remaster|2021|remaster
+Final Fantasy II|1988|Final Fantasy II|2001|remake
+Final Fantasy II|1988|Final Fantasy II: Anniversary Edition|2007|remake
+Final Fantasy II|1988|Final Fantasy II Pixel Remaster|2021|remaster
+Final Fantasy III|1990|Final Fantasy III|2006|remake
+Final Fantasy III|1990|Final Fantasy III Pixel Remaster|2021|remaster
+Final Fantasy IV|1991|Final Fantasy IV|2002|remake
+Final Fantasy IV|1991|Final Fantasy IV Advance|2005|remake
+Final Fantasy IV|1991|Final Fantasy IV|2007|remake
+Final Fantasy IV|1991|Final Fantasy IV Pixel Remaster|2021|remaster
+Final Fantasy IV: The After Years|2008|Final Fantasy IV: The After Years|2013|remake
+Final Fantasy V|1992|Final Fantasy V|2013|remake
+Final Fantasy V|1992|Final Fantasy V Pixel Remaster|2021|remaster
+Final Fantasy VI|1994|Final Fantasy VI|2014|remake
+Final Fantasy VI|1994|Final Fantasy VI Pixel Remaster|2022|remaster
+Final Fantasy VII|1997|Final Fantasy VII Remake|2020|remake
+Final Fantasy VIII|1999|Final Fantasy VIII Remastered|2019|remaster
+Final Fantasy IX|2000|Final Fantasy IX|2016|remaster
+Final Fantasy XII|2006|Final Fantasy XII: The Zodiac Age|2017|remaster
+Final Fantasy XV|2016|Final Fantasy XV: Pocket Edition|2018|remake
+Final Fantasy Tactics|1997|Final Fantasy Tactics: The War of the Lions|2007|remake
+Final Fantasy Tactics|1997|Final Fantasy Tactics: The Ivalice Chronicles|2025|remaster
+Final Fantasy Crystal Chronicles|2003|Final Fantasy Crystal Chronicles: Remastered Edition|2020|remaster
+Final Fantasy Type-0|2011|Final Fantasy Type-0 HD|2015|remaster
+Final Fantasy Adventure|1991|Sword of Mana|2003|remake
+Final Fantasy Adventure|1991|Adventures of Mana|2016|remake
+Final Fantasy Legend II|1990|SaGa 2 Hihō Densetsu: Goddess of Destiny|2009|remake
+Final Fantasy Legend III|1991|SaGa 3 Jikū no Hasha: Shadow or Light|2011|remake
+Final Fantasy Fables: Chocobo's Dungeon|2007|Chocobo's Mystery Dungeon Every Buddy!|2019|remaster
+Fire Emblem: Shadow Dragon and the Blade of Light|1990|Fire Emblem: Shadow Dragon|2008|remake
+Fire Emblem: Mystery of the Emblem|1994|Fire Emblem: New Mystery of the Emblem|2010|remake
+Fire Emblem Gaiden|1992|Fire Emblem Echoes: Shadows of Valentia|2017|remake
+Flashback|1992|Flashback|2013|remake
+Forsaken|1998|Forsaken Remastered|2018|remaster
+Frogger|1981|Frogger: He's Back!|1997|remake
+Frozen Synapse|2011|Frozen Synapse Prime|2014|remake
+Full Throttle|1995|Full Throttle Remastered|2017|remaster
+Gabriel Knight: Sins of the Fathers|1993|Gabriel Knight: Sins of the Fathers 20th Anniversary Edition|2014|remake
+Gears of War|2006|Gears of War: Ultimate Edition|2015|remaster
+God of War III|2010|God of War III Remastered|2015|remaster
+Gods|1991|Gods Remastered|2018|remaster
+Gothic|2001|Gothic 1 Remake|2026|remake
+Gold Rush!|1988|Gold Rush! Anniversary|2014|remake
+GoldenEye 007|1997|GoldenEye 007|2010|remake
+GoldenEye 007|2010|GoldenEye 007: Reloaded|2011|remaster
+Grandia|1997|Grandia HD Remaster|2019|remaster
+Grandia II|2000|Grandia II HD Remaster|2015|remaster
+Gravity Rush|2012|Gravity Rush Remastered|2015|remaster
+Grim Fandango|1998|Grim Fandango Remastered|2015|remaster
+Guardian Heroes|1996|Guardian Heroes|2011|remaster
+Halo: Combat Evolved|2001|Halo: Combat Evolved Anniversary|2011|remake
+Halo Wars|2009|Halo Wars: Definitive Edition|2016|remaster
+Hard Reset|2011|Hard Reset Redux|2016|remaster
+Haunted Castle|1987|Haunted Castle Revisited|2024|remake
+Head Over Heels|1987|Head Over Heels|2003|remake
+Heroes of Might and Magic III|1999|Heroes of Might and Magic III – HD Edition|2015|remaster
+The House of the Dead|1996|The House of the Dead: Remake|2022|remake
+The House of the Dead 2|1998|The House of the Dead 2: Remake|2025|remake
+Icewind Dale|2000|Icewind Dale: Enhanced Edition|2014|remaster
+Jagged Alliance 2|1999|Jagged Alliance: Back in Action|2012|remake
+Jetpac|1983|Jetpac Refuelled|2007|remake
+Joe & Mac|1991|New Joe & Mac: Caveman Ninja|2022|remake
+The Journeyman Project|1993|The Journeyman Project: Pegasus Prime|2014|remake
+Kamaitachi no Yoru ×3|2006|Kamaitachi no Yoru ×3|2024|remaster
+Karateka|1984|Karateka|2012|remake
+The King of Fighters '94|1994|The King of Fighters '94 Re-Bout|2004|remake
+The King of Fighters '98|1998|The King of Fighters '98: Ultimate Match|2009|remake
+The King of Fighters 2002|2002|The King of Fighters 2002 Unlimited Match|2009|remake
+Kingdom Hearts: Chain of Memories|2004|Kingdom Hearts Re:Chain of Memories|2007|remake
+Kingdom Hearts Coded|2008|Kingdom Hearts Re:coded|2010|remake
+Kingdoms of Amalur: Reckoning|2012|Kingdoms of Amalur: Re-Reckoning|2020|remaster
+Kingpin: Life of Crime|1999|Kingpin: Reloaded|2023|remaster
+Killing Time|1995|Killing Time: Resurrected|2024|remaster
+King's Quest I|1984|King's Quest I: Quest for the Crown|1990|remake
+King's Quest II|1985|King's Quest II: Romancing the Stones|2002|remake
+King's Quest III|1986|King's Quest III: To Heir Is Human|2006|remake
+Kirby's Adventure|1993|Kirby: Nightmare in Dream Land|2002|remake
+Kirby's Return to Dream Land|2011|Kirby's Return to Dream Land Deluxe|2023|remake
+Kirby's Star Stacker|1997|Kirby's Super Star Stacker|1998|remaster
+Kirby Super Star|1996|Kirby Super Star Ultra|2008|remake
+Klonoa: Door to Phantomile|1997|Klonoa|2008|remake
+Layers of Fear|2016|Layers of Fear|2023|remake
+Leisure Suit Larry in the Land of the Lounge Lizards|1987|Leisure Suit Larry in the Land of the Lounge Lizards|1991|remake
+Leisure Suit Larry in the Land of the Lounge Lizards|1987|Leisure Suit Larry: Reloaded|2013|remake
+Legend of Mana|1999|Legend of Mana|2021|remaster
+Lemmings|1991|Lemmings|2006|remake
+Lone Survivor|2012|Super Lone Survivor|2022|remake
+Lode Runner|1983|Lode Runner: The Legend Returns|1994|remake
+Luigi's Mansion|2001|Luigi's Mansion|2018|remake
+Luigi's Mansion: Dark Moon|2013|Luigi's Mansion 2 HD|2024|remaster
+Lufia II: Rise of the Sinistrals|1995|Lufia: Curse of the Sinistrals|2010|remake
+Lunar: The Silver Star|1992|Lunar: Silver Star Story Complete|1996|remake
+Lunar: The Silver Star|1992|Lunar Legend|2002|remake
+Lunar: The Silver Star|1992|Lunar: Silver Star Harmony|2009|remake
+Lunar: Eternal Blue|1994|Lunar 2: Eternal Blue Complete|1998|remake
+La Abadía del Crimen|1987|The Abbey of Crime: Extensum|2016|remake
+La-Mulana|2005|La-Mulana|2011|remake
+Mafia|2002|Mafia: Definitive Edition|2020|remake
+Mafia II|2010|Mafia II: Definitive Edition|2020|remaster
+Mafia III|2016|Mafia III: Definitive Edition|2020|remaster
+Mario vs. Donkey Kong|2004|Mario vs. Donkey Kong|2024|remake
+Mario & Luigi: Bowser's Inside Story|2009|Mario & Luigi: Bowser's Inside Story + Bowser Jr's Journey|2018|remake
+Mario & Luigi: Superstar Saga|2003|Mario & Luigi: Superstar Saga + Bowser's Minions|2017|remake
+Mario Bros.|1983|Kaettekita Mario Bros|1988|remake
+Mario Power Tennis|2004|New Play Control! Mario Power Tennis|2009|remake
+Marvel's Spider-Man|2018|Marvel's Spider-Man Remastered|2020|remaster
+MediEvil|1998|MediEvil|2019|remake
+Mega Man|1987|Mega Man Powered Up|2006|remake
+Mega Man X|1993|Mega Man Maverick Hunter X|2005|remake
+Metal Gear Solid|1998|Metal Gear Solid: The Twin Snakes|2004|remake
+Metal Gear Solid 3: Snake Eater|2004|Metal Gear Solid Delta: Snake Eater|2025|remake
+Metro 2033|2010|Metro 2033 Redux|2014|remaster
+Metro: Last Light|2013|Metro: Last Light Redux|2014|remaster
+Metroid|1986|Metroid: Zero Mission|2004|remake
+Metroid II: Return of Samus|1991|Metroid: Samus Returns|2017|remake
+Metroid Prime|2002|Metroid Prime Remastered|2023|remaster
+Missile Command|1980|Missile Command 3D|1995|remake
+Monkey Island 2: LeChuck's Revenge|1991|Monkey Island 2 Special Edition: LeChuck's Revenge|2010|remake
+Monster World IV|1994|Wonder Boy: Asha in Monster World|2021|remake
+Myst|1993|Myst: Masterpiece Edition|1999|remaster
+Myst|1993|Myst|2020|remake
+Nancy Drew: Secrets Can Kill|1998|Nancy Drew: Secrets Can Kill Remastered|2010|remaster
+Need for Speed: Hot Pursuit|2010|Need for Speed: Hot Pursuit Remastered|2020|remaster
+Nemesis 2|1987|Nemesis '90 Kai|1993|remake
+No More Heroes|2007|No More Heroes: Heroes' Paradise|2010|remake
+NieR Replicant|2010|NieR Replicant ver.1.22474487139…|2021|remaster
+Nights into Dreams|1996|Nights into Dreams|2008|remake
+Ninja Gaiden Black|2005|Ninja Gaiden Sigma|2007|remake
+Ninja Gaiden II|2008|Ninja Gaiden Sigma 2|2009|remake
+Oddworld: Abe's Oddysee|1997|Oddworld: New 'n' Tasty!|2014|remake
+Oddworld: Abe's Exoddus|1998|Oddworld: Soulstorm|2021|remake
+Oddworld: Munch's Oddysee|2001|Oddworld: Munch's Oddysee HD|2012|remaster
+Oddworld: Stranger's Wrath|2005|Oddworld: Stranger's Wrath HD|2011|remaster
+Odin Sphere|2007|Odin Sphere Leifthrasir|2016|remake
+Ōkami|2006|Ōkami HD|2012|remaster
+Onimusha: Warlords|2001|Onimusha: Warlords|2019|remaster
+Outcast|1999|Outcast 1.1|2014|remaster
+Outcast|1999|Outcast: Second Contact|2017|remake
+Pac-Man World|1999|Pac-Man World: Re-Pac|2022|remaster
+Paper Mario: The Thousand-Year Door|2004|Paper Mario: The Thousand-Year Door|2024|remake
+PaRappa the Rapper|1996|PaRappa the Rapper Remastered|2017|remaster
+Panzer Dragoon|1995|Panzer Dragoon: Remake|2020|remake
+Perfect Dark|2000|Perfect Dark|2010|remake
+Persona 2: Innocent Sin|1999|Persona 2: Innocent Sin|2011|remake
+Persona 2: Eternal Punishment|2000|Persona 2: Eternal Punishment|2012|remake
+Persona 3|2006|Persona 3 Portable|2009|remaster
+Persona 3|2006|Persona 3 Reload|2024|remake
+Persona 4|2008|Persona 4 Golden|2012|remaster
+Persona 4|2008|Persona 4 Revival|2027|remake
+Persona 5|2016|Persona 5 Royal|2019|remaster
+Pharaoh|1999|Pharaoh: A New Era|2023|remake
+Planescape: Torment|1999|Planescape: Torment – Enhanced Edition|2017|remaster
+PO'ed|1995|PO'ed: Definitive Edition|2024|remaster
+Pokémon Diamond and Pearl|2006|Pokémon Brilliant Diamond and Shining Pearl|2021|remake
+Pokémon Gold and Silver|1999|Pokémon HeartGold and SoulSilver|2009|remake
+Pokémon Red and Blue|1996|Pokémon FireRed and LeafGreen|2004|remake
+Pokémon Yellow|1998|Pokémon: Let's Go, Pikachu! and Let's Go, Eevee!|2018|remake
+Pokémon Ruby and Sapphire|2002|Pokémon Omega Ruby and Alpha Sapphire|2014|remake
+Police Quest: In Pursuit of the Death Angel|1987|Police Quest: In Pursuit of the Death Angel|1992|remake
+Postal|1997|Postal: Redux|2014|remaster
+PowerSlave|1996|PowerSlave Exhumed|2022|remaster
+Praetorians|2003|Praetorians: HD Remaster|2020|remaster
+Prince of Persia|1989|Prince of Persia Classic|2007|remake
+Quake|1996|Quake Remastered|2021|remaster
+Quake II|1997|Quake II Remastered|2023|remaster
+Quest for Glory: So You Want to Be a Hero|1989|Quest for Glory I: So You Want To Be A Hero|1992|remake
+Quest for Glory II: Trial By Fire|1990|Quest for Glory II Remake|2008|remake
+Revelations: Persona|1996|Shin Megami Tensei: Persona|2009|remake
+R-Type|1987|R-Type Dimensions|2009|remake
+Radiant Silvergun|1998|Radiant Silvergun|2011|remaster
+Ratchet & Clank|2002|Ratchet & Clank|2016|remake
+Rayman 3: Hoodlum Havoc|2003|Rayman 3 HD|2012|remaster
+Rayman Legends|2013|Rayman Legends Retold|2026|remake
+Realms of Arkania: Blade of Destiny|1992|Realms of Arkania: Blade of Destiny|2013|remake
+Resident Evil|1996|Resident Evil|2002|remake
+Resident Evil|1996|Resident Evil: Deadly Silence|2006|remake
+Resident Evil|1996|Resident Evil HD|2015|remaster
+Resident Evil 2|1998|Resident Evil 2|2019|remake
+Resident Evil 3: Nemesis|1999|Resident Evil 3|2020|remake
+Resident Evil – Code: Veronica|2000|Resident Evil: Code Veronica X HD|2011|remaster
+Resident Evil – Code: Veronica|2000|Resident Evil Veronica|2027|remake
+Resident Evil Zero|2002|Resident Evil 0|2016|remaster
+Resident Evil 4|2005|Resident Evil 4 HD|2011|remaster
+Resident Evil 4|2005|Resident Evil 4 Ultimate HD Edition|2014|remaster
+Resident Evil 4|2005|Resident Evil 4|2023|remake
+Resonance of Fate|2010|Resonance of Fate 4K/HD Edition|2018|remaster
+Rez|2001|Rez HD|2008|remaster
+Rez|2001|Rez Infinite|2016|remaster
+Rise of the Triad: Dark War|1995|Rise of the Triad: Ludicrous Edition|2023|remaster
+Rise of the Triad: Dark War|1995|Rise of the Triad|2013|remake
+Riven|1997|Riven|2024|remake
+River City Ransom|1989|River City Ransom EX|2004|remake
+Romancing SaGa|1992|Romancing SaGa: Minstrel Song|2005|remake
+Romancing SaGa|1992|Romancing SaGa: Minstrel Song Remastered|2022|remaster
+Romancing SaGa 2|1993|Romancing SaGa 2|2016|remaster
+Romancing SaGa 3|1995|Romancing SaGa 3|2019|remaster
+Rome: Total War|2004|Total War: Rome Remastered|2021|remaster
+Rygar|1986|Rygar: The Legendary Adventure|2002|remake
+Ryū ga Gotoku Ishin!|2014|Like a Dragon: Ishin!|2023|remake
+SaGa Frontier|1997|SaGa Frontier Remastered|2021|remaster
+Sam & Max Save the World|2006|Sam & Max Save the World Remastered|2020|remaster
+Sam & Max Beyond Time and Space|2007|Sam & Max Beyond Time and Space Remastered|2021|remaster
+Sam & Max: The Devil's Playhouse|2010|Sam & Max: The Devil's Playhouse Remastered|2024|remaster
+Secret of Mana|1993|Secret of Mana|2018|remake
+The Secret of Monkey Island|1990|The Secret of Monkey Island: Special Edition|2009|remake
+Sensible World of Soccer '96/'97|1996|Sensible World of Soccer|2007|remake
+Serious Sam: The First Encounter|2001|Serious Sam HD: The First Encounter|2009|remake
+Serious Sam: The Second Encounter|2002|Serious Sam HD: The Second Encounter|2010|remake
+The Settlers II|1996|The Settlers II (10th Anniversary)|2006|remake
+Shadow Man|1999|Shadow Man Remastered|2021|remaster
+Shadow of the Beast|1989|Shadow of the Beast|2016|remake
+Shadow of the Colossus|2005|Shadow of the Colossus|2018|remake
+Shadow of the Ninja|1990|Shadow of the Ninja Reborn|2024|remake
+Shadow Warrior|1997|Shadow Warrior Classic Redux|2013|remaster
+Shining Force|1992|Shining Force: Resurrection of the Dark Dragon|2004|remake
+Shin Megami Tensei III: Nocturne|2003|Shin Megami Tensei III: Nocturne HD Remaster|2020|remaster
+Sid Meier's Pirates!|1987|Sid Meier's Pirates!|2004|remake
+Sid Meier's Colonization|1994|Civilization IV: Colonization|2008|remake
+Silent Hill 2|2001|Silent Hill 2|2024|remake
+Sleeping Dogs|2012|Sleeping Dogs: Definitive Edition|2014|remaster
+Sonic Colors|2010|Sonic Colors Ultimate|2021|remaster
+Sonic Generations|2011|Sonic X Shadow Generations|2024|remaster
+Sonic the Hedgehog|1991|Sonic the Hedgehog|2013|remaster
+Sonic the Hedgehog 2|1992|Sonic the Hedgehog 2|2013|remaster
+Soulcalibur II|2002|Soulcalibur II HD Online|2013|remaster
+Space Quest I|1986|Space Quest I: Roger Wilco in the Sarien Encounter|1991|remake
+Space Quest II|1987|Space Quest II: Roger Wilco in Vohaul's Revenge|2011|remake
+Space Rangers 2: Dominators|2005|Space Rangers HD: A War Apart|2013|remake
+Spelunker|1985|Spelunker HD|2009|remake
+Sphinx and the Cursed Mummy|2003|Sphinx and the Cursed Mummy|2017|remaster
+SpongeBob SquarePants: Battle for Bikini Bottom|2003|SpongeBob SquarePants: Battle for Bikini Bottom – Rehydrated|2020|remake
+Spy Hunter|1983|Spy Hunter|2001|remake
+Star Control II|1992|The Ur-Quan Masters|2002|remake
+Star Fox 64|1997|Star Fox 64 3D|2011|remake
+Star Ocean|1996|Star Ocean: First Departure|2007|remake
+Star Ocean|1996|Star Ocean: First Departure R|2019|remaster
+Star Ocean: The Second Story|1998|Star Ocean: The Second Evolution|2008|remake
+Star Ocean: The Second Story|1998|Star Ocean: The Second Story R|2023|remake
+Star Ocean: The Last Hope|2009|Star Ocean: The Last Hope – 4K & Full HD Remaster|2017|remaster
+StarCraft|1998|StarCraft: Remastered|2017|remaster
+Street Fighter III: 3rd Strike|1999|Street Fighter III: 3rd Strike Online Edition|2011|remake
+Strider|1989|Strider|2014|remake
+Strife|1996|Strife: Veteran Edition|2014|remaster
+Super Mario 64|1996|Super Mario 64 DS|2004|remake
+Super Mario Bros. 2|1988|Super Mario Advance|2001|remake
+Super Mario Bros. 3|1988|Super Mario Advance 4: Super Mario Bros. 3|2003|remake
+Super Mario RPG: Legend of the Seven Stars|1996|Super Mario RPG|2023|remake
+Super Monkey Ball: Banana Blitz|2006|Super Monkey Ball: Banana Blitz HD|2019|remaster
+Super Street Fighter II Turbo|1994|Super Street Fighter II Turbo Revival|2001|remake
+Super Street Fighter II Turbo|1994|Super Street Fighter II Turbo HD Remix|2008|remake
+Superfrog|1993|Superfrog HD|2013|remake
+System Shock|1994|System Shock|2023|remake
+System Shock 2|1999|System Shock 2: 25th Anniversary Remaster|2025|remaster
+Tactics Ogre: Let Us Cling Together|1995|Tactics Ogre: Let Us Cling Together|2011|remake
+Tales of Phantasia|1995|Tales of Phantasia|1998|remake
+Tales of Destiny|1997|Tales of Destiny|2006|remake
+Tales of Graces f|2010|Tales of Graces f Remastered|2025|remaster
+Tales of Symphonia|2003|Tales of Symphonia: Chronicles|2013|remaster
+Tales of Vesperia|2008|Tales of Vesperia: Definitive Edition|2019|remaster
+Tales of the Abyss|2005|Tales of the Abyss|2011|remake
+Tecmo Super Bowl|1991|Tecmo Bowl Throwback|2010|remake
+Teenage Mutant Ninja Turtles: Turtles in Time|1991|Teenage Mutant Ninja Turtles: Turtles in Time Re-Shelled|2009|remake
+Tengai Makyō II: Manji Maru|1992|Tengai Makyō II: Manji Maru|2003|remake
+Tekken Tag Tournament|1999|Tekken Tag Tournament HD|2011|remake
+The Binding of Isaac|2011|The Binding of Isaac: Rebirth|2014|remake
+The Chronicles of Riddick: Escape from Butcher Bay|2004|The Chronicles of Riddick: Assault on Dark Athena|2009|remake
+The Elder Scrolls IV: Oblivion|2006|The Elder Scrolls IV: Oblivion Remastered|2025|remaster
+The Elder Scrolls V: Skyrim|2011|The Elder Scrolls V: Skyrim Special Edition|2016|remaster
+The Last of Us|2013|The Last of Us Remastered|2014|remaster
+The Legend of Heroes: Trails in the Sky|2004|Trails in the Sky 1st Chapter|2025|remake
+The Legend of Zelda|1986|BS Zelda no Densetsu|1995|remake
+The Legend of Zelda: Link's Awakening|1993|The Legend of Zelda: Link's Awakening DX|1998|remaster
+The Legend of Zelda: Ocarina of Time|1998|The Legend of Zelda: Ocarina of Time 3D|2011|remake
+The Legend of Zelda: Majora's Mask|2000|The Legend of Zelda: Majora's Mask 3D|2015|remake
+The Legend of Zelda: The Wind Waker|2002|The Legend of Zelda: The Wind Waker HD|2013|remaster
+The Legend of Zelda: Twilight Princess|2006|The Legend of Zelda: Twilight Princess HD|2016|remaster
+The Legend of Zelda: Skyward Sword|2011|The Legend of Zelda: Skyward Sword HD|2021|remaster
+The Light|2012|In Rays of the Light|2020|remake
+The Ninja Warriors|1994|The Ninja Warriors: Return of the Warriors|2019|remake
+The Thing|2002|The Thing Remastered|2024|remaster
+The Witcher|2007|The Witcher Remake||remake
+The Wonderful 101|2013|The Wonderful 101: Remastered|2020|remaster
+Toki|1989|Toki|2018|remake
+Tomb Raider|1996|Tomb Raider: Anniversary|2007|remake
+Tomb Raider|2013|Tomb Raider: Definitive Edition|2014|remaster
+Transport Tycoon Deluxe|1995|OpenTTD|2004|remake
+Trials of Mana|1995|Trials of Mana|2020|remake
+TwinBee|1985|3D Classics: TwinBee|2011|remake
+Turok: Dinosaur Hunter|1997|Turok: Dinosaur Hunter|2015|remaster
+Turok 2: Seeds of Evil|1998|Turok 2: Seeds of Evil|2017|remaster
+Turok 3: Shadow of Oblivion|2000|Turok 3: Shadow of Oblivion Remastered|2023|remaster
+Ultima V: Warriors of Destiny|1988|Ultima V: Lazarus|2005|remake
+Ultimate Mortal Kombat 3|1995|Ultimate Mortal Kombat 3|2010|remake
+Until Dawn|2015|Until Dawn|2024|remake
+Vigilante 8|1998|Vigilante 8 Arcade|2008|remake
+Warcraft: Orcs & Humans|1994|Warcraft I: Remastered|2024|remaster
+Wasteland|1988|Wasteland Remastered|2020|remaster
+Wasteland 2|2014|Wasteland 2: Director's Cut|2015|remaster
+Wing Commander|1990|Super Wing Commander|1994|remake
+Wonder Boy|1986|Wonder Boy Returns|2016|remake
+Wonder Boy III: The Dragon's Trap|1989|Wonder Boy: The Dragon's Trap|2017|remake
+White Day: A Labyrinth Named School|2001|White Day: A Labyrinth Named School|2015|remake
+Wild Arms|1996|Wild Arms Alter Code: F|2005|remake
+Wild Guns|1994|Wild Guns Reloaded|2016|remake
+Worms World Party|2001|Worms World Party Remastered|2015|remaster
+X-COM: UFO Defense|1994|XCOM: Enemy Unknown|2012|remake
+Yakuza|2005|Yakuza Kiwami|2016|remake
+Yakuza 2|2006|Yakuza Kiwami 2|2017|remake
+Yakuza 3|2009|Yakuza Kiwami 3 & Dark Ties|2026|remake
+Yakuza 4|2010|Yakuza 4 Remastered||remaster
+Yakuza 5|2012|Yakuza 5 Remastered||remaster
+YU-NO: A Girl Who Chants Love at the Bound of this World|1996|YU-NO: A Girl Who Chants Love at the Bound of this World|2017|remake
+Ys I: Ancient Ys Vanished|1987|Ys I: Ancient Ys Vanished|1988|remake
+Ys III: Wanderers from Ys|1989|Ys: The Oath in Felghana|2005|remake
+Ys V: Lost Kefin, Kingdom of Sand|1995|Ys V: Lost Kefin, Kingdom of Sand|2006|remake
+Zone of the Enders: The 2nd Runner|2003|Zone of the Enders: The 2nd Runner M∀RS|2018|remaster
+Zool|1992|Zool Redimensioned|2021|remake

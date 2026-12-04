@@ -533,6 +533,19 @@
     applyRemakeVerdicts(list) {
       return this.batch(r => `Remakes: ${r.joined} joined to their original, ${r.apart} kept apart`, () => { let joined = 0, apart = 0; for (const x of list) { if (!this.games.includes(x.a) || !this.games.includes(x.b)) continue; if (x.kind === "different") { (this.meta.notSame = this.meta.notSame || {})[[x.a.id, x.b.id].sort().join("|")] = 1; apart++; } else { this._attach(x.a, x.b, x.kind); joined++; } } return { joined, apart }; });
     }
+    // 0.8.6: what Wikipedia's list says, in one step with Undo: remakes you have as games joined to their original, and
+    // the listed remakes and remasters you don't have added to the original's versions (so it sorts by its first release)
+    applyKnownRemakes(opt = {}) {
+      return this.batch(r => `From Wikipedia's list: ${r.joined} remakes joined to their original, ${r.added} versions added`, () => {
+        const { pairs, extra } = knownRemakes(this); let joined = 0, added = 0; const into = new Map();
+        // a remaster of a remake (GoldenEye 007 Reloaded of the 2010 GoldenEye) goes where that remake went
+        const home = g => { let x = g; for (let i = 0; i < 5 && into.has(x.id); i++) x = into.get(x.id); return x; };
+        for (const x of pairs) { const a = home(x.a); if (!this.games.includes(a) || !this.games.includes(x.b) || a === x.b) continue; this._attach(a, x.b, x.kind); into.set(x.b.id, a); joined++; }
+        if (opt.versions !== false) for (const [id, vs] of Object.entries(extra)) { const g = this.get(id); if (!g) continue;
+          for (const v of vs) { g.versions = (g.versions || []).concat([{ title: v.title, date: v.year ? String(v.year) : "", platform: "", kind: v.kind, src: "wikipedia" }]); added++; } }
+        return { joined, added };
+      });
+    }
     setVersionKind(g, i, kind) { const v = g && (g.versions || [])[i]; if (!v || !["remake", "remaster", "re-release"].includes(kind)) return false; v.kind = kind; this.save(); return true; }
     // ---- 0.8.4: Check your games: what looks wrong, each with its fix. → { steam, noInfo, names, copies, versions }
     check() {
@@ -555,8 +568,11 @@
       }
       const versions = [];
       for (const g of vis) (g.versions || []).forEach((v, i) => { if (v.date && g.date && v.date < g.date) versions.push({ g, i, why: "older than the original" }); else if ((g.versions || []).some((w, j) => j < i && norm(w.title) === norm(v.title) && (w.date || "") === (v.date || ""))) versions.push({ g, i, why: "listed twice" }); });
-      const remakes = remakeCandidates(this);
-      return { steam, noInfo, names, copies, versions, remakes, total: steam.length + names.length + copies.length + versions.length + remakes.length };
+      const known = knownRemakes(this), knownN = Object.values(known.extra).reduce((s, l) => s + l.length, 0);
+      // a pair Wikipedia's list settles is in "Listed by Wikipedia", not asked again below
+      const listed = new Set(known.pairs.map(x => [x.a.id, x.b.id].sort().join("|")));
+      const remakes = remakeCandidates(this).filter(x => !listed.has([x.a.id, x.b.id].sort().join("|")));
+      return { steam, noInfo, names, copies, versions, remakes, known: known.pairs, knownExtra: knownN, total: steam.length + names.length + copies.length + versions.length + remakes.length + known.pairs.length };
     }
     unlinkSteam(g) { return this.batch(`${g.title}: Steam link removed`, () => { const id = g.steam; delete g.steam; delete g.price; delete g.steamMins; delete g.steam2w; if (g.cover && g.cover.includes(`/apps/${id}/`)) delete g.cover; (this.meta.noSteam = this.meta.noSteam || {})[g.id] = Date.now(); return true; }); }
     notSame(a, b) { (this.meta.notSame = this.meta.notSame || {})[[a.id, b.id].sort().join("|")] = 1; this.save(); }
@@ -1288,6 +1304,42 @@ ${rows.map(c => `${c.title} (${c.year || "?"}) — ${c.franchise || ""}`).join("
     const ok = cands.filter(x => titleKey(x.title) !== titleKey(base.title) || (yearOf(x) && by && yearOf(x) - by >= 2));
     return ok.sort((a, b) => Math.abs((yearOf(a) || ry) - ry) - Math.abs((yearOf(b) || ry) - ry))[0] || null;
   }
+  // 0.8.6: Wikipedia's list of remakes and remasters (remakes-data.js: [original, year, remake, year, "m"|"r"]), one game
+  // to one game. → [{ a: your original, b: your remake as a game of its own, kind }] to join, and
+  // { [original id]: [{ title, year, kind }] } for the listed versions you don't have as games
+  const KNOWN = () => (typeof globalThis !== "undefined" && globalThis.GAME_REMAKES) || [];
+  function knownRemakes(lib) {
+    const list = KNOWN(), by = new Map(), notSame = lib.meta.notSame || {}, pairs = [], extra = {}, seen = new Set();
+    if (!list.length) return { pairs, extra };
+    for (const g of lib.visible()) { const k = titleKey(g.title); if (!k) continue; if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
+    const near = (g, y) => !y || !yearOf(g) || Math.abs(yearOf(g) - y) <= 1;
+    for (const [ot, oy, rt, ry, kc] of list) {
+      const kind = kc === "r" ? "remaster" : "remake", ka = titleKey(ot), kb = titleKey(rt);
+      const a = (by.get(ka) || []).filter(g => yearOf(g) && oy && Math.abs(yearOf(g) - oy) <= 1).sort((p, q) => Math.abs(yearOf(p) - oy) - Math.abs(yearOf(q) - oy))[0];
+      if (!a) continue;
+      // the remake as a game of its own: its title, its year (or, with no year listed, a later one); never the original
+      // with no year listed, only the exact title will do (Yakuza 5 Remastered, not Yakuza 5's later release in the West)
+      const b = (by.get(kb) || []).filter(g => g !== a && (ry ? yearOf(g) && Math.abs(yearOf(g) - ry) <= 1 : looseKey(g.title) === looseKey(rt) && looseKey(rt) !== looseKey(a.title) && yearOf(g) && yearOf(g) >= (yearOf(a) || oy) + 1))[0];
+      if (b) {
+        const pk = [a.id, b.id].sort().join("|");
+        if (notSame[pk] || (a.unbundled || []).includes(norm(b.title)) || seen.has(pk)) continue;
+        seen.add(pk); pairs.push({ a, b, kind, wiki: true });
+        continue;
+      }
+      const has = (a.versions || []).concat(a.remake ? [a.remake] : []).some(v => titleKey(v.title) === kb && near({ date: v.date || "" }, ry));
+      if (!has && !(a.unbundled || []).includes(norm(rt))) (extra[a.id] = extra[a.id] || []).push({ title: rt, year: ry || null, kind });
+    }
+    return { pairs, extra };
+  }
+  // what the list says about a same-name pair: "remake"/"remaster" (listed), "unlisted" (the list has the original's
+  // remakes, and this one isn't among them: likely a different game), or "" (the list doesn't know the original)
+  function wikiSays(a, b) {
+    const ka = titleKey(a.title), ya = yearOf(a), kb = titleKey(b.title), yb = yearOf(b);
+    const rows = KNOWN().filter(r => titleKey(r[0]) === ka && ya && r[1] && Math.abs(ya - r[1]) <= 1);
+    if (!rows.length) return "";
+    const hit = rows.find(r => titleKey(r[2]) === kb && (r[3] ? yb && Math.abs(yb - r[3]) <= 1 : looseKey(b.title) === looseKey(r[2]) && looseKey(r[2]) !== looseKey(a.title)));
+    return hit ? (hit[4] === "r" ? "remaster" : "remake") : "unlisted";
+  }
   // 0.8.5: games that look like a remake of another you have (same title, years apart, same series), for Check your games
   function remakeCandidates(lib) {
     const out = [], by = new Map(), notSame = lib.meta.notSame || {};
@@ -1300,7 +1352,9 @@ ${rows.map(c => `${c.title} (${c.year || "?"}) — ${c.franchise || ""}`).join("
         if (!ya || !yb || yb - ya < 3) continue;
         if (notSame[[a.id, b.id].sort().join("|")] || (a.unbundled || []).includes(norm(b.title))) continue;
         const sameWorld = words(a.multiverse || a.franchise) === words(b.multiverse || b.franchise) || !a.fImported || !b.fImported;
-        if (sameWorld) out.push({ a, b });
+        // 0.8.6: a remaster isn't the original of a later game (Modern Warfare Remastered 2016 / Modern Warfare 2019)
+        if (hasEdition(bareTitle(a.title)) || /\b(remaster(ed)?|remake)\b/i.test(a.title)) { if (!/\b(remaster(ed)?|remake)\b/i.test(b.title) && !hasEdition(b.title)) continue; }
+        if (sameWorld) out.push({ a, b, wiki: wikiSays(a, b) });
       }
     }
     return out;
@@ -1606,7 +1660,7 @@ ${lines.slice(i, i + per).join("\n")}`);
     if (n) { lib._ver = (lib._ver || 0) + 1; lib.save(); }
     return n;
   }
-  const API = { remakePrompt, parseRemakeAnswer, findVersionGame, remakeCandidates, titleKey, aiSortPrompts, parseAiSort, mergeList, repairFromList, cleanSeries, seriesStem, looseKey, words, setVersionStatus, versionDone, missingRows, canonCheckPrompt, applyCanonCheck, checkKey, storyKey, hasEdition, verDate, versionKind, MY_INFO_PROMPT, infoPromptOne, parseInfoText, imdbCheckMissing, timePlayed, hrs, sourceOf, wordDate, longDate, infoPrompt, parseInfo, applyInfo, steamPlay, backlogHours, findDuplicates, mergeGames, linkRemake, mergeInto, itadCall, itadIds, itadOverview, itadSubs, itadBundles, itadWaitSync, itadAuthUrl, itadToken, priceWatch, readXlsx, fromSheet, sheetDate, steamExtras, imdbGameSearch, STATUSES, LABEL, norm, isoOf, blank, Games, setStatus, logPlay, removePlay, logSession, playedMins, stats, franchiseGuess, fromOld, hasOld, COVER, HEADER,
+  const API = { knownRemakes, wikiSays, remakePrompt, parseRemakeAnswer, findVersionGame, remakeCandidates, titleKey, aiSortPrompts, parseAiSort, mergeList, repairFromList, cleanSeries, seriesStem, looseKey, words, setVersionStatus, versionDone, missingRows, canonCheckPrompt, applyCanonCheck, checkKey, storyKey, hasEdition, verDate, versionKind, MY_INFO_PROMPT, infoPromptOne, parseInfoText, imdbCheckMissing, timePlayed, hrs, sourceOf, wordDate, longDate, infoPrompt, parseInfo, applyInfo, steamPlay, backlogHours, findDuplicates, mergeGames, linkRemake, mergeInto, itadCall, itadIds, itadOverview, itadSubs, itadBundles, itadWaitSync, itadAuthUrl, itadToken, priceWatch, readXlsx, fromSheet, sheetDate, steamExtras, imdbGameSearch, STATUSES, LABEL, norm, isoOf, blank, Games, setStatus, logPlay, removePlay, logSession, playedMins, stats, franchiseGuess, fromOld, hasOld, COVER, HEADER,
     steamSearch, linkSteam, fixSharedSteam, steamPrices, storePrices, steamDates, importRows, fromImdb, storeLinks, indexFor, yearOf, NA };
   if (typeof module !== "undefined" && module.exports) { module.exports = API; return; }
   root.GamesCore = API;
