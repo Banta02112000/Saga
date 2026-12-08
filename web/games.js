@@ -7,7 +7,9 @@
   const STATUSES = ["playing", "paused", "backlog", "done", "wishlist", "dropped"];
   const LABEL = { playing: "Playing", paused: "Paused", backlog: "Backlog", done: "Finished", wishlist: "Wishlist", dropped: "Dropped" };
   const today = () => new Date().toISOString().slice(0, 10);
-  const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, "and").replace(/[™®©]/g, "").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
+  // 0.8.7: a title's normal form, remembered (it was worked out tens of thousands of times in a sync)
+  const memo = f => { const m = new Map(); return t => { const s = t == null ? "" : String(t); let v = m.get(s); if (v === undefined) { v = f(s); if (m.size > 30000) m.clear(); m.set(s, v); } return v; }; };
+  const norm = memo(t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, "and").replace(/[™®©]/g, "").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, ""));
   const NA = v => v == null || v === "" || /^(n\/?a|tba|tbd|-)$/i.test(String(v).trim());
   const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : null; };
   function isoOf(v) {
@@ -156,7 +158,14 @@
       if (!g.franchise) g.franchise = franchiseGuess(g.title);
       if (!g.multiverse) g.multiverse = g.franchise;
       setStatus(g, status || o.status || "backlog");
+      // 0.8.7: the look-up maps take the new game in place of being rebuilt for every game added (a sync adding
+      // hundreds rebuilt them hundreds of times)
+      const fi = this._fi, fresh = fi && fi.arr === this.games && fi.len === this.games.length;
       this.games.unshift(g);
+      if (fresh) {
+        const put = (m, k) => { if (!k) return; const a = m.get(k); if (a) a.push(g); else m.set(k, [g]); };
+        put(fi.s, g.steam); put(fi.i, g.imdb); put(fi.t, norm(g.title)); fi.front = (fi.front || 0) - 1; fi.pos.set(g, fi.front); fi.len = this.games.length;
+      }
       return { game: g, existed: false };
     }
     remove(id) { const g = this.get(id); if (g) this.removed[norm(g.title)] = 1; this.games = this.games.filter(x => x.id !== id); }
@@ -296,11 +305,12 @@
         const base = list.find(g => !hasEdition(g.title)) || list[0];
         for (const g of list) if (g !== base && hasEdition(g.title)) join(base, g);
       }
+      const idx = titleIndex(this);
       for (const base of this.visible()) {
         // 0.8.5: every version it names (not only the newest), found however it's written ("Resident Evil 2 (2019)",
         // "Resident Evil 2 Remake", "Resident Evil II")
         const vs = (base.versions || []).concat(base.remake && base.remake.title ? [base.remake] : []);
-        for (const r of vs) { const other = findVersionGame(this, r, base); if (other) join(base, other); }
+        for (const r of vs) { const other = findVersionGame(this, r, base, idx); if (other) join(base, other); }
       }
       if (out.length && !dry) { this._fi = null; this.save(); }
       return out;
@@ -644,8 +654,8 @@
   // ---- 0.7.9: one place per series. Words of a name ("Marvel's Spider-Man 2" → "marvel spider man 2"), so a series
   // name can be found inside any title, at word boundaries ("Total War: Warhammer III" contains "warhammer").
   const ROMAN = { ii: "2", iii: "3", iv: "4", vi: "6", vii: "7", viii: "8", ix: "9", xi: "11", xii: "12", xiii: "13" };
-  const words = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[™®©]/g, "").replace(/&/g, " and ")
-    .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => ROMAN[w] || w).join(" ");
+  const words = memo(t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[™®©]/g, "").replace(/&/g, " and ")
+    .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => ROMAN[w] || w).join(" "));
   // a title as a loose key for spotting the same game added twice (brand prefixes and "The" dropped, numerals alike)
   const looseKey = t => words(t).replace(/^(the|marvels?|tom clancys?|sid meiers?|disneys?|sega|nintendo|capcom|bandai namco)\s+/, "").replace(/\s+/g, "");
   const has = (text, name) => (" " + text + " ").includes(" " + name + " ");
@@ -1294,12 +1304,20 @@ ${rows.map(c => `${c.title} (${c.year || "?"}) — ${c.franchise || ""}`).join("
   // 0.8.5: the game you have that a version names: the same title once years, edition words and numerals are set aside
   // (II = 2), from the year it names (±1), never older than the original, never one of two IMDb pages for one entry
   const bareTitle = t => String(t || "").replace(/\s*[(\[]\s*(19|20)\d\d\s*[)\]]\s*/g, " ").replace(/\b(remake|remastered|remaster|re-?release)\b/gi, " ").replace(/\s+/g, " ").trim();
-  const titleKey = t => { let x = bareTitle(t); for (let i = 0; i < 3; i++) { const y = x.replace(EDITION_RX, "").trim(); if (y === x) break; x = y; } return looseKey(x); };
-  function findVersionGame(lib, r, base) {
+  // 0.8.7: remembered per title (it was worked out again for every game, for every version of every game, at each sync)
+  const TK = new Map();
+  const titleKey = t => {
+    const s = String(t == null ? "" : t); let k = TK.get(s); if (k !== undefined) return k;
+    let x = bareTitle(s); for (let i = 0; i < 3; i++) { const y = x.replace(EDITION_RX, "").trim(); if (y === x) break; x = y; }
+    k = looseKey(x); if (TK.size > 20000) TK.clear(); TK.set(s, k); return k;
+  };
+  // the games you can see by title key, built once for a run over many versions
+  function titleIndex(lib) { const m = new Map(); for (const g of lib.visible()) { const k = titleKey(g.title); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(g); } return m; }
+  function findVersionGame(lib, r, base, idx) {
     if (!r || !r.title || NA(r.title)) return null;
     const k = titleKey(r.title), ry = +String(r.date || "").slice(0, 4) || +(String(r.title).match(/\b(19|20)\d\d\b/) || [])[0] || 0, by = yearOf(base);
     if (!k) return null;
-    const cands = lib.visible().filter(x => x !== base && titleKey(x.title) === k && !(base.unbundled || []).includes(norm(x.title)) && (!by || !yearOf(x) || yearOf(x) >= by) && (!ry || !yearOf(x) || Math.abs(yearOf(x) - ry) <= 1));
+    const cands = (idx ? idx.get(k) || [] : lib.visible()).filter(x => x !== base && titleKey(x.title) === k && !(base.unbundled || []).includes(norm(x.title)) && (!by || !yearOf(x) || yearOf(x) >= by) && (!ry || !yearOf(x) || Math.abs(yearOf(x) - ry) <= 1));
     // the same title as the original: it must be a later year (a remake of the same name), not the original twice
     const ok = cands.filter(x => titleKey(x.title) !== titleKey(base.title) || (yearOf(x) && by && yearOf(x) - by >= 2));
     return ok.sort((a, b) => Math.abs((yearOf(a) || ry) - ry) - Math.abs((yearOf(b) || ry) - ry))[0] || null;

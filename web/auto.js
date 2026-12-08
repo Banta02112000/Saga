@@ -107,20 +107,36 @@
     }
 
     // ---- 0.7.6: versions together; series from your list
-    function bundle() {
+    // 0.8.7: what the job looks at (names, series, dates, versions, canon rows): when none of it changed since the last
+    // run, there is nothing to regroup and the job is skipped (it held the screen for most of a second after each sync)
+    let bundleSig = "";
+    const sigOf = () => {
+      let h = 0; const add = s => { s = String(s || ""); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; h = (h * 31 + 7) | 0; };
+      for (const g of S.games.games) { add(g.id); add(g.title); add(g.franchise); add(g.multiverse); add(g.date); add(g.hidden ? 1 : 0); add((g.versions || []).length); add(g.remake && g.remake.title); add((g.unbundled || []).length); }
+      add(S.games.games.length); add(Object.keys((S.games.meta && S.games.meta.notSame) || {}).length); add(db().canonMap ? db().canonMap.size : 0);
+      return String(h);
+    };
+    async function bundle() {
       if (!on("bundle") || !S.feat("games")) return;
-      // the canon scans first (they know the wider series), then your list's names for what's left
+      const sig = sigOf(); if (sig === bundleSig) return;
+      // the canon scans first (they know the wider series), then your list's names for what's left; a pause between
+      // the steps so the screen can redraw
       const fc = S.C.gameCanon ? S.games.followCanon(S.C.gameCanon(db(), S.games.visible())) : [];
+      await sleep(0);
       const fr = fc.concat(S.games.resolveFranchises());
       if (fr.length) log("bundle", `Joined your multiverses: ${fr.slice(0, 5).join("; ")}${fr.length > 5 ? ` and ${fr.length - 5} more` : ""}`);
+      await sleep(0);
       // only when something would be bundled: a copy first
       let b = [];
       if (S.games.bundleVersions(true).length) {
+        await sleep(0);
         try { S.snapshot("before Saga bundled game versions by itself"); } catch (e) { if (fr.length) S.changed("games"); return; }
+        await sleep(0);
         b = S.games.bundleVersions();
         if (b.length) log("bundle", `Bundled with their original: ${b.slice(0, 5).join("; ")}${b.length > 5 ? ` and ${b.length - 5} more` : ""}`);
       }
       if (fr.length || b.length) S.changed("games");
+      bundleSig = sigOf();
     }
     // ---- 6. the weekly copy opens and has everything in it
     function backupCheck() {

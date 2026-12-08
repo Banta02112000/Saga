@@ -293,7 +293,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.8.6";
+  const VERSION = "0.8.7";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -603,6 +603,9 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.8.7", ["Less lag after a sync: matching game versions to your games took about 5 seconds on a computer with your collection (longer on the phone), all in one go after every sync. It now takes a few milliseconds: titles are looked up through an index made once, and each title's key is worked out once.",
+      "The job after a sync that regroups your games is skipped when none of your games, series or versions changed since it last ran, and it pauses between its steps so the screen can redraw. Adding games from IMDb no longer rebuilds the games index for every game added.",
+      "The day's copy before the first sync is made after the Sync screen has drawn, not in the same moment as your tap."]],
     ["0.8.6", ["Remakes from Wikipedia's list of video game remakes and remasters (a copy is built into the app): a remake you have as a game of its own joins its original (Resident Evil 4 2023 under Resident Evil 4, GoldenEye 007 Reloaded under the 1997 GoldenEye), and listed remakes you don't have are added to the original's versions so it sorts by its first release. Done once on the phone with a copy kept first; it's one step in Changes to your games, with Undo.",
       "Check your games › Possible remakes says what Wikipedia's list knows: \"Wikipedia: remake\", or \"not among its remakes\" for games that only share a name (Dead Space 2011, Tomb Raider 2013). A remaster is no longer offered as the original of a later game (Modern Warfare Remastered / Modern Warfare 2019).",
       "Tonight: two series instead of one, series you haven't touched in four months only when nothing else fits, a game from your Next list when nothing is Playing, and Something else to set today's picks aside for 12 hours. Watchlist films without a length (most from IMDb) have it looked up on TMDB, 15 at a time, so a film can be suggested.",
@@ -4335,8 +4338,10 @@
   function doSync(retryOnly = false, fullImdb = false) {
     const only = retryOnly ? new Set(failedLabels()) : null;
     if (!retryOnly && ui.sec !== "sync" && db.get("sync_open", "1") === "1") go("sync");
-    if (!retryOnly && new Date(+db.get("snap_sync_at", "0") || 0).toDateString() !== new Date().toDateString()) { if (snapshot("before the first sync of the day")) db.set("snap_sync_at", String(Date.now())); }
+    const snapDue = !retryOnly && new Date(+db.get("snap_sync_at", "0") || 0).toDateString() !== new Date().toDateString();
     return runJob(retryOnly ? "Retry" : "Sync", async progress => {
+      // 0.8.7: the day's copy after the Sync screen has drawn, not in the same moment as the tap
+      if (snapDue) { await C.breathe(); if (snapshot("before the first sync of the day")) db.set("snap_sync_at", String(Date.now())); await C.breathe(); }
       const http = C.robust(Native.http, { timeout: 30000, tries: 2 });
       const r = await C.syncAll(db, Native.http, (f, t) => progress(f == null ? null : f * 0.7, t), only, { fullImdb });
       if (only) {
