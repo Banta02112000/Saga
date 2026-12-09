@@ -2293,25 +2293,39 @@ fragment T on MovieOrShowOrSeasonOrEpisode {
       const k = `${name}|${o.monetizationType}`;
       const res2 = RES[o.presentationType] || null;
       const cur = by.get(k);
-      if (!cur || (RES_ORDER[res2] || 0) > (RES_ORDER[cur.res] || 0)) by.set(k, { name, type: String(o.monetizationType || "").toLowerCase(), res: res2, url: o.standardWebURL || null });
+      const until = o.availableTo ? String(o.availableTo).slice(0, 10) : null;
+      if (!cur || (RES_ORDER[res2] || 0) > (RES_ORDER[cur.res] || 0)) by.set(k, Object.assign({ name, type: String(o.monetizationType || "").toLowerCase(), res: res2, url: o.standardWebURL || null }, until ? { until } : {}));
+      else if (until && (!cur.until || until > cur.until)) cur.until = until;
     }
     return [...by.values()];
   };
 
+  // 0.9.0: when an offer ends (JustWatch's "leaving soon"). JustWatch's schema isn't published: if it doesn't know the
+  // field, the question is asked again without it and the field is left out from then on (jwLeave.off)
+  const jwLeave = { off: false };
   async function justWatch(http, region, c, ids, extra = []) {
+    if (!jwLeave.off) {
+      try { return await justWatch0(http, region, c, ids, extra, true); } catch (e) { if (!/availableTo|Cannot query field/i.test(e.message)) throw e; jwLeave.off = true; }
+    }
+    return justWatch0(http, region, c, ids, extra, false);
+  }
+  async function justWatch0(http, region, c, ids, extra, leave) {
     extra = extra.filter(cc => /^[A-Z]{2}$/.test(cc) && cc !== region).slice(0, 14);
     const vars = { country: region, language: "en", first: 5, filter: { searchQuery: c.title, includeTitlesWithoutUrl: true }, offerFilter: { bestOnly: false } };
     for (const cc of extra) vars["c" + cc] = cc;
     if (extra.length) vars.streamFilter = { bestOnly: false, monetizationTypes: ["FLATRATE", "FREE", "ADS"] };
-    const r = await withTimeout(http("POST", JW, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: jwQuery(extra), variables: vars }) }),
+    const q0 = jwQuery(extra), q = leave ? q0.replace("  offers(country: $country, platform: WEB, filter: $offerFilter) {\n    monetizationType", "  offers(country: $country, platform: WEB, filter: $offerFilter) {\n    availableTo monetizationType") : q0;
+    const r = await withTimeout(http("POST", JW, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q, variables: vars }) }),
                                 30000, "JustWatch didn't answer");
     if (r.status !== 200) {
-      if (extra.length && r.status === 400) return justWatch(http, region, c, ids, []);
+      if (extra.length && r.status === 400) return justWatch0(http, region, c, ids, [], leave);
+      if (leave && r.status === 400) throw new Error("JustWatch HTTP 400 (availableTo)");
       throw new Error(`JustWatch HTTP ${r.status}`);
     }
     const res = JSON.parse(r.body);
     if (res.errors && !res.data) {
-      if (extra.length) return justWatch(http, region, c, ids, []);
+      if (leave && /availableTo|Cannot query field/i.test(JSON.stringify(res.errors))) throw new Error("JustWatch: Cannot query field availableTo");
+      if (extra.length) return justWatch0(http, region, c, ids, [], leave);
       throw new Error(`JustWatch: ${(res.errors[0] || {}).message || "error"}`);
     }
     const nodes = (((res.data || {}).popularTitles || {}).edges || []).map(e => e.node).filter(Boolean);

@@ -57,7 +57,7 @@
     const picks = tonight ? tonightPicks(tonight) : [];
     const noLen = tonight && a.lib.all().some(it => it.type === "movie" && it.status === "watchlist" && !+it.runtime && !it.noRuntime);
     if (noLen && !filled) setTimeout(fillRuntimes, 0);
-    return `<section>${K.head("Tonight", tonight && picks.length ? `<button class="btn quiet small" data-action="xtonightskip">Something else</button>` : "")}<p class="small muted" style="margin:-4px 0 8px">How much time do you have?</p><div class="chips">${chips}</div>
+    return `<section>${K.head("Tonight", tonight && picks.length ? `<button class="btn quiet small" data-action="xtonightskip">Something else</button>` : "")}<p class="small muted" style="margin:-4px 0 8px">How much time do you have? <a href="#" data-action="xtime">Where your time goes</a></p><div class="chips">${chips}</div>
       ${tonight ? (picks.length ? K.rail(picks.map(p => K.tile({ title: p.title, img: p.img || "", kind: p.kind === "series" ? "show" : p.kind === "film" ? "movie" : p.kind, attrs: p.act }, p.title, esc(p.why)))) : `<p class="small muted">Nothing on your lists fits ${len(tonight)}.</p>`)
         + (noLen && filling ? `<p class="small muted" style="margin:6px 0 0">Looking up how long your watchlist films are…</p>` : "") : ""}</section>`;
   }
@@ -109,6 +109,61 @@
     return `<section>${K.head("Doctor Who: next 10 beyond TV", `<button class="btn quiet small" data-action="go" data-sec="timeline">Timeline</button>`)}<div class="listcard">${q.map((x, i) => `<div class="item" data-action="tlopen" data-k="${esc(x.k)}" role="button"><span class="small muted" style="width:22px">${i + 1}</span><div class="grow" style="min-width:0"><b class="ell">${esc(x.title)}</b><div class="small muted">${esc(x.type)} · ${esc(x.era)}</div></div></div>`).join("")}</div></section>`;
   }
 
+  // ---- 0.9.0: your watchlist on your streaming services (the "streamwatch" job after a sync): leaving soon first,
+  // then what arrived and what left in the last two weeks
+  function streamHtml(now = Date.now()) {
+    let ev = []; try { ev = JSON.parse(A().db.get("sw_events", "[]")) || []; } catch (e) { ev = []; }
+    const day = new Date(now).toISOString().slice(0, 10), seenK = new Set();
+    ev = ev.filter(e => (e.kind === "leaving" ? e.until >= day : now - e.at < 14 * 864e5) && A().lib.get(e.id) && A().lib.get(e.id).status === "watchlist")
+      .filter(e => { const k = e.kind + e.id + e.svc; if (seenK.has(k)) return false; seenK.add(k); return true; })
+      .sort((a, b) => (a.kind === "leaving" ? 0 : 1) - (b.kind === "leaving" ? 0 : 1) || (a.kind === "leaving" ? a.until.localeCompare(b.until) : b.at - a.at)).slice(0, 8);
+    if (!ev.length) return "";
+    const fmtD = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const what = e => e.kind === "leaving" ? `Leaves ${e.svc} on ${fmtD(e.until)}` : e.kind === "arrived" ? `Now on ${e.svc}` : `Left ${e.svc}`;
+    return `<section>${K.head("Your watchlist on your services")}<div class="listcard">${ev.map(e => { const it = A().lib.get(e.id);
+      return `<div class="item" data-action="libopen" data-id="${esc(e.id)}" role="button"><img class="thumb" loading="lazy" src="${esc(it.poster || "")}" alt="" data-fb="ph"><div class="grow" style="min-width:0"><b class="ell">${esc(e.title)}</b><div class="small ${e.kind === "leaving" ? "" : "muted"}">${esc(what(e))}</div></div></div>`; }).join("")}</div></section>`;
+  }
+
+  // ---- 0.9.0: where your time goes, all time: watching, playing, reading; per month (the last 24) and per universe;
+  // and how long what's waiting would take at your pace of the last 90 days
+  const H = m => { m = Math.round(m || 0); if (m < 60) return `${m} min`; const h = m / 60; return h >= 100 ? `${fmt(Math.round(h))} h` : `${Math.round(h * 10) / 10} h`; };
+  const span = d => !isFinite(d) || d <= 0 ? "" : d < 1.5 ? "about a day" : d < 60 ? `about ${Math.round(d)} days` : d < 730 ? `about ${Math.round(d / 30)} months` : `about ${Math.round(d / 36.5) / 10} years`;
+  function timeData(now = Date.now()) {
+    const a = A(), Act = window.Activity, ev = a.activity();
+    // universe of a film or series: its canon franchise (by IMDb id); of a game: its multiverse
+    const fr = new Map(); for (const c of a.statusNow() || []) if (c.imdb && c.franchise) fr.set(c.imdb, c.franchise);
+    const uni = e => { if (e.app === "watch") { const it = a.lib.get(e.id); return it && it.imdb ? fr.get(it.imdb) || "" : ""; } if (e.app === "games" && a.games) { const g = a.games.get(e.id); return g ? g.multiverse || g.franchise || "" : ""; } return ""; };
+    const h = Act.hours(ev, { universeOf: uni });
+    // waiting: your watchlist films and the rest of the series you're watching; backlog games; books you want to read
+    const wl = a.lib.all().filter(it => it.status === "watchlist" || it.status === "watching");
+    let watchLeft = 0, unknown = 0; for (const it of wl) { if (it.type === "movie") { if (+it.runtime) watchLeft += +it.runtime; else unknown++; } else { const tl = a.lib.timeLeft(it); if (tl && tl.mins) watchLeft += tl.mins; else if (tl && tl.eps) watchLeft += tl.eps * (+it.runtime || 45); } }
+    const gAll = a.games ? a.games.visible().filter(g => ["backlog", "playing", "paused"].includes(g.status)) : [], gb = gAll.filter(g => g.hours > 0);
+    const playLeft = gb.reduce((s, g) => s + Math.max(0, g.hours * 60 - ((window.GamesCore && window.GamesCore.timePlayed ? window.GamesCore.timePlayed(g).mins : 0) || 0)), 0);
+    const want0 = a.books ? a.books.books.filter(b => b.status === "want" || b.status === "reading") : [], want = want0.filter(b => b.pages);
+    const readLeft = want.reduce((s, b) => s + Math.max(0, (b.pages || 0) - (b.currentPage || 0)), 0) * 1.5;
+    const pace = k => Act.pace(ev, k, now);
+    return { h, left: [["watch", "Watching", watchLeft, pace("watch"), `${fmt(wl.length)} films and series${unknown ? ` (${unknown} films without a length left out)` : ""}`], ["play", "Playing", playLeft, pace("play"), `${fmt(gb.length)} games with a time to beat${gAll.length > gb.length ? ` (${fmt(gAll.length - gb.length)} without one left out)` : ""}`], ["read", "Reading", readLeft, pace("read"), `${fmt(want.length)} books${want0.length > want.length ? ` (${fmt(want0.length - want.length)} without a page count left out)` : ""}`]] };
+  }
+  function timeHtml() {
+    const { h, left } = timeData(), t = h.tot, all = t.watch + t.play + t.read;
+    if (!all) return `<div class="kicker">Time spent</div><p class="muted">Nothing dated yet: watch, play or read something and it adds up here.</p>`;
+    // the last 24 months as stacked bars (hours): watching, playing, reading
+    const now = new Date(), ms = []; for (let i = 23; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 15); ms.push(d.toISOString().slice(0, 7)); }
+    const by = new Map(h.months.map(x => [x.m, x])), rows = ms.map(m => by.get(m) || { m, watch: 0, play: 0, read: 0 });
+    const max = Math.max(60, ...rows.map(r => r.watch + r.play + r.read)), W = 24 * 14, Hh = 120, col = { watch: "var(--action)", play: "#c9822b", read: "#4f9d69" };
+    const bars = rows.map((r, i) => { let y = Hh; return ["watch", "play", "read"].map(k => { const hh = Math.round(r[k] / max * Hh); y -= hh; return hh ? `<rect x="${i * 14 + 2}" y="${y}" width="10" height="${hh}" rx="2" fill="${col[k]}"><title>${r.m}: ${k === "watch" ? "watching" : k === "play" ? "playing" : "reading"} ${H(r[k])}</title></rect>` : ""; }).join(""); }).join("");
+    const lab = rows.map((r, i) => r.m.endsWith("-01") || i === 0 ? `<text x="${i * 14 + 2}" y="${Hh + 12}" font-size="9" fill="currentColor" opacity=".6">${r.m.slice(0, 4)}</text>` : "").join("");
+    const key = [["watch", "Watching"], ["play", "Playing"], ["read", "Reading"]].map(([k, l]) => `<span class="small" style="margin-right:10px"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${col[k]};margin-right:4px"></i>${l}</span>`).join("");
+    const uni = h.universes.slice(0, 10);
+    return `<div class="kicker">Time spent</div><h2 style="margin:4px 0 2px">${H(all)} since ${esc(new Date(t.first + "T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }))}</h2>
+      <p class="small muted" style="margin:0 0 10px">Watching ${H(t.watch)} (${fmt(t.films)} films, ${fmt(t.episodes)} episodes) · playing ${H(t.play)} · reading about ${H(t.read)}</p>
+      <h4 style="margin:10px 0 4px">The last 24 months</h4><div>${key}</div>
+      <svg viewBox="0 0 ${W} ${Hh + 16}" style="width:100%;height:auto;display:block;margin:4px 0 10px" role="img" aria-label="Hours a month, last 24 months">${bars}${lab}</svg>
+      ${uni.length ? `<h4 style="margin:10px 0 4px">Universes you spent most time in</h4><div class="listcard">${uni.map(u => `<div class="item"><div class="grow" style="min-width:0"><b class="ell">${esc(u.name)}</b><div class="small muted">${[u.watch ? `watching ${H(u.watch)}` : "", u.play ? `playing ${H(u.play)}` : "", u.read ? `reading ${H(u.read)}` : ""].filter(Boolean).join(" · ")}</div></div><b class="small">${H(u.all)}</b></div>`).join("")}</div>` : ""}
+      <h4 style="margin:12px 0 4px">What's waiting, at your pace</h4><div class="listcard">${left.map(([k, l, m, p, what]) => `<div class="item"><div class="grow" style="min-width:0"><b>${l}: ${H(m)}</b><div class="small muted">${esc(what)}${p > 0 ? ` · you average ${H(p)} a day` : ""}</div></div><span class="small">${m ? (p > 0 ? esc(span(m / p)) : "no pace yet") : "nothing waiting"}</span></div>`).join("")}</div>
+      <p class="small muted" style="margin:8px 0 0">Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated at 1.5 minutes a page.</p>`;
+  }
+
   // ---- exports
   const csvCell = v => { const x = v == null ? "" : String(v); return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
   const csv = rows => rows.map(r => r.map(csvCell).join(",")).join("\n") + "\n";
@@ -140,6 +195,7 @@
   function act(a, el) {
     const app = A();
     switch (a) {
+      case "xtime": window.Saga.sheet(timeHtml()); return true;
       case "xtonight": tonight = tonight === +el.dataset.v ? null : +el.dataset.v; app.render(); return true;
       case "xtonightskip": { const o = skipped(), until = Date.now() + 12 * 3600e3; for (const p of tonightPicks(tonight || 60)) o[p.key] = until; app.db.set("tonight_skip", JSON.stringify(o)); app.render(); return true; }
       case "xgoalremind": { app.db.set("goal_remind", app.db.get("goal_remind", "1") === "1" ? "0" : "1"); app.render(); return true; }
@@ -163,7 +219,7 @@
     }
     return false;
   }
-  function homeCards() { try { return tonightHtml() + goalsHtml() + dwHtml(); } catch (e) { return ""; } }
+  function homeCards() { let out = ""; for (const f of [tonightHtml, streamHtml, goalsHtml, dwHtml]) { try { out += f(); } catch (e) { /* that card only */ } } return out; }
   K.mods.tonight = { title: "", act };
-  window.SagaExtras = { homeCards, exportHtml, letterboxdCsv, gamesCsv, tonightPicks, progressOf, paceOf, goalSheet };
+  window.SagaExtras = { timeData, timeHtml, streamHtml, homeCards, exportHtml, letterboxdCsv, gamesCsv, tonightPicks, progressOf, paceOf, goalSheet };
 })();

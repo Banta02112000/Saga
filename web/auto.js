@@ -15,6 +15,8 @@
     ["cast", "Length and cast for titles", "Films and series get their length and cast from TMDB in the background (12 per run)."],
     ["bundle", "Bundle game versions, follow your multiverses", "Remakes, remasters and re-releases join their original (a copy is kept first); games whose series was only guessed join your list's multiverse."],
     ["dupes", "Merge exact duplicates", "Two entries with the same IMDb, TMDB or Steam id become one (a copy is kept first; History › Undo)."],
+    ["streamwatch", "Streaming changes on your watchlist", "Once a day up to 15 watchlist films and series are checked again (each about once a week): new on one of your services, gone from it, or leaving soon when JustWatch gives the date."],
+    ["shelf4k", "4K for films on your shelf", "Once a week up to 10 films you own only on Blu-ray or DVD are looked up on blu-ray.com's 4K section; a notification when one is out in 4K."],
     ["backupcheck", "Check the weekly copy", "Once a week the newest automatic copy of your data is opened and compared with what you have, so a broken copy is found before you need it."],
   ];
   function make(S) {
@@ -170,12 +172,53 @@
       if (short) { S.logError("backup check", `the weekly copy from ${new Date(newest.at).toISOString().slice(0, 10)} ${got ? `has ${got.titles} titles and ${got.games} games of your ${have.titles} and ${have.games}` : "doesn't open"}`); log("backupcheck", `The weekly copy from ${new Date(newest.at).toLocaleDateString()} ${got ? "is missing part of your data" : "doesn't open"}: a new one is made now`); try { db().set("auto_backup_at", "0"); await S.autoBackup(); } catch (e) { /* next time */ } }
       else log("backupcheck", `Weekly copy checked: it opens, with ${got.titles} titles and ${got.games} games`);
     }
+    // 0.9.0: your watchlist against your streaming services. Each title is looked at again about once a week (15 a
+    // day at most); what changed is kept for 60 days (sw_events) for the Home card, and told in one notification.
+    const svcKey = n => String(n || "").toLowerCase().replace(/\s+(standard\s+)?with ads$/i, "").replace(/amazon prime video|prime video/, "prime video").replace(/disney plus/, "disney+").replace(/[^a-z0-9+]/g, "");
+    const jget = (k, d) => { try { return JSON.parse(db().get(k, "")) || d; } catch (e) { return d; } };
+    async function streamWatch(now = Date.now()) {
+      if (!on("streamwatch") || !S.C.titleInfo || !db().get("tmdb_key") || !S.myServices) return;
+      const mine = S.myServices().map(svcKey).filter(Boolean); if (!mine.length) return;
+      const day = new Date(now).toISOString().slice(0, 10); if (db().get("sw_day") === day) return; db().set("sw_day", day);
+      const seen = jget("sw_seen", {}), keyOf = it => it.imdb || `${it.type}:${it.tmdb || ""}:${(it.title || "").toLowerCase()}:${it.year || ""}`;
+      const due = S.lib.all().filter(it => it.status === "watchlist" && (it.type === "movie" || it.type === "show") && (!seen[keyOf(it)] || now - seen[keyOf(it)].at > 6 * 864e5))
+        .sort((a, b) => ((seen[keyOf(a)] || {}).at || 0) - ((seen[keyOf(b)] || {}).at || 0)).slice(0, 15);
+      const events = jget("sw_events", []).filter(e => now - e.at < 60 * 864e5), fresh = [];
+      const soon = new Date(now + 14 * 864e5).toISOString().slice(0, 10);
+      for (const it of due) {
+        if (S.ui.job) break;
+        let inf = null; try { inf = await S.C.titleInfo(db(), S.http, S.libCanon(it), { force: true, now }); } catch (e) { continue; }
+        if (!inf || !Array.isArray(inf.offers)) { seen[keyOf(it)] = { at: now, svc: (seen[keyOf(it)] || {}).svc || [] }; continue; }
+        const st = inf.offers.filter(o => ["flatrate", "free", "ads"].includes(o.type) && mine.includes(svcKey(o.name)));
+        const svc = [...new Set(st.map(o => svcKey(o.name)))], name = k => (st.find(o => svcKey(o.name) === k) || {}).name || k;
+        const prev = seen[keyOf(it)], ev = (kind, s, extra) => { const e = Object.assign({ at: now, kind, id: it.id, title: it.title, type: it.type, svc: s }, extra || {}); fresh.push(e); events.unshift(e); };
+        if (prev && prev.svc) {
+          for (const k of svc) if (!prev.svc.includes(k)) ev("arrived", name(k));
+          for (const k of prev.svc) if (!svc.includes(k)) ev("gone", (prev.names || {})[k] || k);
+        }
+        // leaving: an end date within two weeks, told once per service and date
+        for (const o of st) if (o.until && o.until >= day && o.until <= soon) { const tag = `${svcKey(o.name)}|${o.until}`; if (!((prev || {}).told || []).includes(tag)) { ev("leaving", o.name, { until: o.until }); (seen[keyOf(it)] = seen[keyOf(it)] || {}).told = ((prev || {}).told || []).concat([tag]).slice(-6); } }
+        seen[keyOf(it)] = { at: now, svc, names: Object.fromEntries(svc.map(k => [k, name(k)])), told: (seen[keyOf(it)] || {}).told || (prev || {}).told || [] };
+        await sleep(400);
+      }
+      db().set("sw_seen", JSON.stringify(seen)); db().set("sw_events", JSON.stringify(events.slice(0, 80)));
+      if (fresh.length) {
+        const line = e => e.kind === "arrived" ? `${e.title} is now on ${e.svc}` : e.kind === "gone" ? `${e.title} left ${e.svc}` : `${e.title} leaves ${e.svc} on ${e.until}`;
+        log("streamwatch", `Your watchlist on your services: ${fresh.slice(0, 4).map(line).join("; ")}${fresh.length > 4 ? ` and ${fresh.length - 4} more` : ""}`);
+        if (S.notify) { const lv = fresh.filter(e => e.kind === "leaving"); S.notify(S.C.hashId("sw|" + day + fresh.length), lv.length ? `${lv.length} on your watchlist leaving soon` : `${fresh.length} streaming change${fresh.length === 1 ? "" : "s"} on your watchlist`, fresh.slice(0, 5).map(line).join(" · "), "home"); }
+      }
+      return fresh;
+    }
+    async function shelf4k() {
+      if (!on("shelf4k") || typeof window === "undefined" || !window.SagaShelf) return;
+      const f = await window.SagaShelf.check4k(); if (f && f.length) log("shelf4k", `Out in 4K: ${f.map(x => `${x.title} (you have ${x.fmt})`).join("; ")}`);
+    }
     // after a sync (and once when the app opens): each job in turn, quietly; one failing doesn't stop the others
     async function run(why) {
       if (running) return; running = true;
       try {
         retryLater();
-        for (const [name, fn] of [["backupcheck", backupCheck], ["bundle", bundle], ["dupes", dupes], ["gamecanon", gameCanon], ["cast", cast], ["gameinfo", gameInfo]]) {
+        for (const [name, fn] of [["backupcheck", backupCheck], ["bundle", bundle], ["dupes", dupes], ["gamecanon", gameCanon], ["cast", cast], ["gameinfo", gameInfo], ["streamwatch", streamWatch], ["shelf4k", shelf4k]]) {
           if (S.ui.job) break;
           try { if (typeof window !== "undefined" && window.__sagaCtx) window.__sagaCtx("by itself: " + name); } catch (e) { /* none */ }
           try { await fn(); } catch (e) { S.logError("auto " + name, e.message); }
@@ -190,7 +233,7 @@
       return `<section>${S.Kit.head("Done by itself")}${typeof window !== "undefined" && window.__sagaWeb ? `<p class="small muted" style="margin:0 0 8px">Your phone does these (so they don't run twice); the switches here change what it does, and the list shows what it did.</p>` : ""}<div class="card" style="padding:10px">${JOBS.map(([k, t, d]) => `<label class="switch"><input type="checkbox" data-action="autoset" data-k="${k}" ${on(k) ? "checked" : ""}><span><b>${esc(t)}</b><small class="muted" style="display:block">${esc(d)}</small></span></label>`).join("")}</div>
         <div class="listcard" style="margin-top:8px">${a.length ? a.slice(0, 20).map(x => `<div class="item"><div class="grow" style="min-width:0"><div class="small">${esc(x.what)}</div><div class="small muted">${esc(when(x.at))}</div></div></div>`).join("") : `<p class="small muted" style="padding:8px 0">Nothing yet: it runs after each sync.</p>`}</div></section>`;
     }
-    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo, backupCheck }, _countsOf: countsOf };
+    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo, backupCheck, streamWatch }, _countsOf: countsOf };
   }
   root.SagaAuto = { make, JOBS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SagaAuto;

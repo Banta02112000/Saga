@@ -125,7 +125,7 @@
   // What syncs from IMDb and Trakt isn't in it (a sync brings it back), so each copy stays small.
   const SNAP_MAX = 12;
   const snaps = () => { try { return JSON.parse(A.db.get("snaps", "[]")) || []; } catch (e) { return []; } };
-  const MINE_SETTINGS = /^(lib_lists|my_lists|mylists|u_order|u_tier|recs_hide|pick_hide|lib_rules)/;
+  const MINE_SETTINGS = /^(shelf$|goals$|lib_lists|my_lists|mylists|u_order|u_tier|recs_hide|pick_hide|lib_rules)/;
   // a copy can be several MB: it goes to the phone in pieces, written in the background (one huge text would stall the screen)
   function snapWrite(name, body) {
     if (A.Native.parts) { const parts = []; for (let i = 0; i < body.length; i += 150000) parts.push(body.slice(i, i + 150000)); A.Native.saveParts(name, parts); return true; }

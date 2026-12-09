@@ -233,6 +233,40 @@
       ${x.rated >= 3 ? `<details style="margin-top:8px"><summary class="small">Rating spread</summary>${histHtml(x)}</details>` : ""}
       ${nxt ? `<button class="btn small" style="margin-top:10px" data-action="tlnext" data-k="${esc(nxt.it.k)}">Next up: ${esc(nxt.w.title)}${nxt.via ? ` <span class="muted">(${esc(nxt.via)} first)</span>` : ""}</button>` : ""}</div>`;
   }
+  // 0.9.0: your ratings as rankings: everything, per era (the Doctor Who group's sections, S1, S2…), per format
+  // (TV, audio, comic…) and per other group (Companions, UNIT…). Ties: the earlier in the timeline first.
+  function rankings() {
+    const seen = new Set(), rows = []; let pos = 0;
+    for (const g of D().groups) { if (/skipped|not canon/i.test(g.name)) continue; for (const t of g.tabs) for (const e of entriesOf(g, t)) {
+      pos++; const r = +((e.w.me || {}).rating || 0); if (!r || e.w.hidden) continue;
+      if (seen.has(e.it.k)) { const x = rows.find(z => z.k === e.it.k); if (x && !x.groups.includes(g.name + " › " + t.name)) x.groups.push(g.name + " › " + t.name); continue; }
+      seen.add(e.it.k); rows.push({ k: e.it.k, t: e.w.title, r, type: e.w.type, era: g.name === "Doctor Who" ? t.name : "", group: g.name, groups: [g.name + " › " + t.name], pos });
+    } }
+    const sort = l => l.slice().sort((a, b) => b.r - a.r || a.pos - b.pos);
+    const by = f => { const m = new Map(); for (const x of rows) for (const k of [].concat(f(x)).filter(Boolean)) { if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, l]) => ({ k, list: sort(l), avg: Math.round(l.reduce((s, x) => s + x.r, 0) / l.length * 10) / 10 })); };
+    const order = new Map(); D().groups.forEach((g, gi) => g.tabs.forEach((t, ti) => order.set(t.name, gi * 1000 + ti)));
+    return { all: sort(rows), eras: by(x => x.era).sort((a, b) => (order.get(a.k) || 0) - (order.get(b.k) || 0)), types: by(x => x.type).sort((a, b) => b.list.length - a.list.length),
+      groups: by(x => x.groups.filter(n => !/^Doctor Who › /.test(n)).map(n => n.split(" › ")[1])).filter(x => x.list.length >= 3).sort((a, b) => b.avg - a.avg) };
+  }
+  function rankText(R, how) {
+    const line = (x, i) => `${i + 1}. ${x.t} (${typeOf(x.type).label}${x.era ? ", " + x.era : ""}) ${x.r}/10`;
+    if (how === "csv") { const c = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v); return ["Rank,Title,Format,Era,Rating,Groups"].concat(R.all.map((x, i) => [i + 1, x.t, typeOf(x.type).label, x.era, x.r, x.groups.join("; ")].map(c).join(","))).join("\n") + "\n"; }
+    const out = ["Doctor Who: my rankings", "", "Top 25"].concat(R.all.slice(0, 25).map(line));
+    for (const e of R.eras) out.push("", `${e.k} (average ${e.avg}, ${e.list.length} rated)`, ...e.list.slice(0, 5).map(line));
+    for (const t of R.types) out.push("", `${typeOf(t.k).label} (average ${t.avg}, ${t.list.length} rated)`, ...t.list.slice(0, 5).map(line));
+    return out.join("\n") + "\n";
+  }
+  function rankHtml() {
+    const R = rankings(), v = ui.rankBy || "eras";
+    if (!R.all.length) return `<div class="kicker">Doctor Who · rankings</div><p class="muted">Rate a few stories (1 to 10) and your rankings show here.</p>`;
+    const item = (x, i) => `<div class="item" data-action="tlopen" data-k="${esc(x.k)}" role="button"><span class="small muted" style="width:26px">${i + 1}</span><b class="grow ell">${esc(x.t)}</b><span class="small" style="color:${esc(typeOf(x.type).color)}">${esc(typeOf(x.type).label)}</span>${x.era && v !== "eras" ? `<span class="small muted">${esc(x.era)}</span>` : ""}<span class="pct">★ ${x.r}</span></div>`;
+    const sets = v === "all" ? [{ k: `All ${R.all.length} rated`, list: R.all.slice(0, 100) }] : v === "types" ? R.types.map(t => Object.assign({}, t, { k: typeOf(t.k).label })) : v === "groups" ? R.groups : R.eras;
+    const chip = (k, l) => `<button class="chip" data-action="tlrankby" data-v="${k}" aria-pressed="${v === k}">${l}</button>`;
+    return `<div class="kicker">Doctor Who · rankings</div><h2 style="margin:4px 0 8px">${R.all.length.toLocaleString()} stories rated</h2>
+      <div class="chips" style="margin-bottom:8px">${chip("eras", "By era")}${chip("types", "By format")}${chip("groups", "Companions and more")}${chip("all", "Everything")}</div>
+      ${sets.map(s => `<details ${sets.length === 1 || s === sets[0] ? "open" : ""}><summary><b>${esc(s.k)}</b> <span class="small muted">${s.avg != null ? `· average ★ ${s.avg} · ` : "· "}${s.list.length} rated</span></summary><div class="listcard">${s.list.slice(0, v === "all" ? 100 : 10).map(item).join("")}</div></details>`).join("")}
+      <div class="row wrap" style="margin-top:10px"><button class="btn small" data-action="tlrankcopy">Copy as text</button><button class="btn small" data-action="tlrankcsv">Save as CSV</button></div>`;
+  }
   function overview() {
     const d = D(), all = canonEntries(null), x = statsOf(all);
     const going = [];
@@ -248,7 +282,7 @@
         ${x.rated >= 3 ? histHtml(x) : ""}
       </div>
       ${going.length ? `<h3>In progress</h3><div class="listcard">${going.slice(0, 12).map(o => `<div class="item" data-action="tlgo" data-g="${o.gi}" data-t="${o.ti}"><div class="grow" style="min-width:0"><b>${esc(o.g.name)} › ${esc(o.t.name)}</b><div class="small muted ell">${o.y.d}/${o.y.n} · ★ ${avg(o.y)}${o.nx ? ` · next: ${esc(o.nx.w.title)}` : ""}</div><div class="minibar" style="margin-top:6px"><i style="width:${pct(o.y)}%"></i></div></div></div>`).join("")}</div>` : ""}
-      <div class="row" style="gap:8px;margin:4px 0 12px"><button class="btn small" data-action="dwimport">${K.icon("box")}Import my list from a note</button></div>
+      <div class="row" style="gap:8px;margin:4px 0 12px"><button class="btn small" data-action="tlranks">Your rankings</button><button class="btn small" data-action="dwimport">${K.icon("box")}Import my list from a note</button></div>
       <h3>Groups</h3><div class="ustats">${d.groups.map((g, gi) => { const y = statsOf(canonEntries(g));
         return `<div class="card" style="padding:14px;margin-bottom:10px"><div class="row"><b class="grow">${esc(g.name)}</b><span class="muted">${y.d}/${y.n} · ${pct(y)}% · ★ ${avg(y)}</span></div>
           <div class="minibar" style="margin:8px 0"><i style="width:${pct(y)}%"></i></div>${avgChips(y, false)}
@@ -319,6 +353,10 @@
     switch (a) {
       case "tlg": ui.g = +el.dataset.v; ui.t = 0; Saga.render(); return true;
       case "tlt": ui.t = +el.dataset.v; Saga.render(); window.scrollTo(0, 0); return true;
+      case "tlranks": Saga.sheet(rankHtml()); return true;
+      case "tlrankby": ui.rankBy = el.dataset.v; Saga.sheet(rankHtml()); return true;
+      case "tlrankcopy": { const t = rankText(rankings(), "text"); try { window.__app.Native.copy(t); } catch (e) { /* none */ } K.toast("Copied"); return true; }
+      case "tlrankcsv": { const a = window.__app, t = rankText(rankings(), "csv"); if (a && a.Native) a.Native.saveAs("doctor-who-rankings.csv", t).then(ok => K.toast(ok ? "Saved" : "Not saved")); return true; }
       case "tlgo": ui.g = +el.dataset.g; ui.t = +el.dataset.t; Saga.render(); window.scrollTo(0, 0); return true;
       case "tlnext": openStory(el.dataset.k); return true;
       case "tltypechip": ui.type = ui.type === el.dataset.v ? "all" : el.dataset.v; Saga.render(); return true;
@@ -372,6 +410,12 @@
       out.push({ k: it.k, title: w.title, type: w.type, era: t.name }); if (out.length >= n) return out;
     } }
     return out;
+  }
+  // 0.9.0: what's left in an era tab: stories not done yet (What next shows it beside the next story)
+  function leftIn(era) {
+    const works = load().works, seen = new Set(); let n = 0;
+    for (const g of D().groups) { if (/skipped|not canon/i.test(g.name)) continue; for (const t of g.tabs) { if (t.name !== era) continue; for (const it of itemsOf(g, t)) { if (seen.has(it.k)) continue; seen.add(it.k); const w = workOf(it); if (!w.hidden && !(works[it.k] || {}).done) n++; } } }
+    return n;
   }
   function recent(limit = 10) { return Object.entries(load().works).filter(([, v]) => v.done && v.at).map(([k, v]) => ({ k, t: workOf({ k }).title, date: v.at })).sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit); }
   // ---- 0.6.9.3: your list as you keep it in a note (Samsung Notes and the like), pasted or as a .txt:
@@ -465,5 +509,5 @@
     } }
     return out;
   }
-  K.mods.timeline = { queue, started: () => Object.values(load().works).some(w => w && w.done), allWorks, title: "Doctor Who", restoreMine, parseNote, matchNote, importNote, statsOf, canonEntries, render, act, change, input, migrate, next, recent, openStory, state: statesFor, reset: () => { st = null; ver++; }, waitsFor, deleteEntry, moveEntry, itemsOf, data: () => D(), mine: () => load(), saveMine: () => save() };
+  K.mods.timeline = { rankings, rankText, leftIn, queue, started: () => Object.values(load().works).some(w => w && w.done), allWorks, title: "Doctor Who", restoreMine, parseNote, matchNote, importNote, statsOf, canonEntries, render, act, change, input, migrate, next, recent, openStory, state: statesFor, reset: () => { st = null; ver++; }, waitsFor, deleteEntry, moveEntry, itemsOf, data: () => D(), mine: () => load(), saveMine: () => save() };
 })();

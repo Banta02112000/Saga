@@ -831,3 +831,37 @@ D.update({
   " (IMDb page open)": " (pagina IMDb aperta)",
 })
 P += [ (r"(\d+)\.(\d) s", "$1,$2 s") ]
+# 0.9.0
+D.update({
+  "Your shelf": "Il tuo scaffale", "Shelf": "Scaffale", "Discs and boxed games you own": "Dischi e giochi in scatola che possiedi",
+  "Scan the barcode on the back, or add one by hand. Films you own on Blu-ray or DVD are looked for in 4K once a week.": "Scansiona il codice a barre sul retro, o aggiungilo a mano. I film che hai in Blu-ray o DVD vengono cercati in 4K una volta a settimana.",
+  "Scan a barcode": "Scansiona un codice a barre", "Add by hand": "Aggiungi a mano", "Filter your shelf": "Filtra il tuo scaffale",
+  "Title": "Titolo", "Format": "Formato", "Year": "Anno", "Edition (optional)": "Edizione (facoltativa)", "Put on your shelf": "Metti sullo scaffale",
+  "Point at the barcode on the back of the box": "Inquadra il codice a barre sul retro della confezione", "…or type the number under it": "…o scrivi il numero sotto",
+  "Find": "Trova", "Not on your shelf": "Non è sul tuo scaffale", "Add a copy": "Aggiungi una copia", "Remove from your shelf": "Togli dallo scaffale",
+  "not in Saga yet": "non ancora in Saga", "out in 4K": "uscito in 4K", "Type the title": "Scrivi il titolo", "That's not a barcode number": "Non è il numero di un codice a barre",
+  "The camera isn't available. Type the number under the barcode instead.": "La fotocamera non è disponibile. Scrivi invece il numero sotto il codice a barre.",
+  "The barcode service doesn't know it: type the title": "Il servizio dei codici a barre non lo conosce: scrivi il titolo",
+  "Your watchlist on your services": "La tua watchlist sui tuoi servizi",
+  "Time spent": "Tempo speso", "Where your time goes": "Dove va il tuo tempo", "The last 24 months": "Gli ultimi 24 mesi", "Watching": "Guardare", "Playing": "Giocare", "Reading": "Leggere",
+  "Universes you spent most time in": "Gli universi in cui hai passato più tempo", "What's waiting, at your pace": "Cosa ti aspetta, al tuo ritmo",
+  "Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated at 1.5 minutes a page.": "Ritmo: gli ultimi 90 giorni. Giocare conta le sessioni registrate (un gioco finito senza sessioni conta il suo tempo per finirlo). Leggere è stimato a 1,5 minuti a pagina.",
+  "no pace yet": "ancora nessun ritmo", "nothing waiting": "niente in attesa",
+  "Nothing dated yet: watch, play or read something and it adds up here.": "Ancora niente con una data: guarda, gioca o leggi qualcosa e si somma qui.",
+  "Your rankings": "Le tue classifiche", "By era": "Per era", "By format": "Per formato", "Companions and more": "Compagni e altro", "Everything": "Tutto",
+  "Copy as text": "Copia come testo", "Save as CSV": "Salva come CSV", "Rate a few stories (1 to 10) and your rankings show here.": "Dai un voto a qualche storia (da 1 a 10) e qui compaiono le tue classifiche.",
+  "One at a time": "Uno alla volta", "Older": "Più vecchio", "Newer": "Più recente", "Two different games": "Due giochi diversi", "Skip": "Salta", "Stop": "Basta",
+  "Nothing left to decide": "Non resta niente da decidere", "Every pair is decided.": "Ogni coppia è decisa.", "Done": "Fatto",
+  "Wikipedia lists this game's remakes, and this isn't one of them.": "Wikipedia elenca i remake di questo gioco, e questo non è tra quelli.", "Wikipedia's list doesn't know this game.": "L'elenco di Wikipedia non conosce questo gioco.",
+  "past the usual time to beat": "oltre il tempo solito per finirlo", "Next episode": "Prossimo episodio",
+})
+P += [
+  (rf"{N} on your shelf", "$1 sul tuo scaffale"), (r"On your shelf: (.+)", "Sul tuo scaffale: $1"),
+  (r"Leaves (.+) on (.+)", "Lascia $1 il $2"), (r"Now on (.+)", "Ora su $1"), (r"Left (.+)", "Ha lasciato $1"),
+  (rf"{N} to watch · (.+) left", "$1 da vedere · mancano $2"), (rf"{N} to watch", "$1 da vedere"), (r"about (.+) left", "mancano circa $1"),
+  (rf"{N} pages left · about (.+) at your pace", "$1 pagine rimaste · circa $2 al tuo ritmo"), (rf"{N} pages left", "$1 pagine rimaste"),
+  (rf"Doctor Who · {N} stories left in (.+)", "Doctor Who · $1 storie rimaste in $2"),
+  (rf"Possible remakes · {N} left · {N} decided", "Possibili remake · ne restano $1 · $2 decisi"), (rf"Possible remakes · {N} left", "Possibili remake · ne restano $1"),
+  (rf"{N} stories rated", "$1 storie votate"), (rf"{N} decided", "$1 decisi"),
+  (r"Wikipedia lists it as a (remake|remaster)\.", "Wikipedia lo elenca come $1."),
+]

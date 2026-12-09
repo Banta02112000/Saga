@@ -28,7 +28,7 @@ window.BANTA_IT = {
 "Paste": "Incolla",
 "Import": "Importa",
 "Export": "Esporta",
-"Stop": "Ferma",
+"Stop": "Basta",
 "Continue": "Continua",
 "Apply": "Applica",
 "Reset": "Ripristina",
@@ -143,7 +143,7 @@ window.BANTA_IT = {
 "Search above to add titles. Mark what you've seen, keep a watchlist, tick episodes as you go and log every rewatch with its date.": "Cerca qui sopra per aggiungere titoli. Segna cosa hai visto, tieni una lista da vedere, spunta gli episodi man mano e registra ogni nuova visione con la data.",
 "Import from another app": "Importa da un'altra app",
 "Add my IMDb and Trakt titles": "Aggiungi i miei titoli IMDb e Trakt",
-"Watching": "In corso",
+"Watching": "Guardare",
 "Watchlist": "Da vedere",
 "Watched": "Visto",
 "Dropped": "Abbandonato",
@@ -383,7 +383,7 @@ window.BANTA_IT = {
 "Find": "Trova",
 "Want": "Da leggere",
 "Read": "Letto",
-"Reading": "In lettura",
+"Reading": "Leggere",
 "DNF": "Abbandonato",
 "Want to read": "Da leggere",
 "Did not finish": "Non finito",
@@ -526,7 +526,7 @@ window.BANTA_IT = {
 "Owned, not finished": "Posseduto, non finito",
 "Ownership": "Possesso",
 "Backlog": "Arretrati",
-"Playing": "In gioco",
+"Playing": "Giocare",
 "Completed": "Completato",
 "Retired": "Abbandonato",
 "Replays": "Rigiocate",
@@ -1182,7 +1182,7 @@ window.BANTA_IT = {
 "With": "Con",
 "per episode": "a episodio",
 "History of changes": "Cronologia delle modifiche",
-"Older": "Più vecchie",
+"Older": "Più vecchio",
 "added": "aggiunto",
 "removed": "rimosso",
 "changed": "modificato",
@@ -1396,7 +1396,49 @@ window.BANTA_IT = {
 "Length": "Durata",
 "Saga was": "Saga stava",
 "No freezes over 0.2 s recorded in the last 14 days.": "Nessun blocco oltre 0,2 s negli ultimi 14 giorni.",
-"(IMDb page open)": " (pagina IMDb aperta)"
+"(IMDb page open)": " (pagina IMDb aperta)",
+"Your shelf": "Il tuo scaffale",
+"Discs and boxed games you own": "Dischi e giochi in scatola che possiedi",
+"Scan the barcode on the back, or add one by hand. Films you own on Blu-ray or DVD are looked for in 4K once a week.": "Scansiona il codice a barre sul retro, o aggiungilo a mano. I film che hai in Blu-ray o DVD vengono cercati in 4K una volta a settimana.",
+"Filter your shelf": "Filtra il tuo scaffale",
+"Edition (optional)": "Edizione (facoltativa)",
+"Put on your shelf": "Metti sullo scaffale",
+"Point at the barcode on the back of the box": "Inquadra il codice a barre sul retro della confezione",
+"…or type the number under it": "…o scrivi il numero sotto",
+"Not on your shelf": "Non è sul tuo scaffale",
+"Add a copy": "Aggiungi una copia",
+"Remove from your shelf": "Togli dallo scaffale",
+"not in Saga yet": "non ancora in Saga",
+"out in 4K": "uscito in 4K",
+"Type the title": "Scrivi il titolo",
+"That's not a barcode number": "Non è il numero di un codice a barre",
+"The camera isn't available. Type the number under the barcode instead.": "La fotocamera non è disponibile. Scrivi invece il numero sotto il codice a barre.",
+"The barcode service doesn't know it: type the title": "Il servizio dei codici a barre non lo conosce: scrivi il titolo",
+"Your watchlist on your services": "La tua watchlist sui tuoi servizi",
+"Time spent": "Tempo speso",
+"Where your time goes": "Dove va il tuo tempo",
+"The last 24 months": "Gli ultimi 24 mesi",
+"Universes you spent most time in": "Gli universi in cui hai passato più tempo",
+"What's waiting, at your pace": "Cosa ti aspetta, al tuo ritmo",
+"Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated at 1.5 minutes a page.": "Ritmo: gli ultimi 90 giorni. Giocare conta le sessioni registrate (un gioco finito senza sessioni conta il suo tempo per finirlo). Leggere è stimato a 1,5 minuti a pagina.",
+"no pace yet": "ancora nessun ritmo",
+"nothing waiting": "niente in attesa",
+"Nothing dated yet: watch, play or read something and it adds up here.": "Ancora niente con una data: guarda, gioca o leggi qualcosa e si somma qui.",
+"Your rankings": "Le tue classifiche",
+"By era": "Per era",
+"By format": "Per formato",
+"Companions and more": "Compagni e altro",
+"Copy as text": "Copia come testo",
+"Save as CSV": "Salva come CSV",
+"Rate a few stories (1 to 10) and your rankings show here.": "Dai un voto a qualche storia (da 1 a 10) e qui compaiono le tue classifiche.",
+"One at a time": "Uno alla volta",
+"Newer": "Più recente",
+"Skip": "Salta",
+"Nothing left to decide": "Non resta niente da decidere",
+"Every pair is decided.": "Ogni coppia è decisa.",
+"Wikipedia lists this game's remakes, and this isn't one of them.": "Wikipedia elenca i remake di questo gioco, e questo non è tra quelli.",
+"Wikipedia's list doesn't know this game.": "L'elenco di Wikipedia non conosce questo gioco.",
+"past the usual time to beat": "oltre il tempo solito per finirlo"
 };
 window.BANTA_IT_PAT = [
 [
@@ -2650,5 +2692,69 @@ window.BANTA_IT_PAT = [
 [
 "(\\d+)\\.(\\d) s",
 "$1,$2 s"
+],
+[
+"(\\d[\\d,.]*) on your shelf",
+"$1 sul tuo scaffale"
+],
+[
+"On your shelf: (.+)",
+"Sul tuo scaffale: $1"
+],
+[
+"Leaves (.+) on (.+)",
+"Lascia $1 il $2"
+],
+[
+"Now on (.+)",
+"Ora su $1"
+],
+[
+"Left (.+)",
+"Ha lasciato $1"
+],
+[
+"(\\d[\\d,.]*) to watch · (.+) left",
+"$1 da vedere · mancano $2"
+],
+[
+"(\\d[\\d,.]*) to watch",
+"$1 da vedere"
+],
+[
+"about (.+) left",
+"mancano circa $1"
+],
+[
+"(\\d[\\d,.]*) pages left · about (.+) at your pace",
+"$1 pagine rimaste · circa $2 al tuo ritmo"
+],
+[
+"(\\d[\\d,.]*) pages left",
+"$1 pagine rimaste"
+],
+[
+"Doctor Who · (\\d[\\d,.]*) stories left in (.+)",
+"Doctor Who · $1 storie rimaste in $2"
+],
+[
+"Possible remakes · (\\d[\\d,.]*) left · (\\d[\\d,.]*) decided",
+"Possibili remake · ne restano $1 · $2 decisi"
+],
+[
+"Possible remakes · (\\d[\\d,.]*) left",
+"Possibili remake · ne restano $1"
+],
+[
+"(\\d[\\d,.]*) stories rated",
+"$1 storie votate"
+],
+[
+"(\\d[\\d,.]*) decided",
+"$1 decisi"
+],
+[
+"Wikipedia lists it as a (remake|remaster)\\.",
+"Wikipedia lo elenca come $1."
 ]
 ];

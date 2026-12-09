@@ -323,7 +323,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.8.8";
+  const VERSION = "0.9.0";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -633,6 +633,12 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.9.0", ["What next shows the time left on each entry: episodes and hours of a series, hours left of a game against its time to beat, pages of a book (and days at your pace when the book's log shows one), the next film's length in a franchise, and how many Doctor Who stories are left in the era.",
+      "Your watchlist on your streaming services: once a day up to 15 watchlist films and series are checked again (each about once a week). Home lists what's leaving one of your services in the next two weeks (when JustWatch gives the date), what arrived and what left, with one notification. Switch it off in Done by itself.",
+      "Your shelf (Library › Shelf): discs and boxed games you own, with the format (4K UHD, Blu-ray, DVD, Switch, PS5…). Scan the barcode with the camera or type its number (looked up on UPCitemdb, 100 a day free), or add by hand; it links to the film, series or game, and a game's platform goes into Owned. A film's page says which copies you have. Once a week films you own only on Blu-ray or DVD are looked for in 4K on blu-ray.com.",
+      "Check your games › Possible remakes › One at a time: two covers side by side, Its remake or Two different games (or swipe right or left), Remaster, Re-release, Skip.",
+      "Where your time goes (on Home, under Tonight): all-time hours watching, playing and reading, the last 24 months as bars, the universes you spent most time in, and how long what's waiting would take at your pace of the last 90 days.",
+      "Doctor Who › Your rankings: your ratings as rankings, by era, by format, by companion and group, or everything; copy them as text or save a CSV."]],
     ["0.8.8", ["Settings › Data and about › Speed on this phone now lists every freeze over 0.2 s from the last 14 days, the longest first, with what Saga was doing at that moment (the sync step, a job after the sync, or the screen being drawn). Copy sends them along with the screen times.",
       "Fewer freezes around a sync: the day's copy before the first sync and the weekly backup are written a piece at a time; the weekly backup check opens the copy in the background; tapping Sync shows the last missing-canon count and works out the new one in slices instead of all at once."]],
     ["0.8.7", ["Less lag after a sync: matching game versions to your games took about 5 seconds on a computer with your collection (longer on the phone), all in one go after every sync. It now takes a few milliseconds: titles are looked up through an index made once, and each title's key is worked out once.",
@@ -3029,7 +3035,7 @@
     const lim = ui.libLimit || 150;
     c.watchlist = all.filter(it => it.status === "watchlist" && !isFinished(it)).length;
     const chips = [["watching", "Watching"], ["watchlist", "Watchlist"], ["services", "Streaming for me"], ["paused", "Paused"], ["watched", "Watched"], ["dropped", "Dropped"], ["all", "All"]];
-    return head + `<div class="chips" style="margin-bottom:10px">${chips.map(([k, l]) => `<button class="chip" data-action="libfilter" data-v="${k}" aria-pressed="${f === k}">${l}${c[k] != null ? ` <span class="muted">${fmt(c[k])}</span>` : ""}</button>`).join("")}</div>
+    return head + `<div class="chips" style="margin-bottom:10px">${!anime && window.SagaShelf ? `<button class="chip" data-action="shelfopen">Shelf${SagaShelf.count() ? ` <span class="muted">${fmt(SagaShelf.count())}</span>` : ""}</button>` : ""}${chips.map(([k, l]) => `<button class="chip" data-action="libfilter" data-v="${k}" aria-pressed="${f === k}">${l}${c[k] != null ? ` <span class="muted">${fmt(c[k])}</span>` : ""}</button>`).join("")}</div>
       ${tags.length ? `<div class="tagrow" style="margin-bottom:10px">${tags.slice(0, 20).map(([t, n]) => `<button class="tagchip" data-action="libtag" data-v="${esc(t)}" aria-pressed="${ui.libTag === t}">${esc(t)} <span style="opacity:.6">${n}</span></button>`).join("")}</div>` : ""}
       <div class="toolbar"><input type="search" data-input="libFilterQ" value="${esc(ui.libFilterQ || "")}" placeholder="Filter your library" autocomplete="off">
         <select data-libtype="1" aria-label="Type">${[["all", "Films & series"], ["movie", "Films"], ["show", "Series"]].map(([k, l]) => `<option value="${k}" ${ty === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -3396,6 +3402,7 @@
       ${show && Object.keys(it.eps).length ? `<button class="sheetbtn" data-action="librewatch">${icon("sync")}Start a rewatch (keeps this run in the log)</button>` : ""}
       ${eps ? `<h4>Episodes</h4>${eps}` : ""}
       ${it.overview ? `<details class="report"><summary>About (may contain spoilers)</summary><p class="small">${esc(it.overview)}</p></details>` : ""}
+      ${window.SagaShelf && !it.anime ? SagaShelf.libLine(it) : ""}
       <label class="field" style="margin-top:8px"><span>Notes</span><textarea data-libnotes="1" rows="2" placeholder="Where you watched it, with whom…">${esc(it.notes || "")}</textarea></label>
       <div style="margin-top:8px">
         ${(() => { const x = streamsFor(it); return x ? `<p class="small" style="margin:4px 0 8px">${x.mine ? `On ${esc(shortName(x.o.name))}${x.o.res ? ` in ${esc(x.o.res)}` : ""}, one of your services` : x.o ? `Streaming on ${esc(shortName(x.o.name))}` : `Not in Italy: ${esc(x.vpn.flag)} ${esc(shortName(x.vpn.name))} with a VPN`}</p>` : ""; })()}
@@ -3557,22 +3564,42 @@
   function homeContinue() {
     const out = [];
     for (const x of nextEpisodes().slice(0, 8)) {
-      if (x.lib) out.push({ ord: x.last || "", html: tickable(Kit.tile({ title: x.it.title, img: x.it.poster, kind: "show", badge: `S${x.s} E${x.e}`, badgeAcc: true, progress: progressOf(x.it), attrs: `data-action="libopen" data-id="${esc(x.it.id)}"` }, x.it.title, x.left > 1 ? `${x.left} to watch` : "Next episode"), x) });
+      if (x.lib) out.push({ ord: x.last || "", html: tickable(Kit.tile({ title: x.it.title, img: x.it.poster, kind: "show", badge: `S${x.s} E${x.e}`, badgeAcc: true, progress: progressOf(x.it), attrs: `data-action="libopen" data-id="${esc(x.it.id)}"` }, x.it.title, nextLeft(x)), x) });
       else out.push({ ord: x.last || "", html: Kit.tile({ title: x.show, img: x.poster ? IMG + "w342" + x.poster : "", kind: "show", badge: `S${x.s} E${x.e}`, badgeAcc: true, attrs: `data-action="sheet" data-sid="${sid(x, "up")}"` }, x.show, "On Trakt") });
     }
-    if (secOn("books")) for (const b of books.books.filter(b => b.status === "reading")) out.push({ ord: BC.isoDay ? BC.isoDay(Math.max(b.started || 0, ...(b.log || []).map(l => l.t))) : "", html: Kit.tile({ title: b.title, img: (b.cover || "").replace(/^http:/, "https:"), kind: "book", badge: `${BC.percent(b)}%`, badgeAcc: true, progress: BC.percent(b) / 100, attrs: `data-action="bopen" data-id="${esc(b.id)}"` }, b.title, b.authors[0] || "") });
+    if (secOn("books")) for (const b of books.books.filter(b => b.status === "reading")) out.push({ ord: BC.isoDay ? BC.isoDay(Math.max(b.started || 0, ...(b.log || []).map(l => l.t))) : "", html: Kit.tile({ title: b.title, img: (b.cover || "").replace(/^http:/, "https:"), kind: "book", badge: `${BC.percent(b)}%`, badgeAcc: true, progress: BC.percent(b) / 100, attrs: `data-action="bopen" data-id="${esc(b.id)}"` }, b.title, bookLeft(b) || b.authors[0] || "") });
     // 0.7.0: one queue across everything, ordered by when you last did something with it (what you're in the middle
     // of comes first): the last episode watched, page read, play session, Doctor Who story, film of the franchise
     const day = t => (t ? new Date(t).toISOString().slice(0, 10) : "");
-    if (secOn("games")) for (const g of games.nextUp(6)) { const last = (g.sessions || []).reduce((a, x) => (x.d > a ? x.d : a), ""); out.push({ ord: last || (g.status === "playing" ? day(g.updated || g.added) : ""), html: Kit.mods.games.tileOf(g, games.whyNext(g)) }); }
-    if (secOn("timeline")) { const n = Kit.mods.timeline.next(); if (n) { const r = (Kit.mods.timeline.recent && Kit.mods.timeline.recent(1)[0]) || null; out.push({ ord: r ? String(r.date).slice(0, 10) : "", html: Kit.tile({ title: n.title, kind: "story", badge: n.era, attrs: `data-action="tlhome" data-k="${esc(n.k)}"` }, n.title, `Doctor Who · ${n.era}`) }); } }
+    if (secOn("games")) for (const g of games.nextUp(6)) { const last = (g.sessions || []).reduce((a, x) => (x.d > a ? x.d : a), ""); out.push({ ord: last || (g.status === "playing" ? day(g.updated || g.added) : ""), html: Kit.mods.games.tileOf(g, [games.whyNext(g), gameLeft(g)].filter(Boolean).join(" · ")) }); }
+    if (secOn("timeline")) { const n = Kit.mods.timeline.next(); if (n) { const r = (Kit.mods.timeline.recent && Kit.mods.timeline.recent(1)[0]) || null; out.push({ ord: r ? String(r.date).slice(0, 10) : "", html: Kit.tile({ title: n.title, kind: "story", badge: n.era, attrs: `data-action="tlhome" data-k="${esc(n.k)}"` }, n.title, (() => { const l = Kit.mods.timeline.leftIn ? Kit.mods.timeline.leftIn(n.era) : 0; return `Doctor Who · ${l > 1 ? `${fmt(l)} stories left in ${n.era}` : n.era}`; })()) }); } }
     // the next released entry of each franchise you've started
     try {
       const st = status(), lastIn = new Map();
       for (const c of st) { if (!c.have) continue; const it = lib.find({ imdb: c.imdb || null, type: /Series/i.test(c.medium || "") ? "show" : "movie", title: c.title, year: c.year }); const w = it && (it.watches || []).reduce((a, x) => { const d = typeof x === "string" ? x : (x && (x.d || x.date)) || ""; return d > a ? d : a; }, ""); if (w && w > (lastIn.get(c.franchise) || "")) lastIn.set(c.franchise, w); }
-      for (const c of C.upNext(st, 6)) out.push({ ord: lastIn.get(c.franchise) || "", html: Kit.tile({ title: c.title, img: c.poster || "", kind: /Series/i.test(c.medium || "") ? "show" : "movie", badge: c.franchise, attrs: `data-action="sheet" data-sid="${sid(c, "canon")}"` }, c.title, `Next in ${c.franchise} · ${c.left} to go`) });
+      for (const c of C.upNext(st, 6)) out.push({ ord: lastIn.get(c.franchise) || "", html: Kit.tile({ title: c.title, img: c.poster || "", kind: /Series/i.test(c.medium || "") ? "show" : "movie", badge: c.franchise, attrs: `data-action="sheet" data-sid="${sid(c, "canon")}"` }, c.title, `Next in ${c.franchise} · ${c.left} to go${c.runtime ? ` · ${lenTxt(+c.runtime)}` : ""}`) });
     } catch (e) { logError("what next", e.message); }
     return out.sort((a, b) => String(b.ord).localeCompare(String(a.ord))).slice(0, 16).map(x => x.html);
+  }
+  // 0.9.0: time left on What next: episodes and hours of a series, hours of a game against how long it takes to beat,
+  // pages of a book (and hours, at your own pace when the book's log shows it)
+  function nextLeft(x) {
+    const tl = lib.timeLeft(x.it);
+    if (tl && tl.eps) return `${fmt(tl.eps)} to watch${tl.mins ? ` · ${lenTxt(tl.mins)} left` : ""}`;
+    return x.left > 1 ? `${x.left} to watch` : "Next episode";
+  }
+  function gameLeft(g) {
+    if (!g.hours) return "";
+    const played = (GC.timePlayed ? GC.timePlayed(g).mins : 0) || 0, left = Math.round(g.hours * 60 - played);
+    return left > 0 ? `about ${lenTxt(left >= 120 ? Math.round(left / 60) * 60 : Math.round(left / 5) * 5)} left` : "past the usual time to beat";
+  }
+  function bookLeft(b) {
+    const pages = b.pages ? Math.max(0, b.pages - (b.currentPage || 0)) : 0; if (!pages) return "";
+    // your pace from the book's log: pages read in its last 30 days of entries
+    const log = (b.log || []).filter(l => l && l.t && l.p != null).sort((p, q) => p.t - q.t), end = log.length ? log[log.length - 1] : null;
+    const from = end && log.find(l => l.t >= end.t - 30 * 864e5), read = end && from ? end.p - from.p : 0, days = end && from ? Math.max(1, (end.t - from.t) / 864e5) : 0;
+    const perDay = read > 0 && days >= 2 ? read / days : 0, d = perDay ? Math.ceil(pages / perDay) : 0;
+    return `${fmt(pages)} pages left${d ? ` · about ${d === 1 ? "a day" : d < 60 ? `${d} days` : `${Math.round(d / 30)} months`} at your pace` : ""}`;
   }
   // 0.6.1: a Watched button on the poster, so the next episode is ticked without opening the series
   const tickable = (html, x) => html.replace(/<\/div>$/, `<button class="tilecheck" data-action="libnext" data-id="${esc(x.it.id)}" data-s="${x.s}" data-e="${x.e}" aria-label="Mark S${x.s} E${x.e} of ${esc(x.it.title)} watched">${icon("check")}</button></div>`);
@@ -5055,6 +5082,7 @@
     feat: k => secOn(k), get http() { return C.robust(Native.http, { timeout: 30000, tries: 2 }); }, gql: q => C.imdbGql(Native.http, q), get Native() { return Native; },
     doSync: (a, b) => doSync(a, b), libOpt: () => libOpt(), libSave: () => libSave(), get libTried() { return libTried; }, snapshot: w => snapshot(w),
     changed: k => changed(k), logError: (a, b) => logError(a, b), esc: t => esc(t), lang: () => lang(), get Kit() { return Kit; }, get SH() { return SH; }, autoBackup: () => autoBackup(),
+    myServices: () => myServices(), libCanon: it => P_deals().libCanon(it), notify: (id, t, x, tab) => Native.notify(id, t, x, tab),
   }) : null;
   window.__sagaAuto = Auto && { _countsOf: t => Auto._countsOf(t), run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
   // also when the app opens and they haven't run for 12 hours (no sync needed); a failed part from before is retried later
@@ -5175,5 +5203,5 @@
   const last = parseFloat(db.get("last_sync", "0")) || 0;
   const hasSources = db.get("username") || db.get("imdb_user") || db.get("canon_urls") || db.get("imdb_lists");
   if (db.get("auto_sync") === "1" && hasSources && Date.now() / 1000 - last > AUTO_SYNC_HOURS * 3600) { db.set("sync_open", "0"); doSync(); db.set("sync_open", "1"); }
-  window.__app = { secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
+  window.__app = { activity: () => activity(), statusNow: () => lastMemo || [], libSearchFor: q => { go("library"); ui.libQ = q; ui.libType = "all"; libSearch(); }, secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
 })();
