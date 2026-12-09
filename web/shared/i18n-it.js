@@ -1390,7 +1390,13 @@ window.BANTA_IT = {
 "Looking up how long your watchlist films are…": "Cerco quanto durano i film della tua watchlist…",
 "Weekly reminder on": "Promemoria settimanale attivo",
 "Weekly reminder off": "Promemoria settimanale spento",
-"A notification on Sunday evenings with how your goals are going": "Una notifica la domenica sera con l'andamento dei tuoi obiettivi"
+"A notification on Sunday evenings with how your goals are going": "Una notifica la domenica sera con l'andamento dei tuoi obiettivi",
+"Freezes over 0.2 s (the 10 longest, last 14 days)": "Blocchi oltre 0,2 s (i 10 più lunghi, ultimi 14 giorni)",
+"When": "Quando",
+"Length": "Durata",
+"Saga was": "Saga stava",
+"No freezes over 0.2 s recorded in the last 14 days.": "Nessun blocco oltre 0,2 s negli ultimi 14 giorni.",
+"(IMDb page open)": " (pagina IMDb aperta)"
 };
 window.BANTA_IT_PAT = [
 [
@@ -2640,5 +2646,9 @@ window.BANTA_IT_PAT = [
 [
 "(.+) · on your Next list",
 "$1 · nella tua lista Prossimo da giocare"
+],
+[
+"(\\d+)\\.(\\d) s",
+"$1,$2 s"
 ]
 ];

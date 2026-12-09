@@ -1,9 +1,9 @@
 {
- "version": "0.8.7",
+ "version": "0.8.8",
  "shell": 1,
  "bundle": "bundle.gz",
  "sig": "bundle.sig",
- "size": 893709,
- "sha256": "a40e3beb44122fc6911345e498aef926a9da483f9f48e43de95fe9e3fd1e80ea",
+ "size": 898079,
+ "sha256": "7fe453b68dc5b53e35b49ebe37944017517a1b329af30a2230b6385ae4e3a948",
  "files": 43
 }

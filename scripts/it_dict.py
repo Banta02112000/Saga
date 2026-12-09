@@ -823,3 +823,11 @@ P += [
   (rf"{N} joined, {N} versions added \(Changes › Undo\)", "$1 uniti, $2 versioni aggiunte (Modifiche › Annulla)"),
   (r"(.+) · on your Next list", "$1 · nella tua lista Prossimo da giocare"),
 ]
+# 0.8.8
+D.update({
+  "Freezes over 0.2 s (the 10 longest, last 14 days)": "Blocchi oltre 0,2 s (i 10 più lunghi, ultimi 14 giorni)",
+  "When": "Quando", "Length": "Durata", "Saga was": "Saga stava",
+  "No freezes over 0.2 s recorded in the last 14 days.": "Nessun blocco oltre 0,2 s negli ultimi 14 giorni.",
+  " (IMDb page open)": " (pagina IMDb aperta)",
+})
+P += [ (r"(\d+)\.(\d) s", "$1,$2 s") ]

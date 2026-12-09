@@ -139,19 +139,35 @@
       bundleSig = sigOf();
     }
     // ---- 6. the weekly copy opens and has everything in it
-    function backupCheck() {
+    // 0.8.8: the weekly copy is opened in a background worker (opening it on the screen's thread held the screen for
+    // half a second); where a worker can't be made, here as before
+    function countsOf(text) {
+      const here = () => { try { const d = JSON.parse(text || "null"); return d ? { titles: Object.keys((d.library && d.library.items) || {}).length, games: ((d.games && d.games.games) || []).length } : null; } catch (e) { return null; } };
+      if (!text) return Promise.resolve(null);
+      try {
+        if (typeof Worker === "undefined" || typeof Blob === "undefined") return Promise.resolve(here());
+        const src = "onmessage=function(e){var r=null;try{var d=JSON.parse(e.data||'null');if(d)r={titles:Object.keys((d.library&&d.library.items)||{}).length,games:((d.games&&d.games.games)||[]).length};}catch(x){r=null;}postMessage(r);};";
+        const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" })), w = new Worker(url);
+        return new Promise(res => {
+          let done = false; const end = r => { if (done) return; done = true; try { w.terminate(); URL.revokeObjectURL(url); } catch (e) { /* gone */ } res(r); };
+          w.onmessage = e => end(e.data); w.onerror = () => { end(here()); };
+          setTimeout(() => end(here()), 60000);
+          w.postMessage(text);
+        });
+      } catch (e) { return Promise.resolve(here()); }
+    }
+    async function backupCheck() {
       if (!on("backupcheck") || !S.SH) return;
       if (Date.now() - (+db().get("auto_bcheck_at", "0") || 0) < 6 * 864e5) return;
       let list = []; try { list = JSON.parse(db().get("auto_backups", "[]")); } catch (e) { return; }
       const newest = list.sort((a, b) => b.at - a.at)[0]; if (!newest) return;
       db().set("auto_bcheck_at", String(Date.now()));
-      let d = null; try { d = JSON.parse(S.SH.read(`auto_backup_${newest.slot}.json`) || "null"); } catch (e) { d = null; }
-      const n = x => (x && typeof x === "object" ? Object.keys(x).length : 0);
+      let text = null; try { text = S.SH.read(`auto_backup_${newest.slot}.json`); } catch (e) { text = null; }
+      const got = await countsOf(text); text = null;
       const have = { titles: S.lib.all().length, games: S.games.games.length };
-      const got = d ? { titles: n(d.library && d.library.items), games: ((d.games && d.games.games) || []).length } : null;
       // the copy is up to a week old: a few new titles since then are fine, a big gap isn't
       const short = !got || got.titles < have.titles * 0.8 - 5 || got.games < have.games * 0.8 - 5;
-      if (short) { S.logError("backup check", `the weekly copy from ${new Date(newest.at).toISOString().slice(0, 10)} ${got ? `has ${got.titles} titles and ${got.games} games of your ${have.titles} and ${have.games}` : "doesn't open"}`); log("backupcheck", `The weekly copy from ${new Date(newest.at).toLocaleDateString()} ${got ? "is missing part of your data" : "doesn't open"}: a new one is made now`); try { db().set("auto_backup_at", "0"); S.autoBackup(); } catch (e) { /* next time */ } }
+      if (short) { S.logError("backup check", `the weekly copy from ${new Date(newest.at).toISOString().slice(0, 10)} ${got ? `has ${got.titles} titles and ${got.games} games of your ${have.titles} and ${have.games}` : "doesn't open"}`); log("backupcheck", `The weekly copy from ${new Date(newest.at).toLocaleDateString()} ${got ? "is missing part of your data" : "doesn't open"}: a new one is made now`); try { db().set("auto_backup_at", "0"); await S.autoBackup(); } catch (e) { /* next time */ } }
       else log("backupcheck", `Weekly copy checked: it opens, with ${got.titles} titles and ${got.games} games`);
     }
     // after a sync (and once when the app opens): each job in turn, quietly; one failing doesn't stop the others
@@ -161,6 +177,7 @@
         retryLater();
         for (const [name, fn] of [["backupcheck", backupCheck], ["bundle", bundle], ["dupes", dupes], ["gamecanon", gameCanon], ["cast", cast], ["gameinfo", gameInfo]]) {
           if (S.ui.job) break;
+          try { if (typeof window !== "undefined" && window.__sagaCtx) window.__sagaCtx("by itself: " + name); } catch (e) { /* none */ }
           try { await fn(); } catch (e) { S.logError("auto " + name, e.message); }
           await sleep(300);
         }
@@ -173,7 +190,7 @@
       return `<section>${S.Kit.head("Done by itself")}${typeof window !== "undefined" && window.__sagaWeb ? `<p class="small muted" style="margin:0 0 8px">Your phone does these (so they don't run twice); the switches here change what it does, and the list shows what it did.</p>` : ""}<div class="card" style="padding:10px">${JOBS.map(([k, t, d]) => `<label class="switch"><input type="checkbox" data-action="autoset" data-k="${k}" ${on(k) ? "checked" : ""}><span><b>${esc(t)}</b><small class="muted" style="display:block">${esc(d)}</small></span></label>`).join("")}</div>
         <div class="listcard" style="margin-top:8px">${a.length ? a.slice(0, 20).map(x => `<div class="item"><div class="grow" style="min-width:0"><div class="small">${esc(x.what)}</div><div class="small muted">${esc(when(x.at))}</div></div></div>`).join("") : `<p class="small muted" style="padding:8px 0">Nothing yet: it runs after each sync.</p>`}</div></section>`;
     }
-    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo } };
+    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo, backupCheck }, _countsOf: countsOf };
   }
   root.SagaAuto = { make, JOBS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SagaAuto;

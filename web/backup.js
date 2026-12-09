@@ -9,13 +9,18 @@
   // API keys and sign-in tokens: kept on this phone, left out of backup files unless the person asks for them
   const SECRET_RX = A.C.SECRET_RX;
   const canonForBackup = withSecrets => { const j = A.db.toJSON(); if (withSecrets) { j.settings = Object.assign({}, j.settings, A.db.secretsAll()); return j; } const st = {}; for (const [k, v] of Object.entries(j.settings || {})) if (!SECRET_RX.test(k)) st[k] = v; j.settings = st; j.secretsLeftOut = true; return j; };
-  const bundle = (withSecrets = A.db.get("backup_secrets", "0") === "1") => JSON.stringify({ app: "canonsync-all", v: 2, version: A.VERSION, at: new Date().toISOString(), canon: canonForBackup(withSecrets), library: A.lib.toJSON(), games: A.games.toJSON(), books: A.books.toJSON(), dw: Kit.mods.timeline.state() });
+  const bundleObj = (withSecrets = A.db.get("backup_secrets", "0") === "1") => ({ app: "canonsync-all", v: 2, version: A.VERSION, at: new Date().toISOString(), canon: canonForBackup(withSecrets), library: A.lib.toJSON(), games: A.games.toJSON(), books: A.books.toJSON(), dw: Kit.mods.timeline.state() });
+  const bundle = (withSecrets = A.db.get("backup_secrets", "0") === "1") => JSON.stringify(bundleObj(withSecrets));
   const autoBackups = () => { try { return JSON.parse(A.db.get("auto_backups", "[]")); } catch (e) { return []; } };
-  function autoBackup() {
+  // 0.8.8: written a piece at a time with pauses (it held the screen for half a second, once a week)
+  let autoBusy = false;
+  async function autoBackup() {
     const last = parseFloat(A.db.get("auto_backup_at", "0")) || 0;
-    if (Date.now() - last < 7 * 864e5 || (!A.db.items().length && !A.lib.all().length && !A.games.games.length && !A.books.books.length)) return;
+    if (autoBusy || Date.now() - last < 7 * 864e5 || (!A.db.items().length && !A.lib.all().length && !A.games.games.length && !A.books.books.length)) return;
     const slot = Math.floor(Date.now() / (7 * 864e5)) % 4;
-    if (!A.SH.write(`auto_backup_${slot}.json`, bundle(false))) return; // keys stay in the phone's encrypted store, not in copies Android may back up
+    autoBusy = true; let text;
+    try { text = (await A.C.jsonParts(bundleObj(false), 6, 1)).join(""); } finally { autoBusy = false; }
+    if (!A.SH.write(`auto_backup_${slot}.json`, text)) return; // keys stay in the phone's encrypted store, not in copies Android may back up
     const list = autoBackups().filter(b => b.slot !== slot).concat([{ slot, at: Date.now() }]).sort((a, b) => b.at - a.at).slice(0, 4);
     A.db.set("auto_backups", JSON.stringify(list));
     A.db.set("auto_backup_at", String(Date.now()));
@@ -126,17 +131,23 @@
     if (A.Native.parts) { const parts = []; for (let i = 0; i < body.length; i += 150000) parts.push(body.slice(i, i + 150000)); A.Native.saveParts(name, parts); return true; }
     return !!A.Native.save(name, body);
   }
+  const snapObj = why => { const mine = {}; for (const [k, v] of Object.entries(A.db.toJSON().settings || {})) if (MINE_SETTINGS.test(k)) mine[k] = v; return { app: "saga-snapshot", v: 1, version: A.VERSION, at: Date.now(), why, settings: mine, library: A.lib.toJSON(), games: A.games.toJSON(), books: A.books.toJSON(), dw: Kit.mods.timeline.state() }; };
   function snapshot(why) {
-    try {
-      const mine = {}; for (const [k, v] of Object.entries(A.db.toJSON().settings || {})) if (MINE_SETTINGS.test(k)) mine[k] = v;
-      const body = JSON.stringify({ app: "saga-snapshot", v: 1, version: A.VERSION, at: Date.now(), why, settings: mine, library: A.lib.toJSON(), games: A.games.toJSON(), books: A.books.toJSON(), dw: Kit.mods.timeline.state() });
+    try { return snapDone(why, JSON.stringify(snapObj(why))); } catch (e) { A.logError("snapshot", e.message); return false; }
+  }
+  // 0.8.8: the same copy written a piece at a time with pauses (the screen keeps moving); for callers that can wait
+  async function snapshotSoon(why) {
+    try { const parts = await A.C.jsonParts(snapObj(why), 6, 1); return snapDone(why, parts.join("")); } catch (e) { A.logError("snapshot", e.message); return false; }
+  }
+  function snapDone(why, body) {
+    {
       const list = snaps(), n = list.length ? (Math.max(...list.map(x => x.n)) + 1) : 1;
       if (!snapWrite(`snap_${n}.json`, body)) return false;
       list.unshift({ n, at: Date.now(), why, films: A.lib.all().length, games: A.games.visible().length, books: A.books.books.length, size: body.length });
       for (const old of list.slice(SNAP_MAX)) { try { A.Native.saveLater(`snap_${old.n}.json`, ""); } catch (e) { /* already gone */ } }
       A.db.set("snaps", JSON.stringify(list.slice(0, SNAP_MAX))); A.db.flush();
       return true;
-    } catch (e) { A.logError("snapshot", e.message); return false; }
+    }
   }
   function restoreSnap(n) {
     const s0 = snaps().find(x => x.n === n), t = s0 && A.Native.load(`snap_${n}.json`);
@@ -161,6 +172,6 @@
         : `<p class="small muted" style="padding:8px">No copies yet: the first is made before your next import or sync.</p>`}</div>
       <button class="btn small" data-action="snapnow">${A.icon("box")}Keep a copy now</button></section>`;
   }
-    return { bundle, autoBackups, autoBackup, sealBackup, openBackup, bundleOut, backupToFile, applyBackup, readBackup2, restoreFrom, snapshot, restoreSnap, historySection };
+    return { bundle, autoBackups, autoBackup, sealBackup, openBackup, bundleOut, backupToFile, applyBackup, readBackup2, restoreFrom, snapshot, snapshotSoon, restoreSnap, historySection };
   };
 })(typeof window !== "undefined" ? window : this);

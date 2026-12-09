@@ -2,6 +2,8 @@
    as CHANGES in app.js; a version missing here is shown in English with a note. */
 (function () {
   window.SAGA_CHANGES_IT = {
+    "0.8.8": ["Impostazioni › Dati e informazioni › Velocità su questo telefono ora elenca ogni blocco oltre 0,2 s degli ultimi 14 giorni, dal più lungo, con cosa stava facendo Saga in quel momento (il passo della sincronizzazione, un lavoro dopo la sincronizzazione o la schermata che si disegnava). Copia li invia insieme ai tempi delle schermate.",
+      "Meno blocchi intorno a una sincronizzazione: la copia del giorno prima della prima sincronizzazione e il backup settimanale vengono scritti un pezzo alla volta; il controllo del backup settimanale apre la copia in background; toccando Sincronizza si vede l'ultimo conteggio del canon mancante e il nuovo viene calcolato a pezzi invece che tutto insieme."],
     "0.8.7": ["Meno scatti dopo una sincronizzazione: abbinare le versioni dei giochi ai tuoi giochi richiedeva circa 5 secondi su un computer con la tua collezione (di più sul telefono), tutto in un colpo dopo ogni sincronizzazione. Ora bastano pochi millisecondi: i titoli si cercano in un indice fatto una volta, e la chiave di ogni titolo si calcola una volta sola.",
       "Il lavoro dopo una sincronizzazione che riorganizza i tuoi giochi viene saltato quando nessun gioco, serie o versione è cambiato dall'ultima volta, e fa una pausa tra un passo e l'altro così lo schermo può ridisegnarsi. Aggiungere giochi da IMDb non ricostruisce più l'indice dei giochi per ogni gioco aggiunto.",
       "La copia del giorno prima della prima sincronizzazione viene fatta dopo che la schermata Sincronizza è apparsa, non nello stesso momento del tocco."],

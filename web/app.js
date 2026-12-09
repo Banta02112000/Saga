@@ -95,8 +95,33 @@
   // 0.8.4: how long each screen takes to draw on this device (Settings › Data and about › Speed on this phone)
   const diagR = (() => { try { return JSON.parse(localStorage.getItem("saga_diag") || "{}"); } catch (e) { return {}; } })();
   let diagT = 0;
+  // 0.8.8: every freeze of the screen over 0.2 s, at any time (not only during a sync), with what Saga was doing:
+  // a 100 ms timer that fires late means the screen couldn't respond. What was running is told by sagaCtx(label) at
+  // the start of each step (sync steps, the jobs after a sync, drawing a screen); a freeze lists the steps that ran
+  // during it. Kept on this phone (saga_freezes): the 40 longest of the last 14 days.
+  const FZ = { cur: "starting", log: [], list: (() => { try { return JSON.parse(localStorage.getItem("saga_freezes") || "[]"); } catch (e) { return []; } })() };
+  let fzBeat = performance.now(), fzT = 0;
+  function sagaCtx(label) { if (!label || label === FZ.cur) return; FZ.cur = label; FZ.log.push([performance.now(), label]); if (FZ.log.length > 80) FZ.log.splice(0, 20); }
+  window.__sagaCtx = sagaCtx;
+  function fzAt(t) { let l = null; for (const x of FZ.log) { if (x[0] <= t) l = x[1]; else break; } return l || FZ.cur; }
+  function fzNote(from, ms) {
+    // what ran during it: the step under way when it began (unless a new one started straight away) and those after
+    const during = FZ.log.filter(x => x[0] > from), lead = during.length && during[0][0] - from < 50 ? [] : [fzAt(from)];
+    const what = [...new Set(lead.concat(during.map(x => x[1])))].slice(0, 4).join(" › ");
+    const cut = Date.now() - 14 * 864e5;
+    FZ.list = FZ.list.filter(x => x.at > cut).concat([{ at: Date.now(), ms: Math.round(ms), what: what.slice(0, 140), v: VERSION, hidden: !!(Native.browsing && Native.browsing()) }]).sort((a, b) => b.ms - a.ms).slice(0, 40);
+    if (!fzT) fzT = setTimeout(() => { fzT = 0; try { localStorage.setItem("saga_freezes", JSON.stringify(FZ.list)); } catch (e) { /* full */ } }, 3000);
+  }
+  setInterval(() => {
+    const now = performance.now(), late = now - fzBeat - 100, from = fzBeat; fzBeat = now;
+    if (document.hidden || late < 200 || late > 20000) return; // asleep or in the background is not a freeze
+    try { fzNote(from, late + 100); } catch (e) { /* never in the way */ }
+  }, 100);
+  document.addEventListener("visibilitychange", () => { fzBeat = performance.now(); });
   function render(...a) {
+    const before = FZ.cur; sagaCtx(`drawing ${ui.sec || "home"}${ui.sec === "title" || ui.sec === "game" ? "" : ui.tab ? " › " + ui.tab : ""}`);
     const t0 = performance.now(), r = P_rules().render(...a), ms = performance.now() - t0;
+    sagaCtx(before);
     try {
       const k = ui.sec || "home";
       const x = diagR[k] || (diagR[k] = { n: 0, sum: 0, max: 0, last: 0 });
@@ -105,11 +130,16 @@
     } catch (e) { /* never breaks a screen */ }
     return r;
   }
+  const fzWhen = t => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  function freezesHtml() {
+    const l = FZ.list.slice(0, 10);
+    return l.length ? `<h3 style="margin:4px 0 0;font-size:15px">Freezes over 0.2 s (the 10 longest, last 14 days)</h3><table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>When</td><td>Length</td><td>Saga was</td></tr>${l.map(x => `<tr style="border-top:1px solid var(--line)"><td style="white-space:nowrap">${esc(fzWhen(x.at))}</td><td style="white-space:nowrap">${(x.ms / 1000).toFixed(1)} s</td><td>${esc(x.what)}${x.hidden ? " (IMDb page open)" : ""}</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">No freezes over 0.2 s recorded in the last 14 days.</p>`;
+  }
   function diagHtml() {
     const rows = Object.entries(diagR).filter(([, x]) => x.n).sort((a, b) => b[1].max - a[1].max);
-    return rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`;
+    return freezesHtml() + (rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`);
   }
-  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\n" + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
+  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
   // tidy.js: what it uses from here, and what it gives back
   let P_tidy$ = null;
   function P_tidy() { return P_tidy$ || (P_tidy$ = SagaParts.tidy(A_tidy)); }
@@ -293,7 +323,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.8.7";
+  const VERSION = "0.8.8";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -603,6 +633,8 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.8.8", ["Settings › Data and about › Speed on this phone now lists every freeze over 0.2 s from the last 14 days, the longest first, with what Saga was doing at that moment (the sync step, a job after the sync, or the screen being drawn). Copy sends them along with the screen times.",
+      "Fewer freezes around a sync: the day's copy before the first sync and the weekly backup are written a piece at a time; the weekly backup check opens the copy in the background; tapping Sync shows the last missing-canon count and works out the new one in slices instead of all at once."]],
     ["0.8.7", ["Less lag after a sync: matching game versions to your games took about 5 seconds on a computer with your collection (longer on the phone), all in one go after every sync. It now takes a few milliseconds: titles are looked up through an index made once, and each title's key is worked out once.",
       "The job after a sync that regroups your games is skipped when none of your games, series or versions changed since it last ran, and it pauses between its steps so the screen can redraw. Adding games from IMDb no longer rebuilds the games index for every game added.",
       "The day's copy before the first sync is made after the Sync screen has drawn, not in the same moment as your tap."]],
@@ -919,7 +951,7 @@
     progLast = Date.now();
     $("#jobfill").style.width = frac === null ? "0" : `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
     if (text !== undefined) {
-      ui.status = text;
+      ui.status = text; if (text) sagaCtx(`${ui.job || "job"}: ${String(text).replace(/\d[\d,.]*/g, "#").slice(0, 70)}`);
       const el = $("#status");
       if (el) el.textContent = text;
     }
@@ -1001,7 +1033,7 @@
         logError("stall", `${name}: ${line}`);
       } else ui.stalls = "";
       if (notes) Native.status(ok ? `${name} finished` : `${name} failed`, ui.status, -1, false);
-      ui.job = null;
+      ui.job = null; sagaCtx(`${name} finished: showing the result`);
       C.BUSY.on = false;
       if (db._timer) db.touch(); // back to the normal pace: what the job changed is saved soon
       if (libTimer || libJobDirty) { clearTimeout(libTimer); libTimer = null; libJobDirty = false; libTouch(); }
@@ -4337,6 +4369,9 @@
   // limit. Posters, dates and streaming follow in the background. Everything is written to the Sync screen.
   function doSync(retryOnly = false, fullImdb = false) {
     const only = retryOnly ? new Set(failedLabels()) : null;
+    // 0.8.8: tapping Sync changes nothing in the canon yet: the Sync screen may show the last canon count and work the
+    // new one out in slices (it was worked out in one go, holding the screen at the tap)
+    lastTap = 0;
     if (!retryOnly && ui.sec !== "sync" && db.get("sync_open", "1") === "1") go("sync");
     const snapDue = !retryOnly && new Date(+db.get("snap_sync_at", "0") || 0).toDateString() !== new Date().toDateString();
     return runJob(retryOnly ? "Retry" : "Sync", async progress => {
@@ -4574,7 +4609,7 @@
       case "webupdate": webUpdate(); break;
       case "undo": { const f = undoFn; undoFn = null; $("#toast").classList.remove("show"); if (f) { try { f(); } catch (e) { logError("undo", e.message); } } break; }
       case "diagcopy": Native.copy(diagText()); toast("Copied"); break;
-      case "diagclear": for (const k of Object.keys(diagR)) delete diagR[k]; try { localStorage.removeItem("saga_diag"); } catch (e) { /* none */ } render(); break;
+      case "diagclear": for (const k of Object.keys(diagR)) delete diagR[k]; FZ.list = []; try { localStorage.removeItem("saga_diag"); localStorage.removeItem("saga_freezes"); } catch (e) { /* none */ } render(); break;
       case "errcopy": Native.copy(`Saga ${VERSION} error log\n` + errLog().map(x => `${new Date(x.at).toISOString()} [${x.k}] ${x.s || ""} v${x.v}${x.n > 1 ? " x" + x.n : ""}: ${x.m}`).join("\n")); toast("Error log copied"); break;
       case "librandom": { const pool = lib.all().filter(x => x.status === "watchlist"); if (!pool.length) { toast("Your watchlist is empty"); break; } const pick = pool[Math.floor(Math.random() * pool.length)]; openLib(pick.id); toast(`How about ${pick.title}?`); break; }
       case "errclear": try { localStorage.removeItem("saga_errors"); } catch (e) { /* fine */ } render(); break;
@@ -5021,7 +5056,7 @@
     doSync: (a, b) => doSync(a, b), libOpt: () => libOpt(), libSave: () => libSave(), get libTried() { return libTried; }, snapshot: w => snapshot(w),
     changed: k => changed(k), logError: (a, b) => logError(a, b), esc: t => esc(t), lang: () => lang(), get Kit() { return Kit; }, get SH() { return SH; }, autoBackup: () => autoBackup(),
   }) : null;
-  window.__sagaAuto = Auto && { run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
+  window.__sagaAuto = Auto && { _countsOf: t => Auto._countsOf(t), run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
   // also when the app opens and they haven't run for 12 hours (no sync needed); a failed part from before is retried later
   setTimeout(() => { try { if (window.__sagaAuto && !window.__sagaWeb && Date.now() - (+db.get("auto_at", "0") || 0) > 12 * 3600e3 && !ui.job) window.__sagaAuto.run("app opened"); } catch (e) { /* next time */ } }, 90000);
   const Saga = window.Saga = { remakeAi: () => remakeAi(), fixSteam: () => runJob("Asking Steam", async () => { const r = await GC.fixSharedSteam(games, Native.http); changed("games"); render(); return r.length ? `${fmt(r.length)} Steam games given to the right game` : "Nothing to change"; }), gameAiSort: () => gameAiSort(), aiSortHtml: () => aiSortHtml(), universeRefresh: n => universeRefresh(n), gameRefresh: id => gameRefreshOne(id), gameCanonCheck: () => gameCanonCheck(), gameImdbCheck: () => gameImdbCheck(), gameInfo: ids => gameInfoRun(ids), http: C.robust(Native.http, { timeout: 30000, tries: 2 }), Native, db, games, books, lib, lang, feat, render, sheet, go, changed,
@@ -5102,7 +5137,7 @@
   setTimeout(() => { if (!navigator.webdriver || window.__wantDw) dwSoon(); }, 6000);
   applyBackground();
   if (/[?&]night=1\b/.test(location.search) && window.Android) setTimeout(() => nightRun(), 4000);
-  setTimeout(() => { try { autoBackup(); } catch (e) { /* tried again next start */ } }, navigator.webdriver ? 0 : 20000); // 0.8.1: after the first screens, not during them
+  setTimeout(() => { try { Promise.resolve(autoBackup()).catch(() => {}); } catch (e) { /* tried again next start */ } }, navigator.webdriver ? 0 : 20000); // 0.8.1: after the first screens, not during them
   try { backupToFile(false).catch(() => {}); } catch (e) { /* next time */ }
   setTimeout(() => livePull(), 4000);
   if (lsGet("saga_theme")) setLook("saga_theme", lsGet("saga_theme")); // the phone's bars follow the theme

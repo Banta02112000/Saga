@@ -78,18 +78,21 @@
     try {
       for (let i = 0; i < 600 && A.ui.job; i++) await new Promise(r => setTimeout(r, 500));
       await new Promise(r => setTimeout(r, 1200)); // the result on screen first
-      await A.db.settled();
-      await A.statusSoon();
+      // 0.8.8: each step names itself for Speed on this phone (a freeze says which step it was in)
+      const at = l => { try { window.__sagaCtx && window.__sagaCtx("after sync: " + l); } catch (e) { /* none */ } };
+      at("saving"); await A.db.settled();
+      at("missing canon count"); await A.statusSoon();
       await A.C.breathe(30);
-      try { A.updateWidget(); } catch (e) { /* optional */ }
+      at("home screen widget"); try { A.updateWidget(); } catch (e) { /* optional */ }
       await A.C.breathe(30);
-      await runDetails();
+      at("details of new titles"); await runDetails();
       await A.C.breathe(30);
-      await A.fillImages();
-      await A.db.settled();
-      await A.backupToFile(false).catch(() => {});
-      if (A.db.get("web_sync_url") && A.db.get("web_sync_auto", "1") === "1") await A.syncWithWebServer(false);
-      if (window.__sagaAuto) await window.__sagaAuto.run("after sync"); // 0.7.2: auto.js
+      at("posters"); await A.fillImages();
+      at("saving"); await A.db.settled();
+      at("backup file"); await A.backupToFile(false).catch(() => {});
+      at("website sync"); if (A.db.get("web_sync_url") && A.db.get("web_sync_auto", "1") === "1") await A.syncWithWebServer(false);
+      at("jobs done by itself"); if (window.__sagaAuto) await window.__sagaAuto.run("after sync"); // 0.7.2: auto.js
+      at("done");
     } catch (e) { A.logError("after sync", e.message); }
     A.afterRunning = false;
   }
