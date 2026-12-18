@@ -1,3 +1,4 @@
+// @ts-check
 /* 0.9.0: your shelf — discs and boxed games you own, with their format (4K UHD, Blu-ray, DVD, Switch…). Added by
    scanning the barcode (the camera, or the number typed) or by hand; linked to the film, series or game in Saga when
    one matches. A weekly check looks for a 4K release of films you own only on Blu-ray or DVD.
@@ -10,6 +11,7 @@
   const GAME_FMT = new Set(["Switch", "Switch 2", "PS5", "PS4", "PS3", "Xbox Series X|S", "Xbox One", "Xbox 360", "Wii U", "3DS", "PC"]);
   const VIDEO_FMT = new Set(["4K UHD", "Blu-ray", "3D Blu-ray", "DVD", "VHS"]);
   const ui = { q: "", busy: false, found: null };
+  /** @returns {ShelfEntry[]} */
   const list = () => { try { return JSON.parse(A().db.get("shelf", "[]")) || []; } catch (e) { return []; } };
   const save = l => { A().db.set("shelf", JSON.stringify(l)); };
   const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
@@ -46,6 +48,14 @@
     if (e.ref && e.ref.game) { const g = A().games.get(e.ref.game); if (g && !g.owned) { g.owned = e.fmt; A().games.save(); } }
     if (e.ean && l.some(x => x.ean === e.ean)) return { dup: true, e: l.find(x => x.ean === e.ean) };
     l.unshift(e); save(l); return { e };
+  }
+  const isBookCode = c => /^97[89]\d{10}$/.test(String(c || "")) && (!window.BooksCore || !window.BooksCore.validIsbn13 || window.BooksCore.validIsbn13(String(c)));
+  function toBooks(isbn) {
+    const a = A(), m = window.Kit.mods && window.Kit.mods.books;
+    try { window.Saga.close(); } catch (e) { /* no sheet */ }
+    K.toast("That's a book: looking it up in your books");
+    if (!m || !a.go) return;
+    a.go("books"); m.ui.sq = isbn; m.ui.res = []; a.render(); m.act("bsearch", {});
   }
   // ---- barcode → product: UPCitemdb's free lookup (100 a day, no key)
   async function lookup(code) {
@@ -135,6 +145,8 @@
   async function fromCode(code) {
     code = String(code || "").replace(/\D/g, ""); if (code.length === 13 && code[0] === "0") code = code.slice(1); // UPC-A read as EAN-13
     if (code.length < 8) return K.toast("That's not a barcode number");
+    // 0.9.1: a book's barcode (an ISBN, 978/979) goes to your books, found by Google Books / Open Library; it doesn't use up the barcode service's 100 a day
+    if (isBookCode(code)) { stopScan(); toBooks(code); return; }
     const have = list().find(e => e.ean === code || e.ean === "0" + code); if (have) { K.toast(`Already on your shelf: ${have.title} (${have.fmt})`); return open(); }
     ui.found = { ean: code }; ui.busy = true; open();
     try { const p = await lookup(code); ui.found = p || { ean: code }; if (!p) K.toast("The barcode service doesn't know it: type the title"); }
@@ -180,5 +192,5 @@
   // a film or game added later is linked to its shelf entry the next time the shelf is opened or checked
   function relink() { const l = list(); let n = 0; for (const e of l) if (!e.ref || !refItem(e)) { const r = linkOf(e); if (r) { e.ref = r; n++; } } if (n) save(l); return n; }
   K.mods.shelf = { title: "", act, input };
-  window.SagaShelf = { FORMATS, parseProduct, linkOf, add, list, needs4k, find4k, check4k, sheetHtml, libLine, relink, lookup, fromCode, count: () => list().length };
+  window.SagaShelf = { FORMATS, parseProduct, linkOf, add, list, needs4k, find4k, check4k, isBookCode, sheetHtml, libLine, relink, lookup, fromCode, count: () => list().length };
 })();

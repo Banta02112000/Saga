@@ -62,6 +62,30 @@
     return list.sort(by[ui.sort] || by.release);
   }
 
+  // 0.9.1: a play timer. One at a time, kept in the settings (so it survives closing the app); Stop logs it as a session.
+  const timerOf = () => { try { const t = JSON.parse(Saga.db.get("gtimer", "null")); return t && t.id && t.t ? t : null; } catch (e) { return null; } };
+  const timerMins = (t, now = Date.now()) => Math.max(0, Math.round((now - t.t) / 60000));
+  const TMAX = 12 * 60; // longer than this is a timer left running: it's logged as 12 h and you're told
+  function timerBar() {
+    const t = timerOf(); if (!t) return "";
+    const g = lib().get(t.id); if (!g) return "";
+    return `<div class="nextbox" style="margin:0 0 10px"><div class="grow" data-action="gopen" data-id="${esc(g.id)}" role="button"><b>Now playing ${esc(g.title)}</b><div class="small muted">Timer on since ${esc(new Date(t.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))} · ${hm(timerMins(t)) || "0 min"}</div></div><button class="btn primary small" data-action="gtimerstop" data-id="${esc(g.id)}">Stop and log</button></div>`;
+  }
+  function timerHtml(g) {
+    const t = timerOf();
+    if (t && t.id === g.id) return `<div class="row" style="margin:0 0 4px;gap:6px;flex-wrap:wrap"><span class="small grow">Timer on since ${esc(new Date(t.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))} · ${hm(timerMins(t)) || "0 min"}</span><button class="btn primary small" data-action="gtimerstop">Stop and log</button><button class="btn quiet small" data-action="gtimercancel">Cancel</button></div>`;
+    const other = t && lib().get(t.id);
+    return `<div class="row" style="margin:0 0 4px;gap:6px"><button class="btn small" data-action="gtimerstart">${K.icon("plus")}Start a timer</button>${other ? `<span class="small muted">The timer for ${esc(other.title)} is on: starting this one logs that first</span>` : ""}</div>`;
+  }
+  function stopTimer(now = Date.now()) {
+    const t = timerOf(); Saga.db.set("gtimer", "null"); if (!t) return 0;
+    const g = lib().get(t.id); if (!g) return 0;
+    let m = timerMins(t, now); const long = m > TMAX; if (long) m = TMAX;
+    if (m < 1) { K.toast("Less than a minute: nothing logged"); return 0; }
+    G.logSession(g, m, new Date(t.t).toISOString().slice(0, 10), "timer"); save();
+    K.toast(long ? `The timer ran over 12 h: logged 12 h for ${g.title}. Remove the session if that's wrong.` : `Logged ${hm(m)} for ${g.title}`);
+    return m;
+  }
   function render(S) {
     const L = lib(), c = L.counts();
     if (ui.res || ui.busy) return renderSearch();
@@ -75,7 +99,7 @@
     const f = [["all", "All", c.all], ["playing", "Playing", c.playing], ["paused", "Paused", c.paused], ["next", "Next", c.next], ["backlog", "Backlog", c.backlog], ["done", "Finished", c.done],
       ["wishlist", "Wishlist", c.wishlist], ["upcoming", "Upcoming", c.upcoming], ["owned", "Owned, to play", null], ["sale", "On sale", null], ["lowest", "At its lowest", null], ["subs", "In a subscription", null], ["remakes", "Has a remake", null], ["dropped", "Dropped", c.dropped]];
     const list = ui.view === "grid" ? listFor() : [];
-    return `${playing.length && ui.f === "all" && !ui.q ? `<section>${K.head("Playing and up next", "", playing.length)}${K.rail(playing.map(g => tileOf(g, L.whyNext(g))))}</section>` : ""}
+    return `${timerBar()}${playing.length && ui.f === "all" && !ui.q ? `<section>${K.head("Playing and up next", "", playing.length)}${K.rail(playing.map(g => tileOf(g, L.whyNext(g))))}</section>` : ""}
       <div class="subnav">${[["grid", "Library"], ["mv", "Franchises"], ["canon", "Missing"], ["stats", "Stats"]].map(([k, l]) => `<button data-action="gview" data-v="${k}" ${ui.view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</div>
       <div class="toolbar"><input type="search" data-gq="1" data-input="gq" value="${esc(ui.q)}" placeholder="Filter your games" autocomplete="off">
         ${ui.view === "grid" ? `<select data-gsort="1" aria-label="Sort">${[["release", "Release (oldest)"], ["newest", "Release (newest)"], ["remake", "Remake release"], ["recent", "Recently played"], ["played", "Most played"], ["title", "Title"], ["rating", "Rating"], ["deal", "Best deal"], ["short", "Shortest"], ["price", "Price"]].map(([k, l]) => `<option value="${k}" ${ui.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
@@ -256,6 +280,7 @@
       ${versionsHtml}
       <h4>Play sessions <span class="muted small">${(g.sessions || []).length ? `· ${hm(G.playedMins(g))} in ${g.sessions.length}` : ""}</span></h4>
       ${(g.sessions || []).slice(-4).reverse().map((x, j) => `<div class="logrow"><span class="grow">${esc(K.when(x.d, L))} · ${hm(x.mins)}${x.note ? ` · ${esc(x.note)}` : ""}</span><button class="btn quiet small" data-action="gunsess" data-i="${g.sessions.length - 1 - j}" aria-label="Remove this session">✕</button></div>`).join("")}
+      ${timerHtml(g)}
       <div class="row" style="margin:6px 0 4px;flex-wrap:wrap;gap:6px">${[[30, "+30 min"], [60, "+1 h"], [120, "+2 h"]].map(([m, l]) => `<button class="btn small" data-action="gsess" data-m="${m}">${l}</button>`).join("")}
         <input type="number" inputmode="decimal" step="0.25" min="0" id="gSessH" placeholder="hours" style="width:84px" aria-label="Hours played"><button class="btn small" data-action="gsess">Log</button></div>
       <p class="small muted" style="margin:0 0 12px">Sessions count as played today (or the date above) and show in the Diary.</p>
@@ -307,6 +332,7 @@
     const reopen = () => { save(); if (g) open(g.id); Saga.render(); };
     switch (a) {
       case "gopen": open(el.dataset.id); return true;
+      case "gtimerstop": { stopTimer(); if (el.dataset.id || !g) Saga.render(); else reopen(); return true; }
       // 0.6.9.6: link two games by hand: a remake, or the same game entered twice
       case "glink": if (!g) return true; ui.linkFor = g.id; ui.lq = ""; Saga.sheet(linkHtml(g), "glinksheet"); return true;
       case "glinkdo": {
@@ -402,6 +428,8 @@
       case "gsess": { const h = document.getElementById("gSessH"), mins = el.dataset.m ? +el.dataset.m : Math.round((parseFloat(String(h && h.value || "").replace(",", ".")) || 0) * 60);
         if (!mins) { K.toast("Type the hours played"); return true; }
         G.logSession(g, mins, (document.getElementById("gDate") || {}).value || today()); reopen(); K.toast(`Logged ${hm(mins)}`); return true; }
+      case "gtimerstart": { const t = timerOf(); if (t && t.id !== g.id) stopTimer(); Saga.db.set("gtimer", JSON.stringify({ id: g.id, t: Date.now() })); reopen(); K.toast(`Timer on for ${g.title}`); return true; }
+      case "gtimercancel": { Saga.db.set("gtimer", "null"); reopen(); K.toast("Timer cancelled: nothing logged"); return true; }
       case "gunsess": { g.sessions.splice(+el.dataset.i, 1); reopen(); return true; }
       case "grate": { const v = +el.dataset.v * 2; g.rating = g.rating === v ? v - 1 : g.rating === v - 1 ? 0 : v; reopen(); return true; }
       case "gbundles": { const id = g.id; ui.bundles = { id, busy: true }; reopen();

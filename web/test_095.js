@@ -1,0 +1,21 @@
+// 0.9.1: sources.js — answers counted per service, paused after 3 failures in a row for 6 hours, listed. Run: node test_095.js
+const S = require("./sources.js");
+const ok = (c, m) => { if (!c) { console.error("FAIL " + m); process.exit(1); } console.log("ok  " + m); };
+S._reset();
+ok(S.sourceOf("https://www.imdb.com/title/tt1/") === "IMDb" && S.sourceOf("https://apis.justwatch.com/graphql") === "JustWatch" && S.sourceOf("https://www.blu-ray.com/search/?q=x") === "blu-ray.com" && S.sourceOf("https://example.org/") === "", "services found by host");
+const t0 = 1.7e12;
+S.record("https://www.blu-ray.com/a", { status: 200 }, t0);
+S.record("https://www.blu-ray.com/a", { status: 0, error: "java.net.SocketTimeoutException" }, t0 + 1);
+S.record("https://www.blu-ray.com/a", { status: 503 }, t0 + 2);
+ok(!S.down("blu-ray.com", t0 + 3), "2 failures in a row: not paused");
+S.record("https://www.blu-ray.com/a", { status: 429 }, t0 + 3);
+ok(S.down("blu-ray.com", t0 + 4), "3 failures in a row (timeout, 503, 429): paused");
+ok(!S.down("blu-ray.com", t0 + 3 + 6 * 3600e3 + 1), "paused for 6 hours, then asked again");
+S.record("https://www.blu-ray.com/a", { status: 404 }, t0 + 5);
+ok(!S.down("blu-ray.com", t0 + 6), "a 404 is an answer: the streak ends");
+S.broken("JustWatch", "a page Saga couldn't read", t0); S.broken("JustWatch", "x", t0); S.broken("JustWatch", "x", t0);
+ok(S.down("JustWatch", t0 + 10), "a parser can report a broken page");
+const h = S.html(t0 + 60000), tx = S.text(t0 + 60000);
+ok(/Outside services/.test(h) && /blu-ray\.com/.test(h) && /paused/.test(h), "listed on Speed on this phone");
+ok(/JustWatch: paused/.test(tx) && /blu-ray\.com: working/.test(tx), "the text for Copy says which are paused: " + tx.replace(/\n/g, " | "));
+console.log("ALL OK");

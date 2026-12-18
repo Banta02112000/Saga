@@ -1,3 +1,4 @@
+// @ts-check
 /* Saga activity history (roadmap Phase 1, first step): one dated list of everything you watched, played and read,
    built from the separate stores (films and series, games, books, Doctor Who) through one adapter. Stats, the
    diary and "Recently" all read from it, so they can't disagree. Nothing is stored twice: the list is rebuilt
@@ -76,6 +77,7 @@
   // 0.9.0: where the time went, all time: minutes watching, playing and reading, per month and per universe.
   // Playing: logged sessions; a game finished with no sessions counts its time to beat on the day it was finished.
   // Reading: pages read × minPerPage (an estimate: 1.5 minutes a page unless given). universeOf(e) → a name or "".
+  /** @param {ActivityEvent[]} events @param {{ minPerPage?: number, universeOf?: (e: ActivityEvent) => string }} [opt] */
   function hours(events, opt = {}) {
     const perPage = opt.minPerPage || 1.5, uni = opt.universeOf || (() => ""), withSessions = new Set(events.filter(e => e.kind === "session").map(e => e.key));
     const tot = { watch: 0, play: 0, read: 0, films: 0, episodes: 0, games: 0, books: 0, first: "" }, months = new Map(), byUni = new Map();

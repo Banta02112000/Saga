@@ -44,8 +44,9 @@ for (const [n, m] of moved) if (m.writesOutside) throw new Error(`${n} is assign
 const edits = [];
 for (const [n, d] of deps) for (const r of d.inside) {
   const id = r.identifier;
-  // another part's handle (P_x) is a function that starts it on first use
-  edits.push([id.range[0], id.range[1], /^P_/.test(n) ? `A.${n}()` : "A." + n, id]);
+  // another part's handle (P_x) is a function that starts it on first use; the code already calls it (P_x().y), so the
+  // name alone is swapped (0.9.1: it used to add a second call, A.P_x()().y)
+  edits.push([id.range[0], id.range[1], "A." + n, id]);
 }
 // shorthand properties { db } → { db: A.db }
 const parents = new Map();
@@ -72,7 +73,7 @@ ${block.replace(/\n$/, "")}
 fs.writeFileSync(path.join(__dirname, "..", "web", outFile), out);
 // in app.js: the block becomes the part's wiring; the app's other uses of moved names go through it
 const P = "P_" + part;
-const MARK = `  // ---- ${outFile} (moved out of this file in 0.7.0): wired up at the top of the app; it starts here, where it used to be\n  ${P}();\n`;
+const MARK = `  // ---- ${outFile} (moved out of this file): wired up at the top of the app; it starts here, where it used to be\n  ${P}();\n`;
 let rest = src.slice(0, S) + MARK + src.slice(En);
 // uses of moved non-function names elsewhere → P_part.name (functions get a wrapper, so they stay hoisted)
 const outEdits = [];
@@ -81,7 +82,9 @@ outEdits.sort((a, b) => b.range[0] - a.range[0]);
 for (const id of outEdits) {
   const shift = id.range[0] >= En ? -(En - S) + MARK.length : 0;
   const a = id.range[0] + shift, b = id.range[1] + shift, p = parents.get(id);
-  const rep = p && p.type === "Property" && p.shorthand && p.value === id ? `${id.name}: ${P}().${id.name}` : `${P}().${id.name}`;
+  // 0.9.1: inside new X.y(...) the part's call needs brackets, or `new P_x().X.y()` news P_x itself
+  let inNew = false; for (let c = id, q = p; q; c = q, q = parents.get(q)) { if (q.type === "NewExpression" && q.callee === c) { inNew = true; break; } if (q.type !== "MemberExpression" || q.object !== c) break; }
+  const rep = p && p.type === "Property" && p.shorthand && p.value === id ? `${id.name}: ${P}().${id.name}` : inNew ? `(${P}().${id.name})` : `${P}().${id.name}`;
   rest = rest.slice(0, a) + rep + rest.slice(b);
 }
 const wrappers = exported.filter(n => moved.get(n).kind === "function").map(n => `  function ${n}(...a) { return ${P}().${n}(...a); }`).join("\n");

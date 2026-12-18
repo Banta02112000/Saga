@@ -1,3 +1,4 @@
+// @ts-check
 /* Books tab logic (no DOM): the library, Google Books / Open Library lookups, series, stats and reading goal,
    ebook prices and alerts, imports (BookCheck backup, Goodreads, StoryGraph), Gemini prompts, and the EAN-13
    barcode decoder used by the scanner. Runs in the Books screen, in the background check and in node tests. */
@@ -6,7 +7,7 @@
   const DAY = 864e5;
   const GB = "https://www.googleapis.com/books/v1/volumes";
   const OL = "https://openlibrary.org";
-  const UA = { "User-Agent": "Saga/0.9.0 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
+  const UA = { "User-Agent": "Saga/0.9.1 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
   const STATUSES = ["reading", "paused", "want", "read", "dnf"];
   const STATUS_LABEL = { reading: "Reading", paused: "Paused", want: "Want to read", read: "Read", dnf: "Did not finish" };
   const FORMATS = ["Paper", "Ebook", "Audio"];

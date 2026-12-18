@@ -1,3 +1,4 @@
+// @ts-check
 /* Doctor Who as a fixed timeline: groups (Doctor Who, Companions, UNIT…) → eras → stories in reading/watching order,
    with done, a 1–10 rating and notes per story. The built-in order never changes; your marks, the entries you add and your
    edits are saved on top of it (dw.json).
@@ -135,10 +136,10 @@
     save(); Saga.render();
     K.toast("Moved", () => restoreFrom(before));
   }
-  let drag = null, hold = null, swallowClick = false;
+  let drag = null, hold = null, swallowClick = false, gesturesOn = false;
   function gestures() {
-    if (gestures.on) return;
-    gestures.on = true;
+    if (gesturesOn) return;
+    gesturesOn = true;
     const view = () => document.querySelector("#view");
     document.addEventListener("pointerdown", e => {
       const row = e.target.closest && e.target.closest(".tl .tli[data-k]");

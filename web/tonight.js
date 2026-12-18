@@ -1,3 +1,4 @@
+// @ts-check
 /* 0.8.5–0.8.6: Tonight (what fits the time you have), goals, the Doctor Who queue, and exports for Letterboxd and other
    games sites. Uses the app through window.__app (lib, games, books, db…) and Kit. */
 (function () {
@@ -74,7 +75,7 @@
   }
   const goalName = gl => gl.kind === "multiverse" ? `Finish ${gl.mv}` : gl.kind === "series" ? `Finish ${gl.title || "a series"}` : `${gl.n} ${gl.kind} in ${gl.year}`;
   function paceOf(gl, p) {
-    const end = gl.by ? new Date(gl.by) : new Date(`${gl.year || new Date().getFullYear()}-12-31`), start = gl.from ? new Date(gl.from) : new Date(`${gl.year || new Date().getFullYear()}-01-01`);
+    const end = (gl.by ? new Date(gl.by) : new Date(`${gl.year || new Date().getFullYear()}-12-31`)).getTime(), start = (gl.from ? new Date(gl.from) : new Date(`${gl.year || new Date().getFullYear()}-01-01`)).getTime();
     const share = Math.min(1, Math.max(0, (Date.now() - start) / Math.max(1, end - start))), want = Math.round(p.total * share), days = Math.ceil((end - Date.now()) / 864e5);
     if (p.done >= p.total) return "done";
     return `${p.done >= want ? "on track" : `${want - p.done} behind`}${days > 0 ? ` · ${days} days left` : " · past its date"}`;
@@ -128,20 +129,23 @@
   // and how long what's waiting would take at your pace of the last 90 days
   const H = m => { m = Math.round(m || 0); if (m < 60) return `${m} min`; const h = m / 60; return h >= 100 ? `${fmt(Math.round(h))} h` : `${Math.round(h * 10) / 10} h`; };
   const span = d => !isFinite(d) || d <= 0 ? "" : d < 1.5 ? "about a day" : d < 60 ? `about ${Math.round(d)} days` : d < 730 ? `about ${Math.round(d / 30)} months` : `about ${Math.round(d / 36.5) / 10} years`;
+  // 0.9.1: your reading speed, minutes a page (Saga can't time your reading: book logs have pages and days, not minutes)
+  const MPP = [1, 1.5, 2, 2.5, 3, 4];
+  const mpp = () => { const v = +(A().db.get("read_mpp", "1.5")); return v >= 0.3 && v <= 10 ? v : 1.5; };
   function timeData(now = Date.now()) {
-    const a = A(), Act = window.Activity, ev = a.activity();
+    const a = A(), Act = window.Activity, ev = a.activity(), perPage = mpp();
     // universe of a film or series: its canon franchise (by IMDb id); of a game: its multiverse
     const fr = new Map(); for (const c of a.statusNow() || []) if (c.imdb && c.franchise) fr.set(c.imdb, c.franchise);
     const uni = e => { if (e.app === "watch") { const it = a.lib.get(e.id); return it && it.imdb ? fr.get(it.imdb) || "" : ""; } if (e.app === "games" && a.games) { const g = a.games.get(e.id); return g ? g.multiverse || g.franchise || "" : ""; } return ""; };
-    const h = Act.hours(ev, { universeOf: uni });
+    const h = Act.hours(ev, { universeOf: uni, minPerPage: perPage });
     // waiting: your watchlist films and the rest of the series you're watching; backlog games; books you want to read
     const wl = a.lib.all().filter(it => it.status === "watchlist" || it.status === "watching");
     let watchLeft = 0, unknown = 0; for (const it of wl) { if (it.type === "movie") { if (+it.runtime) watchLeft += +it.runtime; else unknown++; } else { const tl = a.lib.timeLeft(it); if (tl && tl.mins) watchLeft += tl.mins; else if (tl && tl.eps) watchLeft += tl.eps * (+it.runtime || 45); } }
     const gAll = a.games ? a.games.visible().filter(g => ["backlog", "playing", "paused"].includes(g.status)) : [], gb = gAll.filter(g => g.hours > 0);
     const playLeft = gb.reduce((s, g) => s + Math.max(0, g.hours * 60 - ((window.GamesCore && window.GamesCore.timePlayed ? window.GamesCore.timePlayed(g).mins : 0) || 0)), 0);
     const want0 = a.books ? a.books.books.filter(b => b.status === "want" || b.status === "reading") : [], want = want0.filter(b => b.pages);
-    const readLeft = want.reduce((s, b) => s + Math.max(0, (b.pages || 0) - (b.currentPage || 0)), 0) * 1.5;
-    const pace = k => Act.pace(ev, k, now);
+    const readLeft = want.reduce((s, b) => s + Math.max(0, (b.pages || 0) - (b.currentPage || 0)), 0) * perPage;
+    const pace = k => Act.pace(ev, k, now, 90, perPage);
     return { h, left: [["watch", "Watching", watchLeft, pace("watch"), `${fmt(wl.length)} films and series${unknown ? ` (${unknown} films without a length left out)` : ""}`], ["play", "Playing", playLeft, pace("play"), `${fmt(gb.length)} games with a time to beat${gAll.length > gb.length ? ` (${fmt(gAll.length - gb.length)} without one left out)` : ""}`], ["read", "Reading", readLeft, pace("read"), `${fmt(want.length)} books${want0.length > want.length ? ` (${fmt(want0.length - want.length)} without a page count left out)` : ""}`]] };
   }
   function timeHtml() {
@@ -161,7 +165,9 @@
       <svg viewBox="0 0 ${W} ${Hh + 16}" style="width:100%;height:auto;display:block;margin:4px 0 10px" role="img" aria-label="Hours a month, last 24 months">${bars}${lab}</svg>
       ${uni.length ? `<h4 style="margin:10px 0 4px">Universes you spent most time in</h4><div class="listcard">${uni.map(u => `<div class="item"><div class="grow" style="min-width:0"><b class="ell">${esc(u.name)}</b><div class="small muted">${[u.watch ? `watching ${H(u.watch)}` : "", u.play ? `playing ${H(u.play)}` : "", u.read ? `reading ${H(u.read)}` : ""].filter(Boolean).join(" · ")}</div></div><b class="small">${H(u.all)}</b></div>`).join("")}</div>` : ""}
       <h4 style="margin:12px 0 4px">What's waiting, at your pace</h4><div class="listcard">${left.map(([k, l, m, p, what]) => `<div class="item"><div class="grow" style="min-width:0"><b>${l}: ${H(m)}</b><div class="small muted">${esc(what)}${p > 0 ? ` · you average ${H(p)} a day` : ""}</div></div><span class="small">${m ? (p > 0 ? esc(span(m / p)) : "no pace yet") : "nothing waiting"}</span></div>`).join("")}</div>
-      <p class="small muted" style="margin:8px 0 0">Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated at 1.5 minutes a page.</p>`;
+      <p class="small muted" style="margin:8px 0 0">Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated from pages at your speed:</p>
+      <div class="chips" style="margin-top:4px">${MPP.map(v => `<button class="chip" data-action="xmpp" data-v="${v}" aria-pressed="${v === mpp()}">${v} min a page</button>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0 0">The days left don't depend on it: they come from the pages a day you've read lately.</p>`;
   }
 
   // ---- exports
@@ -196,6 +202,7 @@
     const app = A();
     switch (a) {
       case "xtime": window.Saga.sheet(timeHtml()); return true;
+      case "xmpp": A().db.set("read_mpp", String(+el.dataset.v || 1.5)); window.Saga.sheet(timeHtml()); return true;
       case "xtonight": tonight = tonight === +el.dataset.v ? null : +el.dataset.v; app.render(); return true;
       case "xtonightskip": { const o = skipped(), until = Date.now() + 12 * 3600e3; for (const p of tonightPicks(tonight || 60)) o[p.key] = until; app.db.set("tonight_skip", JSON.stringify(o)); app.render(); return true; }
       case "xgoalremind": { app.db.set("goal_remind", app.db.get("goal_remind", "1") === "1" ? "0" : "1"); app.render(); return true; }

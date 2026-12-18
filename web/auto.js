@@ -176,8 +176,11 @@
     // day at most); what changed is kept for 60 days (sw_events) for the Home card, and told in one notification.
     const svcKey = n => String(n || "").toLowerCase().replace(/\s+(standard\s+)?with ads$/i, "").replace(/amazon prime video|prime video/, "prime video").replace(/disney plus/, "disney+").replace(/[^a-z0-9+]/g, "");
     const jget = (k, d) => { try { return JSON.parse(db().get(k, "")) || d; } catch (e) { return d; } };
+    // 0.9.1: a service that keeps failing is left alone for a while (sources.js)
+    const paused = name => typeof window !== "undefined" && !!window.SagaSources && window.SagaSources.down(name);
     async function streamWatch(now = Date.now()) {
       if (!on("streamwatch") || !S.C.titleInfo || !db().get("tmdb_key") || !S.myServices) return;
+      if (paused("JustWatch")) { log("streamwatch", "Skipped: JustWatch failed 3 times in a row, tried again in a few hours (Speed on this phone)"); return; }
       const mine = S.myServices().map(svcKey).filter(Boolean); if (!mine.length) return;
       const day = new Date(now).toISOString().slice(0, 10); if (db().get("sw_day") === day) return; db().set("sw_day", day);
       const seen = jget("sw_seen", {}), keyOf = it => it.imdb || `${it.type}:${it.tmdb || ""}:${(it.title || "").toLowerCase()}:${it.year || ""}`;
@@ -211,6 +214,7 @@
     }
     async function shelf4k() {
       if (!on("shelf4k") || typeof window === "undefined" || !window.SagaShelf) return;
+      if (paused("blu-ray.com")) { log("shelf4k", "Skipped: blu-ray.com failed 3 times in a row, tried again in a few hours (Speed on this phone)"); return; }
       const f = await window.SagaShelf.check4k(); if (f && f.length) log("shelf4k", `Out in 4K: ${f.map(x => `${x.title} (you have ${x.fmt})`).join("; ")}`);
     }
     // after a sync (and once when the app opens): each job in turn, quietly; one failing doesn't stop the others

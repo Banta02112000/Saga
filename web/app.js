@@ -1,6 +1,170 @@
 /* CanonSync UI. Talks to the Android shell through window.Android (see Bridge.java). */
 (function () {
   "use strict";
+  // watch.js: what it uses from here, and what it gives back
+  let P_watchtab$ = null;
+  function P_watchtab() { return P_watchtab$ || (P_watchtab$ = SagaParts.watchtab(A_watchtab)); }
+  const A_watchtab = ({
+    get P_settings() { return P_settings; },
+    get sheet() { return sheet; },
+    get render() { return render; },
+    get isFinished() { return isFinished; },
+    get seenElsewhere() { return seenElsewhere; },
+    get streamsFor() { return streamsFor; },
+    get P_website() { return P_website; },
+    get friendsOn() { return friendsOn; },
+    get C() { return C; },
+    get httpsUrl() { return httpsUrl; },
+    get Native() { return Native; },
+    get db() { return db; },
+    get ui() { return ui; },
+    get status() { return status; },
+    get invalidate() { return invalidate; },
+    get $() { return $; },
+    get esc() { return esc; },
+    get medTag() { return medTag; },
+    get fmt() { return fmt; },
+    get icon() { return icon; },
+    get toast() { return toast; },
+    get logError() { return logError; },
+    get commitFields() { return commitFields; },
+    get runJob() { return runJob; },
+    get initials() { return initials; },
+    get sid() { return sid; },
+    get shortName() { return shortName; },
+    get cwRow() { return cwRow; },
+    get openSheet() { return openSheet; },
+    get myServices() { return myServices; },
+    get peopleLine() { return peopleLine; },
+    get gappAsk() { return gappAsk; },
+    get isCancel() { return isCancel; },
+    get gameInfoRun() { return gameInfoRun; },
+    get allTags() { return allTags; },
+    get searchResults() { return searchResults; },
+    get openPersonLib() { return openPersonLib; },
+    get L() { return L; },
+    get lib() { return lib; },
+    get libOpt() { return libOpt; },
+    get TODAY() { return TODAY; },
+    get shortDay() { return shortDay; },
+    get libSave() { return libSave; },
+    get syncedLists() { return syncedLists; },
+    get sourceLine() { return sourceLine; },
+    get whyHtml() { return whyHtml; },
+    get listMemo() { return listMemo; }, set listMemo(v) { listMemo = v; },
+    get listOn() { return listOn; },
+    get aiSortProps() { return aiSortProps; }, set aiSortProps(v) { aiSortProps = v; },
+    get remakeVerdicts() { return remakeVerdicts; }, set remakeVerdicts(v) { remakeVerdicts = v; },
+    get GC() { return GC; },
+    get games() { return games; },
+    get books() { return books; },
+    get secOn() { return secOn; },
+    get changed() { return changed; },
+    get progressOf() { return progressOf; },
+    get gamesIdx() { return gamesIdx; },
+    get booksIdx() { return booksIdx; },
+    get closeOverlay() { return closeOverlay; }
+  });
+  function lookupHtml(...a) { return P_watchtab().lookupHtml(...a); }
+  function libTotals(...a) { return P_watchtab().libTotals(...a); }
+  function libAdopt(...a) { return P_watchtab().libAdopt(...a); }
+  function libAdoptSoft(...a) { return P_watchtab().libAdoptSoft(...a); }
+  function libThumb(...a) { return P_watchtab().libThumb(...a); }
+  function watchStats(...a) { return P_watchtab().watchStats(...a); }
+  function watchStrip(...a) { return P_watchtab().watchStrip(...a); }
+  function renderAnime(...a) { return P_watchtab().renderAnime(...a); }
+  function renderLibrary(...a) { return P_watchtab().renderLibrary(...a); }
+  function libSearch(...a) { return P_watchtab().libSearch(...a); }
+  function libDetails(...a) { return P_watchtab().libDetails(...a); }
+  function libSyncOne(...a) { return P_watchtab().libSyncOne(...a); }
+  function aiReady(...a) { return P_watchtab().aiReady(...a); }
+  function withManual(...a) { return P_watchtab().withManual(...a); }
+  function aiProvider(...a) { return P_watchtab().aiProvider(...a); }
+  function universeRefresh(...a) { return P_watchtab().universeRefresh(...a); }
+  function gameAiSort(...a) { return P_watchtab().gameAiSort(...a); }
+  function aiSortHtml(...a) { return P_watchtab().aiSortHtml(...a); }
+  function remakeAi(...a) { return P_watchtab().remakeAi(...a); }
+  function gameRefreshOne(...a) { return P_watchtab().gameRefreshOne(...a); }
+  function libCanonOne(...a) { return P_watchtab().libCanonOne(...a); }
+  function libUndo(...a) { return P_watchtab().libUndo(...a); }
+  function libAdd(...a) { return P_watchtab().libAdd(...a); }
+  function openLib(...a) { return P_watchtab().openLib(...a); }
+  function libAct(...a) { return P_watchtab().libAct(...a); }
+  function nextEpisodes(...a) { return P_watchtab().nextEpisodes(...a); }
+  function recentAll(...a) { return P_watchtab().recentAll(...a); }
+  // syncreport.js: what it uses from here, and what it gives back
+  let P_syncreport$ = null;
+  function P_syncreport() { return P_syncreport$ || (P_syncreport$ = SagaParts.syncreport(A_syncreport)); }
+  const A_syncreport = ({
+    get P_settings() { return P_settings; },
+    get render() { return render; },
+    get itadRefresh() { return itadRefresh; },
+    get C() { return C; },
+    get Native() { return Native; },
+    get db() { return db; },
+    get ui() { return ui; },
+    get esc() { return esc; },
+    get fmt() { return fmt; },
+    get icon() { return icon; },
+    get toast() { return toast; },
+    get logError() { return logError; },
+    get handOver() { return handOver; },
+    get gamesFromImdb() { return gamesFromImdb; },
+    get L() { return L; },
+    get lib() { return lib; },
+    get lang() { return lang; },
+    get libOpt() { return libOpt; },
+    get libTouch() { return libTouch; },
+    get libSave() { return libSave; },
+    get libTotals() { return libTotals; },
+    get libAdoptSoft() { return libAdoptSoft; },
+    get GC() { return GC; },
+    get games() { return games; },
+    get secOn() { return secOn; },
+    get liveOn() { return liveOn; },
+    get ownTraktChange() { return ownTraktChange; },
+    get healthText() { return healthText; },
+    get failedLabels() { return failedLabels; },
+    get Auto() { return Auto; }
+  });
+  function renderSync(...a) { return P_syncreport().renderSync(...a); }
+  function netTest(...a) { return P_syncreport().netTest(...a); }
+  function setStage(...a) { return P_syncreport().setStage(...a); }
+  function postSync(...a) { return P_syncreport().postSync(...a); }
+  // settings.js: what it uses from here, and what it gives back
+  let P_settings$ = null;
+  function P_settings() { return P_settings$ || (P_settings$ = SagaParts.settings(A_settings)); }
+  const A_settings = ({
+    get render() { return render; },
+    get diagHtml() { return diagHtml; },
+    get backupSection() { return backupSection; },
+    get P_deals() { return P_deals; },
+    get P_website() { return P_website; },
+    get webBase() { return webBase; },
+    get shareHtml() { return shareHtml; },
+    get C() { return C; },
+    get VERSION() { return VERSION; },
+    get AUTO_SYNC_HOURS() { return AUTO_SYNC_HOURS; },
+    get DEFAULT_PROFILE() { return DEFAULT_PROFILE; },
+    get Native() { return Native; },
+    get db() { return db; },
+    get ui() { return ui; },
+    get esc() { return esc; },
+    get medTag() { return medTag; },
+    get yr() { return yr; },
+    get fmt() { return fmt; },
+    get icon() { return icon; },
+    get errLog() { return errLog; },
+    get reportHtml() { return reportHtml; },
+    get featureSection() { return featureSection; },
+    get generalSection() { return generalSection; },
+    get importHub() { return importHub; },
+    get lang() { return lang; },
+    get listsHtml() { return listsHtml; },
+    get lookupHtml() { return lookupHtml; },
+    get aiReady() { return aiReady; }
+  });
+  function renderSettings(...a) { return P_settings().renderSettings(...a); }
   // foryou.js: what it uses from here, and what it gives back
   let P_foryou$ = null;
   function P_foryou() { return P_foryou$ || (P_foryou$ = SagaParts.foryou(A_foryou)); }
@@ -137,9 +301,9 @@
   }
   function diagHtml() {
     const rows = Object.entries(diagR).filter(([, x]) => x.n).sort((a, b) => b[1].max - a[1].max);
-    return freezesHtml() + (rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`);
+    return (window.SagaSources ? window.SagaSources.html() : "") + freezesHtml() + (rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`);
   }
-  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
+  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + (window.SagaSources ? window.SagaSources.text() + "\n" : "") + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
   // tidy.js: what it uses from here, and what it gives back
   let P_tidy$ = null;
   function P_tidy() { return P_tidy$ || (P_tidy$ = SagaParts.tidy(A_tidy)); }
@@ -159,8 +323,8 @@
     get fmt() { return fmt; },
     get icon() { return icon; },
     get toast() { return toast; },
-    get SH() { return SH; },
-    get feat() { return feat; },
+    get SH() { return P_settings().SH; },
+    get feat() { return P_settings().feat; },
     get L() { return L; },
     get lib() { return lib; },
     get lang() { return lang; },
@@ -168,7 +332,7 @@
     get mirrorDirty() { return mirrorDirty; }, set mirrorDirty(v) { mirrorDirty = v; },
     get mirrorNow() { return mirrorNow; },
     get libWrite() { return libWrite; },
-    get LST() { return LST; },
+    get LST() { return P_watchtab().LST; },
     get GC() { return GC; },
     get BC() { return BC; },
     get gamesFile() { return gamesFile; },
@@ -200,7 +364,7 @@
     get icon() { return icon; },
     get toast() { return toast; },
     get logError() { return logError; },
-    get SH() { return SH; },
+    get SH() { return P_settings().SH; },
     get L() { return L; },
     get lib() { return lib; },
     get lang() { return lang; },
@@ -244,7 +408,7 @@
     get runJob() { return runJob; },
     get shortName() { return shortName; },
     get myServices() { return myServices; },
-    get feat() { return feat; },
+    get feat() { return P_settings().feat; },
     get updateWidget() { return updateWidget; },
     get L() { return L; },
     get lib() { return lib; },
@@ -286,7 +450,7 @@
     get verNum() { return verNum; },
     get logError() { return logError; },
     get icsText() { return icsText; },
-    get SH() { return SH; },
+    get SH() { return P_settings().SH; },
     get L() { return L; },
     get lib() { return lib; },
     get lang() { return lang; },
@@ -323,7 +487,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.9.0";
+  const VERSION = "0.9.1";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -371,11 +535,14 @@
       try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); return Promise.resolve(true); } catch (e) { return Promise.resolve(false); }
     }
 
+    // 0.9.1: every answer is counted for its service (sources.js: Speed on this phone, and pauses for the jobs Saga runs by itself)
+    const counted = (url, r) => { try { if (window.SagaSources) window.SagaSources.record(url, r); } catch (e) { /* never in the way */ } return r; };
     async function http(method, url, opt = {}) {
       url = httpsUrl(url); // the app allows HTTPS only
       const headers = opt.headers || {}, body = opt.body || "";
       if (A) {
-        return new Promise(res => {
+        return new Promise(res0 => {
+          const res = r => res0(counted(url, r));
           const id = "h" + (++seq);
           pending.set(id, res);
           A.http(id, method, url, Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join("\n"), body);
@@ -385,8 +552,8 @@
         const r = await fetch(url, { method, headers, body: method === "GET" ? undefined : body });
         const h = {};
         for (const k of ["retry-after", "x-pagination-page-count", "content-type"]) if (r.headers.get(k)) h[k] = r.headers.get(k);
-        return { status: r.status, headers: h, body: await r.text() };
-      } catch (e) { return { status: 0, headers: {}, body: "", error: String(e) }; }
+        return counted(url, { status: r.status, headers: h, body: await r.text() });
+      } catch (e) { return counted(url, { status: 0, headers: {}, body: "", error: String(e) }); }
     }
 
     function pick(multiple, skip) {
@@ -633,6 +800,13 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.9.1", ["Your shelf: a book's barcode (an ISBN, 978 or 979) goes straight to your books and is looked up there, so books no longer use up the barcode service's 100 lookups a day.",
+      "Games: a play timer on each game's page. Start it, close Saga if you like, and Stop and log adds the session (with the day you started). While it runs, the top of Games shows it with a Stop button. Over 12 hours it logs 12 h and tells you.",
+      "Where your time goes: pick your reading speed (1 to 4 minutes a page) for the reading hours. Saga can't time your reading; the days left already come from the pages a day you've read lately.",
+      "Settings › Data and info › Speed on this phone lists the outside services (IMDb, JustWatch, blu-ray.com, TMDB, Steam and the rest): working, failing, when each last worked and why it failed. After 3 failures in a row a service is left alone for 6 hours by what Saga does by itself; what you start still asks it.",
+      "Easier to read: the tab names have more contrast in every theme, the light theme's colours are darker where they were too pale, and on the cover screen with large text the counters and the date rows no longer run off the edge.",
+      "Settings › Home: Details beside the list on wide screens can be turned off. (It stays from 880 px: on an opened Fold held upright the list would be left too narrow.)",
+      "For whoever builds Saga: scripts/bump_version.py changes the version everywhere in one go and checks the notes and personal data before a build; build.sh uses Google's d8 when there is one; the tests now type-check part of the code, check every theme for contrast and tap size, fold and unfold the screen, and time a big made-up library; app.js is about 1,000 lines shorter (Settings, the Watch tab and the sync report are files of their own)."]],
     ["0.9.0", ["What next shows the time left on each entry: episodes and hours of a series, hours left of a game against its time to beat, pages of a book (and days at your pace when the book's log shows one), the next film's length in a franchise, and how many Doctor Who stories are left in the era.",
       "Your watchlist on your streaming services: once a day up to 15 watchlist films and series are checked again (each about once a week). Home lists what's leaving one of your services in the next two weeks (when JustWatch gives the date), what arrived and what left, with one notification. Switch it off in Done by itself.",
       "Your shelf (Library › Shelf): discs and boxed games you own, with the format (4K UHD, Blu-ray, DVD, Switch, PS5…). Scan the barcode with the camera or type its number (looked up on UPCitemdb, 100 a day free), or add by hand; it links to the film, series or game, and a game's platform goes into Owned. A film's page says which copies you have. Once a week films you own only on Blu-ray or DVD are looked for in 4K on blu-ray.com.",
@@ -1131,7 +1305,7 @@
   function infoBits(c) {
     const inf = C.cachedInfo(db, c);
     if (!inf) return { badge: "", line: "" };
-    const o = C.bestOffer(inf), v = o || !feat("vpn") ? null : C.bestVpn(inf, myServices());
+    const o = C.bestOffer(inf), v = o || !P_settings().feat("vpn") ? null : C.bestVpn(inf, myServices());
     return { badge: o ? `<span class="pbadge">${esc(shortName(o.name))}${o.res ? ` ${o.res}` : ""}</span>`
                       : v ? `<span class="pbadge vpn" title="Not streaming in ${esc(inf.region)}; with a VPN">VPN ${v.flag} ${esc(shortName(v.name))}${v.res ? ` ${v.res}` : ""}</span>` : "",
              line: inf.unreleased && !inf.tv ? C.dateSummary(inf) : "" };
@@ -1164,7 +1338,7 @@
       if (c.franchise && c.franchise !== "Unsorted") acts.push(`<button class="sheetbtn" data-action="order" data-mv="${esc(c.franchise)}">${icon("list")}Watch order of ${esc(c.franchise)}</button>`);
       if (c.franchise) acts.push(`<button class="sheetbtn" data-action="hide" data-f="${esc(c.franchise)}">${icon("eyeoff")}Hide all of ${esc(c.franchise)}</button>`);
     }
-    if (feat("trakt") && db.get("token") && c.medium !== "Video Game" && c.kind !== "episode" && c.kind !== "next" && c.title) {
+    if (P_settings().feat("trakt") && db.get("token") && c.medium !== "Video Game" && c.kind !== "episode" && c.kind !== "next" && c.title) {
       ui.sheetC = c;
       acts.splice(1, 0, `<button class="sheetbtn" data-action="trakt" data-k="history">${icon("check")}Mark watched on Trakt</button>`,
                         `<button class="sheetbtn" data-action="trakt" data-k="watchlist">${icon("list")}Add to Trakt watchlist</button>`);
@@ -1191,7 +1365,7 @@
 
   // Where else it streams: services you have first, then free ones, each with its countries and best picture quality.
   function worldHtml(inf) {
-    if (!inf.world || !feat("vpn")) return "";
+    if (!inf.world || !P_settings().feat("vpn")) return "";
     const opts = C.vpnOptions(inf, myServices());
     const countries = C.worldCountries(inf.world).size;
     if (!opts.length) return `<h4>Worldwide</h4><p class="small muted">Not streaming in any other country yet.</p>`;
@@ -1228,7 +1402,7 @@
       const avg = rated.length ? Math.round(rated.reduce((a, x) => a + x.have.rating, 0) / rated.length * 10) / 10 : null;
       const line = x => `<div class="item" ${x.have ? `data-action="libopen" data-id="${esc(x.have.id)}"` : `data-action="personopen" data-i="${x.i}"`} role="button"><div class="grow" style="min-width:0"><b class="ell">${esc(x.w.title)}</b>
         <div class="small muted ell">${esc([x.w.year, x.w.type === "show" ? "Series" : "Film", x.w.roles.slice(0, 2).join(", ")].filter(Boolean).join(" · "))}</div></div>
-        ${x.have ? `<span class="small muted">${esc(LST[x.have.status])}${x.have.rating ? ` · ★ ${x.have.rating}` : ""}</span>` : `<button class="btn quiet small" data-action="personadd" data-i="${x.i}">${icon("plus")}Add</button>`}</div>`;
+        ${x.have ? `<span class="small muted">${esc(P_watchtab().LST[x.have.status])}${x.have.rating ? ` · ★ ${x.have.rating}` : ""}</span>` : `<button class="btn quiet small" data-action="personadd" data-i="${x.i}">${icon("plus")}Add</button>`}</div>`;
       body = `<div class="sstrip"><div><b>${mine.length}</b><span>in your library</span></div><div><b>${seen.length}</b><span>watched</span></div><div><b>${avg === null ? "–" : avg}</b><span>your average</span></div><div><b>${P.works.length}</b><span>on TMDB</span></div></div>
         ${mine.length ? `<h4>In your library</h4><div class="listcard">${mine.map(line).join("")}</div>` : ""}
         <h4>Best known</h4><div class="listcard">${rows.filter(x => !x.have).slice(0, 40).map(line).join("")}</div>`;
@@ -1245,7 +1419,7 @@
     const el = $("#details");
     if (!el) return;
     if (!inf) { el.innerHTML = `<p class="small muted">${esc(err || "No details found on TMDB.")}</p>`; return; }
-    const facts = [inf.runtime ? `${lenTxt(inf.runtime)}${inf.tv ? " per episode" : ""}` : "", inf.genres.slice(0, 3).join(", "), inf.cert ? `Rated ${inf.cert}` : "",
+    const facts = [inf.runtime ? `${P_watchtab().lenTxt(inf.runtime)}${inf.tv ? " per episode" : ""}` : "", inf.genres.slice(0, 3).join(", "), inf.cert ? `Rated ${inf.cert}` : "",
       inf.tv && inf.seasons ? `${inf.seasons} season${inf.seasons === 1 ? "" : "s"}, ${inf.episodes} episodes` : "", inf.tv ? inf.status : "", inf.networks.join(", ")].filter(Boolean);
     const scores = [inf.imdbScore ? `IMDb ${inf.imdbScore}` : "", inf.tmdbScore ? `TMDB ${inf.tmdbScore}` : "", inf.tomato ? `Rotten Tomatoes ${inf.tomato}%` : ""].filter(Boolean);
     const offers = inf.offers.length ? inf.offers.map(o => `<div class="offer${/disney|netflix|prime video/i.test(o.name) && (o.type === "flatrate" || o.type === "ads") ? " pref" : ""}">
@@ -1537,7 +1711,7 @@
     const rows = GC.missingRows(C, db, games).rows.filter(c => !c.have && !(games.meta.canonCheck || {})[GC.checkKey(c)]);
     if (!rows.length) { toast("Every missing canon game has been checked"); return; }
     let stopped = false;
-    const prov = aiProvider("Canon check of your missing games.", () => { stopped = true; }), viaApp = !aiApi();
+    const prov = aiProvider("Canon check of your missing games.", () => { stopped = true; }), viaApp = !P_watchtab().aiApi();
     const mvs = [...new Set(games.visible().map(g => g.multiverse || g.franchise).filter(Boolean))].sort();
     return runJob(`Canon check${viaApp ? " (copy and paste)" : ""}`, async p => {
       if (prov.prepare) await prov.prepare();
@@ -1556,7 +1730,7 @@
     const list = (ids || []).map(id => games.get(id)).filter(Boolean);
     if (!list.length) { toast("Every game already has its details"); return; }
     let stopped = false;
-    const prov = aiProvider("Game details: release dates, platforms, remakes, HLTB.", () => { stopped = true; }), viaApp = !aiApi();
+    const prov = aiProvider("Game details: release dates, platforms, remakes, HLTB.", () => { stopped = true; }), viaApp = !P_watchtab().aiApi();
     return runJob(`Game details${viaApp ? " (copy and paste)" : ""}`, async p => {
       if (prov.prepare) await prov.prepare();
       // 0.7.1: your prompt exactly as you wrote it, one game per question; Saga reads the answer however it's laid out
@@ -1578,7 +1752,7 @@
   // Runs step 1 or 2 through the API (via "auto") or the Gemini app; an API failure offers the Gemini app for the same step.
   function mvRun(kind, via, only) {
     ui.gemFail = "";
-    if (aiManual() || !db.get("gemini_key")) via = "app";
+    if (P_watchtab().aiManual() || !db.get("gemini_key")) via = "app";
     let stopped = false;
     const manual = { label: "Gemini app", call: (prompt, o) => gappAsk(prompt, Object.assign({ note: o.note || (kind === "group" ? "Sorts your titles into multiverses." : "") }, o))
       .catch(e => { if (isCancel(e)) stopped = true; throw e; }) };
@@ -1624,16 +1798,16 @@
   function renderMissing() {
     const meds = ["All", "Movie", "TV Series", "Special"];
     const hasClaude = !!db.get("claude_key"), hasGemini = !!db.get("gemini_key");
-    const m = mvState(), via = hasGemini && !aiManual() ? "auto" : "app";
+    const m = mvState(), via = hasGemini && !P_watchtab().aiManual() ? "auto" : "app";
     const step = (n, k, title, sub, done) => `<button class="tool step${done ? " done" : ""}" data-action="mv" data-k="${k}" data-via="${via}" ${ui.job ? "disabled" : ""}>
         <span class="tool-ic">${done ? icon("check") : `<b>${n}</b>`}</span><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon("chev")}</button>`;
     return `<section>
         <div class="sechead"><h2 style="margin:0">Find more canon</h2>
           <button class="iconbtn" data-action="copy" aria-label="Copy missing list">${icon("copy")}</button></div>
-        ${!feat("gemini") ? `<p class="muted small" style="margin-top:0">TMDB collections find the other films of a series you've started. For whole multiverses (films, series, specials and games) switch on the AI tools in Settings › Features: they use Gemini, through its app or your API key.</p>
+        ${!P_settings().feat("gemini") ? `<p class="muted small" style="margin-top:0">TMDB collections find the other films of a series you've started. For whole multiverses (films, series, specials and games) switch on the AI tools in Settings › Features: they use Gemini, through its app or your API key.</p>
           <button class="btn small" data-action="tab" data-tab="settings" data-scroll="features">Settings › Features</button>` : ""}
-        <p class="muted small" style="margin-top:0" ${feat("gemini") ? "" : "hidden"}>Two steps with ${hasGemini ? "Gemini (your API key)" : "the Gemini app (copy and paste)"}: first every title you've seen or listed is grouped into its multiverse, then each multiverse is searched for the films, series, specials and games you're missing.</p>
-        <div class="tools" ${feat("gemini") ? "" : "hidden"}>
+        <p class="muted small" style="margin-top:0" ${P_settings().feat("gemini") ? "" : "hidden"}>Two steps with ${hasGemini ? "Gemini (your API key)" : "the Gemini app (copy and paste)"}: first every title you've seen or listed is grouped into its multiverse, then each multiverse is searched for the films, series, specials and games you're missing.</p>
+        <div class="tools" ${P_settings().feat("gemini") ? "" : "hidden"}>
           ${step(1, "group", "Group into multiverses", m.pool ? (m.pending ? `${fmt(m.grouped)} of ${fmt(m.pool)} titles grouped · ${fmt(m.pending)} to go` : `All ${fmt(m.pool)} titles grouped into ${fmt(m.mvs.length)} multiverses`) : "Sync your IMDb/Trakt data first", m.pool && !m.pending)}
           ${step(2, "expand", "Find entries per multiverse", m.mvs.length ? (m.stale.length ? `${fmt(m.stale.length)} of ${fmt(m.mvs.length)} multiverses to search` : `All ${fmt(m.mvs.length)} searched in the last 30 days`) : "Do step 1 first", m.mvs.length && !m.stale.length)}
         </div>
@@ -1651,7 +1825,7 @@
         ${ui.gemFail ? `<div class="callout" role="status"><b>The Gemini API didn't finish.</b><span class="small muted">${esc(ui.gemFail)}</span>
           <div class="row wrap"><button class="btn primary small" data-action="mv" data-k="${esc(ui.gemFailKind || "group")}" data-via="app" ${ui.job ? "disabled" : ""}>Continue in the Gemini app</button><button class="btn quiet small" data-action="gemfailx">Dismiss</button></div></div>` : ""}
       </section>
-      ${feat("gemini") ? gappSection() : ""}
+      ${P_settings().feat("gemini") ? gappSection() : ""}
       <section>
         <div class="chips" style="margin-bottom:10px">
           <button class="chip" data-action="mview" data-v="release" aria-pressed="${ui.missingView === "release"}">Release order</button>
@@ -1780,7 +1954,7 @@
     const nHidden = Object.keys(db.upHidden()).length;
     const head = `<section>
         <div class="chips">${chips}</div>
-        ${f === "all" ? (() => { const w = lib.all().filter(it => it.type === "show" && it.status === "watching").map(it => lib.timeLeft(it)).filter(Boolean); const eps = w.reduce((a, x) => a + x.eps, 0), mins = w.reduce((a, x) => a + (x.mins || 0), 0); return eps ? `<p class="small" style="margin:10px 0 0"><b>${fmt(eps)} episodes${mins ? ` · ${lenTxt(mins)}` : ""}</b> left in the ${fmt(w.filter(x => x.eps).length)} series you're watching</p>` : ""; })() : ""}
+        ${f === "all" ? (() => { const w = lib.all().filter(it => it.type === "show" && it.status === "watching").map(it => lib.timeLeft(it)).filter(Boolean); const eps = w.reduce((a, x) => a + x.eps, 0), mins = w.reduce((a, x) => a + (x.mins || 0), 0); return eps ? `<p class="small" style="margin:10px 0 0"><b>${fmt(eps)} episodes${mins ? ` · ${P_watchtab().lenTxt(mins)}` : ""}</b> left in the ${fmt(w.filter(x => x.eps).length)} series you're watching</p>` : ""; })() : ""}
         <p class="small muted" style="margin:10px 0 0">${db.get("tmdb_key") ? (f === "releases" ? "Missing canon with a release date." : f === "games" ? "Games coming out." : "New episodes of the series you're watching (status Watching).") : "Add a TMDB key in Settings to see upcoming episodes."}</p>
         <div class="row wrap" style="margin-top:8px"><button class="btn small" data-action="refreshshows" ${ui.job || !db.get("tmdb_key") ? "disabled" : ""}>${icon("sync")}Refresh shows</button>
         <span class="grow"></span>${nHidden ? `<button class="btn quiet small" data-action="tab" data-tab="settings">${icon("eyeoff")}${nHidden} hidden</button>` : ""}</div>
@@ -1794,7 +1968,7 @@
     for (const r of rows.slice(0, cap)) {
       const label = r.date && r.date.length === 10 ? dayLabel(r.date, today) : (r.date ? C.fmtWhen(r) : String(r.year || "Date to be announced"));
       if (label !== lastLabel) { out += `<h3 class="dayhead">${esc(label)}</h3>`; lastLabel = label; }
-      out += r.kind === "game" ? xrow("games", r.id, "", r.title, `Game · ${esc(r.franchise || "")}`, "Game")
+      out += r.kind === "game" ? P_settings().xrow("games", r.id, "", r.title, `Game · ${esc(r.franchise || "")}`, "Game")
         : r.kind === "episode"
         ? row(r, "up", { title: r.show, tag: r.premiere ? "Premiere" : "", sub: `S${r.s} E${r.e}${r.name && !/^episode \d+$/i.test(r.name) ? ` · ${esc(r.name)}` : ""}`, trail: hideBtn(r) })
         : row(r, "up", { tag: r.vod ? "Digital/VOD" : "", sub: esc(r.franchise), trail: hideBtn(r) });
@@ -1838,7 +2012,7 @@
     const mix = a => a.map(x => [rnd(x.k), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]); // the day's order, one hash each
     const lists = [];
     lists.push(mix(lib.all().filter(x => x.type === "show" && x.status === "watching" && x.epl).map(x => ({ x, n: lib.nextEp(x) })).filter(o => o.n && !o.n.upcoming && o.n.left <= 3)
-      .map(o => ({ k: "lib:" + o.x.id, t: o.x.title, img: o.x.poster, kind: "show", attrs: `data-action="libopen" data-id="${esc(o.x.id)}"`, why: leftTxt(o.x) || `${o.n.left} episode${o.n.left === 1 ? "" : "s"} left` }))));
+      .map(o => ({ k: "lib:" + o.x.id, t: o.x.title, img: o.x.poster, kind: "show", attrs: `data-action="libopen" data-id="${esc(o.x.id)}"`, why: P_watchtab().leftTxt(o.x) || `${o.n.left} episode${o.n.left === 1 ? "" : "s"} left` }))));
     lists.push(forYou(8).map(o => ({ k: "lib:" + o.it.id, t: o.it.title, img: o.it.poster, kind: o.it.type, attrs: `data-action="libopen" data-id="${esc(o.it.id)}"`, why: `You rate ${o.why} highly${o.it.runtime ? ` · ${o.it.runtime} min` : ""}` })));
     lists.push(mix(lib.all().filter(x => x.type === "movie" && x.status === "watchlist" && x.runtime && x.runtime < 100 && !isFinished(x))
       .map(x => ({ k: "lib:" + x.id, t: x.title, img: x.poster, kind: "movie", attrs: `data-action="libopen" data-id="${esc(x.id)}"`, why: `Short: ${x.runtime} min` }))));
@@ -1859,334 +2033,8 @@
   }
   const allTags = () => { const m = new Map(); for (const it of lib.all()) for (const t of it.tags || []) m.set(t, (m.get(t) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 
-  // ------------------------------------------------------------ settings
-  const field = (key, label, opt = {}) => {
-    const v = esc(db.get(key, ""));
-    const ph = opt.placeholder ? ` placeholder="${esc(opt.placeholder)}"` : "";
-    const input = opt.area ? `<textarea data-setting="${key}"${ph} spellcheck="false">${v}</textarea>`
-      : `<input type="${opt.secret ? "password" : "text"}" data-setting="${key}" value="${v}"${ph} autocomplete="off" autocapitalize="off" spellcheck="false">`;
-    return `<label class="field"><span>${esc(label)}</span>${input}</label>${opt.hint ? `<div class="small muted" style="margin:4px 2px 0">${opt.hint}</div>` : ""}`;
-  };
-
-  function settingsAll() {
-    const ex = db.exclusions();
-    const hidden = [...db.hiddenFranchises()].sort();
-    const prof = db.get("profile", DEFAULT_PROFILE);
-    return `${generalSection()}${importHub()}${featureSection()}${backupSection()}<section class="stack">
-        <h2 id="accounts">Trakt</h2>
-        <label class="switch"><input type="checkbox" data-setting="live_sync" ${db.get("live_sync", "1") === "1" ? "checked" : ""}><span>Live sync<small class="muted" style="display:block">Check Trakt whenever you open the app and every 10 minutes, and send changes right away instead of waiting for Sync now.</small></span></label>
-        <label class="switch"><input type="checkbox" data-setting="trakt_push" ${db.get("trakt_push", "1") === "1" ? "checked" : ""}><span>Send what I log here to Trakt<small class="muted" style="display:block">Episodes, film watches and ratings go to your Trakt history after each sync. Needs the sign-in below.</small></span></label>
-        ${field("username", "Username")}
-        <label class="field"><span>App profile</span><select data-setting="profile" data-action-change="profile">${Object.keys(C.PROFILES).map(p => `<option ${p === prof ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
-        ${field("client_id", "Client ID")}
-        ${db.get("client_id") ? "" : `<p class="small muted" style="margin-top:-4px">Needed for Trakt. Create a free API app at trakt.tv › Settings › Your API Apps (redirect URI <b>https://trakt.tv</b>) and paste its Client ID here.</p>`}
-        ${field("redirect", "Redirect URI")}
-        ${prof.startsWith("OAuth") ? field("secret", "Client secret", { secret: true }) : ""}
-        <p class="small muted">Public profiles sync without signing in. Sign in only if your Trakt profile is private.</p>
-        <div class="row wrap"><button class="btn" data-action="authorize">Sign in to Trakt</button>
-        ${db.get("token") ? `<button class="btn quiet" data-action="signout">Sign out</button>` : ""}</div>
-        <label class="field"><span>Code from Trakt</span><input type="text" id="authcode" placeholder="Paste the code, or the whole address after approving" autocomplete="off" autocapitalize="off"></label>
-        <button class="btn" data-action="exchange">Finish sign-in</button>
-        <div class="small ${db.get("token") ? "" : "muted"}" style="${db.get("token") ? "color:var(--ok)" : ""}">${db.get("token") ? "Signed in. Private data will sync." : "Not signed in."}</div>
-        <label class="switch"><input type="checkbox" data-setting="trakt_push" ${db.get("trakt_push") === "1" ? "checked" : ""} ${db.get("token") ? "" : "disabled"}><span>When I mark something as seen here, mark it watched on Trakt too<small class="muted" style="display:block">Needs the sign-in above. Each title's sheet also gets Trakt buttons.</small></span></label>
-      </section>
-      <section class="stack">
-        <h2>IMDb</h2>
-        <p class="small muted">Saga opens IMDb pages in a hidden browser, like visiting them in Chrome. To sync private lists and your ratings, sign in once.</p>
-        <div class="row wrap"><button class="btn" data-action="imdbsignin">Sign in to IMDb</button>
-        ${db.get("imdb_signed_in") ? `<span class="small" style="color:var(--ok)">Sign-in page was opened ${esc(db.get("imdb_signed_in"))}</span>` : ""}</div>
-        ${field("imdb_user", "User ID", { placeholder: "ur12345678, p.abc123 or your profile link", hint: "Your ratings sync if they're public or you've signed in above. Importing your ratings CSV from the Home tab always works." })}
-        ${field("imdb_lists", "Public lists and your watchlist link, one per line. Titles here count as already planned, not missing", { area: true, placeholder: "https://www.imdb.com/list/ls100000001/" })}
-        <button class="btn quiet" data-action="imdbfull">Read all my ratings again</button>
-        <p class="small muted">Once you have 1,000 or more IMDb ratings in Saga, a sync reads only your newest 500 (it keeps the screen responsive). Use this now and then to catch ratings you removed on IMDb; it takes a few minutes.</p>
-      </section>
-      <section class="stack">
-        <h2>Steam</h2>
-        ${field("steam_profile", "Steam profile link or custom name", { placeholder: "https://steamcommunity.com/id/yourname", hint: "Your owned games and hours come in at every sync. In Steam › Edit profile › Privacy, My profile and Game details must be Public." })}
-        ${field("itad_client_id", "IsThereAnyDeal app client ID (for your waitlist)", { hint: `From isthereanydeal.com › Apps (the same app as the API key). Its redirect URI must be ${P_deals().itadRedirect()}` })}
-        <div class="row wrap">${db.get("itad_token") ? `<span class="small muted">Signed in to IsThereAnyDeal: your waitlist ↔ Saga wishlist, and what you own → your ITAD collection, after each sync.</span>
-          <button class="btn small" data-action="itadnow">Sync waitlist and prices now</button><button class="btn small quiet" data-action="itadout">Sign out</button>`
-          : `<button class="btn small" data-action="itadin" ${db.get("itad_client_id") ? "" : "disabled"}>Sign in to IsThereAnyDeal</button><button class="btn small quiet" data-action="itadpaste">Paste the address by hand</button>`}</div>
-        ${field("itad_key", "IsThereAnyDeal API key (optional, for store prices)", { secret: true, hint: "Free at isthereanydeal.com › Settings › API keys. Game pages then compare euro prices across Steam, GOG, Epic, Humble, Fanatical, GamesPlanet and more. Without it, CheapShark's US prices are used." })}
-        ${field("steam_key", "Steam Web API key (optional, recommended)", { secret: true, hint: "Free at steamcommunity.com/dev/apikey (any domain name will do). With it, your library comes from Steam’s official API, which is far more reliable than reading the profile page." })}
-        ${db.get("steam_sync_at") ? `<p class="small muted" style="margin:0">Last read ${esc(new Date(+db.get("steam_sync_at")).toLocaleString(lang() === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
-      </section>
-      ${listsHtml()}
-      <section class="stack">
-        <h2>Saga website</h2>
-        ${window.__sagaWeb ? `<p class="small" style="margin:0">You're on the website${window.__sagaWeb.user ? ` as <b>${esc(window.__sagaWeb.user)}</b>` : ""}. <a href="api/auth/logout">Sign out</a></p>` : ""}
-        <p class="small muted" style="margin:0">Your Saga website (site/ folder, on your Pi): the phone and the website keep the same library, games, books, Doctor Who and sync data. Changes on both sides are merged, entry by entry.</p>
-        ${field("web_sync_url", "Website address", { placeholder: "https://raspberrypi.your-tailnet.ts.net:8443", hint: "Through Tailscale (.ts.net) or your public address. Plain http:// works only for .ts.net addresses." })}
-        ${field("web_sync_key", "Sync key", { secret: true, hint: "Printed by  node server.js --set-password  on the server (needed for a public address; through Tailscale it works without one)." })}
-        <label class="switch"><input type="checkbox" data-setting="web_sync_auto" ${db.get("web_sync_auto", "1") === "1" ? "checked" : ""}><span>Sync with the website by itself<small class="muted" style="display:block">After each sync, when you open the app, and a little after you change something.</small></span></label>
-        <button class="btn" data-action="websync" ${db.get("web_sync_url") ? "" : "disabled"}>${icon("sync")}Sync with the website now</button>
-        ${window.__sagaWeb || db.get("web_sync_url") ? `<button class="btn small" data-action="webhist">${icon("undo")}History of changes</button><button class="btn small" data-action="webadmin">${icon("box")}Website status (owner)</button>` : ""}
-        ${window.__sagaWeb || db.get("web_sync_url") ? `${window.__sagaWeb ? "" : `<label class="switch"><input type="checkbox" data-action="webkeys" ${P_website().KEYS_OUT() ? "checked" : ""}><span>Send my keys and sign-ins to my website<small class="muted" style="display:block">So the website can sync Trakt, Steam, Music and the rest by itself. They're kept in your account's files on the Pi (not encrypted there). Sections, language and look always go with your settings.</small></span></label>`}${shareHtml()}
-        <button class="btn small" data-action="peoplenow">Refresh friends</button>` : ""}
-        ${P_website().calUrl() ? `<div class="card" style="padding:10px"><b>Your calendar</b><p class="small muted" style="margin:4px 0">Episodes, releases, games and books you're waiting for. In Google Calendar: Other calendars › + › From URL, and paste this address (keep it private: anyone with it can read the dates). It updates after each sync.</p>
-          <div class="row wrap"><code class="small" style="word-break:break-all">${esc(P_website().calUrl())}</code></div><div class="row wrap"><button class="btn small" data-action="copyval" data-text="${esc(P_website().calUrl())}">Copy</button><button class="btn small quiet" data-action="calnew">New address</button></div></div>`
-          : (window.__sagaWeb || db.get("web_sync_url")) ? `<button class="btn small" data-action="calnow">${icon("upcoming")}Make a calendar link for Google Calendar</button>` : ""}
-        ${window.__sagaWeb ? `<a class="btn" href="api/backup" download>${icon("box")}Download a backup of your files (.zip)</a>`
-          : db.get("web_sync_url") ? `<button class="btn" data-action="open" data-url="${esc(webBase() + "/api/backup")}">${icon("box")}Download the website's copy (.zip)</button>` : ""}
-        <p class="small muted" style="margin:0">Phone and website hold the same files, so either one can rebuild the other. For a copy of every account on the Pi (onto a USB stick, say): <code>node server.js --backup /media/usb/saga.zip</code>.</p>
-        ${P_website().WS.get().at ? `<p class="small muted" style="margin:0">Last: ${esc(new Date(P_website().WS.get().at).toLocaleString(lang() === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} · ${esc(P_website().WS.get().msg || "")}</p>` : ""}
-      </section>
-      <section class="stack">
-        <h2>More services</h2>
-        <p class="small muted" style="margin:0">Synced at every sync, from your public profile (no password). Anime goes to the library, manga and light novels to Books.</p>
-        ${field("anilist_user", "AniList username", { placeholder: "yourname" })}
-        ${field("anilist_client_id", "AniList app client ID (to send your changes back)", { hint: `anilist.co › Settings › Developer › Create new client, with the redirect URL ${P_deals().anilistRedirect()}` })}
-        <div class="row wrap">${db.get("anilist_token") ? `<span class="small muted">Signed in to AniList: what you change in Saga (status, episodes, rating) goes back after each sync.</span><button class="btn small quiet" data-action="alout">Sign out</button>`
-          : `<button class="btn small" data-action="alin" ${db.get("anilist_client_id") && db.get("anilist_user") ? "" : "disabled"}>Sign in to AniList</button><button class="btn small quiet" data-action="alpaste">Paste the address by hand</button>`}</div>
-        ${field("mal_user", "MyAnimeList username", { placeholder: "yourname" })}
-        ${field("letterboxd_user", "Letterboxd username", { placeholder: "yourname", hint: "Letterboxd's public feed has your latest 50 diary entries; import the Letterboxd export once for everything older." })}
-        ${field("goodreads_user", "Goodreads profile number or link", { placeholder: "goodreads.com/user/show/12345-name", hint: "Your read, reading and to-read shelves, if the profile is public." })}
-        <p class="small muted" style="margin:0">Netflix, TV Time, Simkl, Serializd, Kitsu (as MAL XML), HowLongToBeat, Grouvee, StoryGraph and others: their export files, in Import and export.</p>
-      </section>
-      <section class="stack">
-        <h2>Canon lists</h2>
-        ${field("canon_urls", "One per line: franchise name | IMDb or Trakt list link", { area: true, placeholder: "Doctor Who | https://www.imdb.com/list/ls100000001/\nThe Walking Dead | https://trakt.tv/users/someone/lists/twd-canon" })}
-      </section>
-      <section class="stack" id="aimanual">
-        <h2>Copy-and-paste prompts</h2>
-        <label class="switch"><input type="checkbox" data-setting="ai_manual" ${db.get("ai_manual", "0") === "1" ? "checked" : ""}><span>Use copy-and-paste prompts for everything<small class="muted" style="display:block">Every AI step (canon search and checks, multiverses, game details and canon check, refreshing a title or a universe, watch order) shows you the prompt: paste it into any AI chat (Gemini, Claude, ChatGPT…), then paste the answer back. No API key is used.</small></span></label>
-        <p class="small muted" style="margin:0">Off: your API keys below are used, and if one fails (a broken key, quota, Google turning it away) that step carries on as copy and paste instead of stopping. Background jobs can't ask you, so with this on they skip AI work.</p>
-      </section>
-      <section class="stack">
-        <h2>Gemini (free)</h2>
-        ${field("gemini_key", "Gemini API key", { secret: true, hint: "Free from aistudio.google.com (Get API key). Saga only uses free models and paces itself to the free limits; if today's quota runs out it stops and continues tomorrow." })}
-        ${field("gemini_model", "Gemini model", { placeholder: "auto", hint: `Leave as auto to use the best free model your key can access${db.get("gemini_model_used") ? ` (last used: ${esc(db.get("gemini_model_used"))})` : ""}.` })}
-        <label class="switch"><input type="checkbox" data-setting="gemini_search" ${db.get("gemini_search", "0") === "1" ? "checked" : ""}><span>Let Gemini search Google for new announcements (needs a billed project, e.g. your AI Pro credits)</span></label>
-        <div class="row wrap"><button class="btn" data-action="testgemini" ${ui.job ? "disabled" : ""}>Test Gemini key</button>
-          <button class="btn quiet" data-action="gappreset">Re-verify everything with the Gemini app</button></div>
-        <p class="small muted" style="margin:0">No key, or it stops working? The Missing tab has copy-and-paste tools for the Gemini app.</p>
-        ${db.get("gemini_test") ? `<p class="small" style="margin:0;color:${db.get("gemini_test").startsWith("OK") ? "var(--ok)" : "var(--danger)"}">${esc(db.get("gemini_test"))}</p>` : ""}
-      </section>
-      <section class="stack">
-        <h2>Region, streaming and TMDB</h2>
-        ${field("region", "Country for release dates and streaming", { placeholder: "IT", hint: "Two-letter code, e.g. IT, GB, US." })}
-        ${field("my_services", "Your streaming services", { placeholder: "Disney+, Netflix, Prime Video", hint: "Listed first in Worldwide with a VPN, and used for the VPN badge when a title doesn't stream in your country." })}
-        <label class="switch"><input type="checkbox" data-setting="jw_quality" ${db.get("jw_quality", "1") === "1" ? "checked" : ""}><span>Picture quality (4K, HD) from JustWatch. JustWatch has no public API, so this uses its app's own address and can stop working at any time.</span></label>
-        ${field("vpn_countries", "VPN countries with picture quality", { placeholder: C.VPN_DEFAULT, hint: "Every country's services are shown; these also get 4K/HD info from JustWatch (up to 14)." })}
-        ${field("tmdb_key", "TMDB API key or read token (free)", { secret: true })}
-      </section>
-      <section class="stack">
-        <h2>Claude (optional, paid)</h2>
-        <details class="report"><summary>Key and model</summary>
-        <div class="stack" style="margin-top:10px">
-        ${field("claude_key", "Claude API key", { secret: true, placeholder: "sk-ant-…", hint: "Create one at console.anthropic.com (API keys). The scan uses your API credit: roughly €1–3 per 1,000 titles, plus about €0.01 per web search." })}
-        ${field("claude_model", "Model", { placeholder: "auto", hint: `Leave as auto for the newest Sonnet your key can use${db.get("claude_model_used") ? ` (last used: ${esc(db.get("claude_model_used"))})` : ""}.` })}
-        <label class="switch"><input type="checkbox" data-setting="claude_web" ${db.get("claude_web", "1") === "1" ? "checked" : ""}><span>Let Claude search the web for new announcements</span></label>
-        </div></details>
-      </section>
-      <section class="stack">
-        <h2>Other AI services</h2>
-        <p class="small muted" style="margin:0">ChatGPT, Mistral, Groq, OpenRouter, DeepSeek, any OpenAI-compatible service, or your own Ollama or Open WebUI server can run the canon scan too. Gemini stays the free default.</p>
-        <label class="field"><span>Service</span><select data-setting="ai_preset">${Object.entries(C.AI_PRESETS).map(([k, v]) => `<option value="${k}" ${db.get("ai_preset", "openai") === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label>
-        ${(() => { const pr = C.AI_PRESETS[db.get("ai_preset", "openai")] || C.AI_PRESETS.openai;
-          if (pr.local) return `
-        <p class="small muted" style="margin:0">Your own model, on your own server: nothing leaves your network (or your tailnet) and nothing is paid per use. Saga talks to the server directly, the same way the Conduit app does for Open WebUI. Local models are slower and less sure of franchise details than the big online ones: a 7–8B model works, a bigger one is better.</p>
-        ${field("ai_base", "Server address", { placeholder: pr.hintBase, hint: pr.api === "ollama" ? "Ollama's address and port (11434 unless you changed it). Through Tailscale use the MagicDNS name (….ts.net): plain http:// works only with those names. With \"tailscale serve\" you can use https:// instead." : "The address you open Open WebUI at. Through Tailscale use the MagicDNS name (….ts.net); https:// with \"tailscale serve\"." })}
-        ${pr.noKey ? "" : field("ai_key", `${pr.label.replace(/ \(.*/, "")} API key`, { secret: true, hint: `From ${pr.keys}.` })}
-        ${field("ai_model", "Model", { placeholder: "e.g. llama3.1:8b, qwen2.5:14b", hint: `${db.get("ai_model_used") ? `Last used: ${esc(db.get("ai_model_used"))}. ` : ""}Find models lists what the server has and checks the connection.` })}
-        ${ui.aiModels && ui.aiModels.length ? `<div class="chips">${ui.aiModels.slice(0, 30).map(m => `<button class="chip" data-action="aimodelpick" data-v="${esc(m)}" aria-pressed="${db.get("ai_model") === m}">${esc(m)}</button>`).join("")}</div>` : ""}
-        <div class="row wrap"><button class="btn quiet" data-action="aimodels">Find models</button>
-        <button class="btn" data-action="aiscan" ${aiReady() ? "" : "disabled"}>${icon("spark")}Find missing canon with ${esc(pr.label.replace(/ \(.*/, ""))}</button></div>`;
-          return `
-        ${field("ai_key", `${pr.label} API key`, { secret: true, hint: `From ${pr.keys}.` })}
-        ${field("ai_model", "Model", { placeholder: pr.model || "model name", hint: `Leave empty for ${pr.model || "the service's default"}.${db.get("ai_model_used") ? ` Last used: ${esc(db.get("ai_model_used"))}.` : ""}` })}
-        ${db.get("ai_preset") === "custom" ? field("ai_base", "Address (ends in /v1)", { placeholder: "https://example.com/v1" }) : ""}
-        <button class="btn" data-action="aiscan" ${aiReady() ? "" : "disabled"}>${icon("spark")}Find missing canon with ${esc(pr.label)}</button>`; })()}
-      </section>
-      <section>
-        <h2>Matching</h2>
-        <label class="field"><span id="thrLabel">Title similarity needed: ${esc(db.get("threshold", "90"))}%</span>
-        <input type="range" min="70" max="100" step="1" value="${esc(db.get("threshold", "90"))}" data-setting="threshold" data-input="threshold"></label>
-        <p class="small muted">Lower values match more loosely spelled titles from Gemini, but risk false matches like Alien and Aliens.</p>
-      </section>
-      <section>
-        <h2>Marked as seen</h2>
-        ${ex.length ? `<ul class="plain">${ex.map(x => `<li class="row"><span class="grow">${esc(x.title)}${esc(yr(x.year))}</span>${medTag(x.medium)}<button class="btn quiet" data-action="unexclude" data-key="${esc(x.key)}">Undo</button></li>`).join("")}</ul>`
-          : `<p class="muted small">Titles you mark as seen in the app appear here.</p>`}
-        <h2 style="margin-top:18px">Not canon</h2>
-        ${(() => {
-          const seenT = new Set(), nc = Object.entries(db.notCanon()).filter(([k, v]) => { const id = v.title + "|" + v.year; if (seenT.has(id)) return false; seenT.add(id); return true; });
-          return nc.length ? `<ul class="plain">${nc.map(([k, v]) => `<li class="row"><span class="grow">${esc(v.title)}${esc(yr(v.year))}<span class="small muted">${v.franchise ? `, ${esc(v.franchise)}` : ""}</span></span>${medTag(v.medium)}<button class="btn quiet" data-action="uncanon" data-key="${esc(k)}">Undo</button></li>`).join("")}</ul>`
-            : `<p class="muted small">Compilations and other entries you mark as not canon appear here.</p>`;
-        })()}
-        <h2 style="margin-top:18px">Hidden from Upcoming</h2>
-        ${(() => { const h = Object.entries(db.upHidden());
-          return h.length ? `<ul class="plain">${h.map(([k, v]) => `<li class="row"><span class="grow">${esc(v.label || k)}<span class="small muted">${k.startsWith("show|") ? ", all episodes" : ""}</span></span><button class="btn quiet" data-action="upshow" data-key="${esc(k)}">Show</button></li>`).join("")}</ul>`
-            : `<p class="muted small">Shows and releases you hide in the calendar appear here.</p>`; })()}
-        <label class="switch"><input type="checkbox" data-setting="home_calendar" ${db.get("home_calendar", "1") === "1" ? "checked" : ""}><span>Show the next two weeks on Home</span></label>
-        <h2 style="margin-top:18px">Hidden franchises</h2>
-        ${hidden.length ? `<ul class="plain">${hidden.map(h => `<li class="row"><span class="grow">${esc(h)}</span><button class="btn quiet" data-action="unhide" data-f="${esc(h)}">Show</button></li>`).join("")}</ul>`
-          : `<p class="muted small">Franchises you hide on the Missing tab appear here.</p>`}
-      </section>
-      <section class="stack">
-        <h2>Notifications</h2>
-        <label class="switch"><input type="checkbox" data-setting="sync_notify" ${db.get("sync_notify", "1") === "1" ? "checked" : ""}><span>Show sync and scan progress as a notification</span></label>
-        <label class="switch"><input type="checkbox" data-setting="bg_enabled" ${db.get("bg_enabled", "1") === "1" ? "checked" : ""}><span>Check for new releases in the background</span></label>
-        <label class="field"><span>How often</span><select data-setting="bg_hours">${[["6", "Every 6 hours"], ["12", "Every 12 hours"], ["24", "Once a day"]].map(([v, l]) =>
-          `<option value="${v}" ${db.get("bg_hours", "12") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label class="switch"><input type="checkbox" data-setting="bg_night" ${db.get("bg_night", "1") === "1" ? "checked" : ""}><span>Refresh everything at night (around 3:30: a full sync, your website, every series; the phone must be on)</span></label>
-        <label class="switch"><input type="checkbox" data-setting="bg_tv" ${db.get("bg_tv", "1") === "1" ? "checked" : ""}><span>Include new seasons of shows I've watched</span></label>
-        <label class="switch"><input type="checkbox" data-setting="bg_eps" ${db.get("bg_eps", "0") === "1" ? "checked" : ""}><span>Also notify for every new episode on its air day</span></label>
-        <p class="small muted">In the background Saga syncs Trakt and checks TMDB for new films in your collections and new seasons. IMDb and Gemini only run with the app open. Android picks the exact time to save battery, so a check can run a little late.</p>
-        <div class="row wrap"><button class="btn" data-action="bgnow" ${ui.job ? "disabled" : ""}>Check now</button>
-        <span class="small muted">${(() => { const t = parseFloat(db.get("bg_last", "0")) || 0; return t ? `Last check ${new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : "No check yet"; })()}</span></div>
-        ${db.get("bg_report") ? reportHtml(db.get("bg_report")) : ""}
-      </section>
-      <section>
-        <h2 id="files">IMDb, Trakt and Refract files</h2>
-        <p class="muted small">For anything sync can't reach, like private IMDb ratings. These feed the canon finder; the titles also join your library.</p>
-        <div class="stack">
-          <button class="btn block" data-action="import" data-kind="imdb" ${ui.job ? "disabled" : ""}>${icon("upload")}IMDb ratings or watched CSV</button>
-          <button class="btn block" data-action="import" data-kind="imdblist" ${ui.job ? "disabled" : ""}>${icon("upload")}IMDb list CSVs</button>
-          <button class="btn block" data-action="import" data-kind="trakt" ${ui.job ? "disabled" : ""}>${icon("upload")}Trakt export ZIP</button>
-          <button class="btn block" data-action="import" data-kind="refract" ${ui.job ? "disabled" : ""}>${icon("upload")}Refract export ZIP</button>
-          ${(() => { let r; try { r = JSON.parse(db.get("refract_last", "")); } catch (e) { r = null; } if (!r) return `<p class="small muted" style="margin:0">Refract: Settings › Export Data, then pick the ZIP here (don't unzip it). Importing again replaces the previous Refract import.</p>`;
-            const c = r.counts || {}; return `<p class="small muted" style="margin:0">Refract, ${esc(new Date(r.at).toLocaleDateString())}: ${fmt(c.watched || 0)} watched, ${fmt(c.rated || 0)} ratings, ${fmt(c.watchlist || 0)} on the watchlist, ${fmt(c.list || 0)} in lists.${r.skipped && r.skipped.length ? ` Not understood: ${esc(r.skipped.slice(0, 5).join(", "))}${r.skipped.length > 5 ? "…" : ""}.` : ""}</p>`; })()}
-          <button class="btn block" data-action="import" data-kind="franchise" ${ui.job ? "disabled" : ""}>${icon("upload")}Franchise mapping file</button>
-        </div>
-        <label class="switch" style="margin-top:8px"><input type="checkbox" data-setting="auto_sync" ${db.get("auto_sync") === "1" ? "checked" : ""}><span>Sync when the app opens (at most every ${AUTO_SYNC_HOURS} hours)</span></label>
-      </section>
-      <section class="stack">
-        <h2 id="lookup">Why isn’t a title showing?</h2>
-        <p class="small muted" style="margin:0">Type a title to see every record of it from IMDb, Trakt and your imports, and what Saga did with each one.</p>
-        <input type="search" id="lookupQ" data-input="lookupq" placeholder="e.g. Tokyo Revengers" value="${esc(ui.lookupQ || "")}" autocomplete="off">
-        ${lookupHtml(ui.lookupQ)}
-      </section>
-      <section class="stack">
-        <h2>Error log</h2>
-        ${(() => { const l = errLog().slice().reverse(); return l.length ? `<p class="small muted" style="margin:0">Problems Saga ran into on this phone, newest first. Copy it and send it along when something breaks.</p>
-          <div class="row wrap"><button class="btn small" data-action="errcopy">${icon("copy")}Copy the log</button><button class="btn quiet small" data-action="errclear">Clear</button></div>
-          <div class="errlog">${l.slice(0, 40).map(x => `<div><small>${esc(new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} · ${esc(x.k)}${x.s ? " · " + esc(x.s) : ""}${x.n > 1 ? ` · ×${x.n}` : ""}</small>${esc(x.m)}</div>`).join("")}</div>`
-          : `<p class="small muted" style="margin:0">Nothing has gone wrong. Errors and failed syncs are listed here so they can be copied and reported.</p>`; })()}
-      </section>
-      ${window.SagaExtras ? window.SagaExtras.exportHtml() : ""}
-      <section class="stack">
-        <h2>Speed on this phone</h2>
-        <p class="small muted" style="margin:0">How long each screen takes to draw here, and the pauses during syncs. Copy it and send it along when something feels slow.</p>
-        ${diagHtml()}
-        <div class="row wrap"><button class="btn small" data-action="diagcopy">${icon("copy")}Copy</button><button class="btn quiet small" data-action="diagclear">Clear</button></div>
-      </section>
-      <section class="stack">
-        <h2>Keys in backup files</h2>
-        <label class="switch"><input type="checkbox" data-setting="backup_secrets" ${db.get("backup_secrets", "0") === "1" ? "checked" : ""}><span>Include API keys and sign-ins in backup files</span></label>
-        <p class="small muted" style="margin:0">Off: backup files you save or share hold your library but not your Trakt sign-in or API keys; restoring one keeps the keys already on the phone. On this phone the keys are kept encrypted with Android's Keystore${db.secretsOn() ? "" : " (not available on this phone: they're kept in the app's private storage)"}.</p>
-        ${field("backup_password", "Backup password (optional)", { secret: true, hint: "When set, backup files you save or pick are locked with it (AES-256). Saga can't open a locked backup without it, so write it down." })}
-        ${db.get("restore_undo_at") ? `<button class="btn small" data-action="undorestore">${icon("undo")}Undo the restore from ${esc(new Date(+db.get("restore_undo_at")).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</button>` : ""}
-      </section>
-      <section class="stack">
-        <h2>Spoilers</h2>
-        <label class="switch"><input type="checkbox" data-setting="spoiler_hide" ${db.get("spoiler_hide", "1") === "1" ? "checked" : ""}><span>Hide the names of episodes I haven't watched<small class="muted" style="display:block">The next episode's name still shows. Synopses stay folded.</small></span></label>
-      </section>
-      <section class="stack">
-        <h2>About</h2>
-        <p class="small muted" style="margin:0">Saga ${esc(VERSION)}, pre-alpha.</p>
-        <p class="small muted" style="margin:0">This product uses the TMDB API but is not endorsed or certified by TMDB. Other data comes from Trakt, IMDb, TVmaze, Jikan, AniList, Open Library, Google Books, Steam, IsThereAnyDeal and CheapShark.</p>
-        <button class="btn small" data-action="whatsnew">What's new</button>
-        <button class="btn small" data-action="updcheck">Check for updates</button>
-        ${Native.otaInfo() ? (() => { const oi = Native.otaInfo(); return `<label class="switch"><input type="checkbox" data-action="otaauto" ${db.get("ota_auto", "1") === "1" ? "checked" : ""}><span>Update by itself<small class="muted" style="display:block">New screens and features download in the background (checked against Saga's signing key) and start the next time you open Saga. No install. Only changes to the Android part still come as an APK.${oi.active ? ` Now running update ${esc(oi.active)} on app ${esc(oi.apk)}.` : ""}${oi.disabled ? ` Update ${esc(oi.disabled)} didn't start and was put aside.` : ""}</small></span></label>${oi.active ? `<button class="btn quiet small" data-action="otareset">Go back to the built-in screens</button>` : ""}`; })() : ""}
-      </section>
-      <section>
-        <h2>Data</h2>
-        <button class="btn danger" data-action="clear">Clear imported data</button>
-        <p class="small muted">Removes synced and imported titles, scans and caches. Keeps your settings and the titles you marked as seen. Keys are stored only on this phone, unencrypted.</p>
-        <p class="small muted">Saga ${VERSION}${Native.native ? "" : " (browser preview)"}</p>
-      </section>`;
-  }
-
-  // ---- Settings in groups: a front page with the groups and a search box, then one group at a time
-  const SET_GROUPS = [
-    ["accounts", "Accounts and sync", "sync", "Trakt, IMDb, Steam, AniList, MAL, Letterboxd, Goodreads, live sync", ["Trakt", "IMDb", "Steam", "Lists that go into the library", "More services"]],
-    ["imports", "Import and export", "upload", "Files from IMDb, Trakt, Letterboxd and more; exports", ["Import from other apps", "IMDb, Trakt and Refract files"]],
-    ["backup", "Backup", "box", "Automatic backup file, restore, old screens", ["Backup"]],
-    ["general", "Look, language and tabs", "globe", "Theme, accent colour, text size, language, which tabs show, country", ["Look", "Language", "Features", "Region, streaming and TMDB"]],
-    ["ai", "Canon finder and AI", "spark", "Gemini, Claude, ChatGPT, Mistral, Groq, OpenRouter, DeepSeek; canon lists", ["Gemini (free)", "Claude (optional, paid)", "Other AI services", "Canon lists", "Matching"]],
-    ["alerts", "Notifications and widgets", "bell", "Background checks, alerts, home-screen widgets", ["Notifications"]],
-    ["hidden", "Hidden and marked", "eyeoff", "Seen, not canon, hidden franchises and releases", ["Marked as seen"]],
-    ["data", "Data and about", "settings", "Find a missing title, error log, clear data, version", ["Why isn’t a title showing?", "Error log", "Speed on this phone", "Keys in backup files", "About", "Data"]],
-  ];
-  // which group a link (data-scroll) belongs to, for the old "Settings › …" buttons around the app
-  const SET_ANCHOR = { accounts: "accounts", importhub: "imports", features: "general", backup: "backup", files: "imports" };
-  const stripTags = h => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
-  function settingsSections() {
-    const out = {};
-    for (const g of SET_GROUPS) out[g[0]] = [];
-    for (const part of settingsAll().split(/(?=<section[\s>])/)) {
-      if (!/<section/.test(part)) continue;
-      const h = stripTags((part.match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || [])[1] || "");
-      const g = SET_GROUPS.find(x => x[4].includes(h)) || SET_GROUPS.find(x => x[0] === "data");
-      out[g[0]].push(part);
-    }
-    return out;
-  }
-  function widgetHelp() {
-    return `<section class="stack"><h2>Home-screen widgets</h2>
-      <label class="switch"><input type="checkbox" data-feature="widget" ${feat("widget") ? "checked" : ""}><span>Keep widgets up to date</span></label>
-      <p class="small muted">Long-press your home screen › Widgets › Saga. Six to choose from: Up next, Next episodes (with a Mark watched button), Coming up, Games, Reading and Your year. They refresh whenever Saga changes something.</p>
-      <label class="field"><span>Background opacity: <b id="walphaV">${esc(db.get("widget_alpha", "95"))}%</b></span><input type="range" min="0" max="100" step="5" value="${esc(db.get("widget_alpha", "95"))}" data-setting="widget_alpha" aria-label="Widget background opacity"></label>
-      <label class="field"><span>Look</span><select data-setting="widget_look">${[["dark", "Dark background, light text"], ["light", "Light background, dark text"]].map(([v, l]) => `<option value="${v}" ${db.get("widget_look", "dark") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label class="field"><span>Text size</span><select data-setting="widget_size">${[["12", "Small"], ["14", "Normal"], ["16", "Large"], ["18", "Extra large"]].map(([v, l]) => `<option value="${v}" ${db.get("widget_size", "14") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      <p class="small muted">At low opacity, pick the look that reads best on your wallpaper: light text for dark wallpapers, dark text for light ones.</p></section>`;
-  }
-  try { matchMedia("(min-width: 1100px)").addEventListener("change", () => { if (ui.sec === "settings") render(); }); } catch (e) { /* older browser */ }
-  function renderSettings() {
-    const secs = settingsSections();
-    // 0.7.8: one block (the page grid no longer scatters its parts), and on a wide screen two panes: the groups on the
-    // left, the open group on the right (the first one when none is open)
-    const wide = matchMedia("(min-width: 1100px)").matches;
-    const back = wide ? "" : `<div class="row" style="margin-bottom:6px"><button class="btn quiet small" data-action="setgroup" data-v="">${icon("back")}Settings</button></div>`;
-    const q = (ui.setQ || "").trim().toLowerCase();
-    let found = "";
-    if (q.length >= 2) {
-      const hits = [];
-      for (const g of SET_GROUPS) for (const part of secs[g[0]]) {
-        const text = stripTags(part), i = text.toLowerCase().indexOf(q);
-        if (i < 0) continue;
-        const h = stripTags((part.match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || [])[1] || g[1]);
-        hits.push(`<button class="setrow" data-action="setgroup" data-v="${g[0]}"><span class="grow"><b>${esc(h)}</b><small>${esc(g[1])} · …${esc(text.slice(Math.max(0, i - 30), i + 60))}…</small></span>${icon("chev")}</button>`);
-      }
-      found = hits.length ? `<div class="setlist">${hits.join("")}</div>` : `<p class="muted">No setting matches “${esc(ui.setQ)}”.</p>`;
-    }
-    let cur = ui.setGroup || "";
-    if (wide && !cur && !found) cur = SET_GROUPS[0][0];
-    const nav = `<input type="search" class="setsearch" id="setQ" placeholder="Find a setting (e.g. Steam, backup, Gemini)" value="${esc(ui.setQ || "")}" data-input="setq" autocomplete="off">
-      ${found || `<div class="setlist">${SET_GROUPS.map(g => `<button class="setrow" data-action="setgroup" data-v="${g[0]}" ${cur === g[0] ? 'aria-current="true"' : ""}><span class="seticon">${icon(g[2])}</span><span class="grow"><b>${esc(g[1])}</b><small>${esc(g[3])}</small></span>${icon("chev")}</button>`).join("")}</div>`}
-      <div style="text-align:center;margin-top:14px"><button class="btn quiet small" data-action="setgroup" data-v="*" ${cur === "*" ? 'aria-pressed="true"' : ""}>Show every setting on one page</button></div>
-      <p class="small muted" style="text-align:center;margin-top:10px">Saga ${VERSION}${Native.native ? "" : " (browser preview)"}</p>`;
-    let body = "";
-    if (cur === "*") body = back + SET_GROUPS.map(g => `<div class="kicker" style="margin:22px 0 4px">${esc(g[1])}</div>${secs[g[0]].join("")}${g[0] === "alerts" ? widgetHelp() : ""}`).join("");
-    else { const grp = cur && SET_GROUPS.find(g => g[0] === cur); if (grp) body = `${back}<h2 class="sethead">${esc(grp[1])}</h2>${secs[grp[0]].join("")}${grp[0] === "alerts" ? widgetHelp() : ""}`; }
-    if (!wide) return `<div class="setpage">${body || nav}</div>`;
-    return `<div class="setpage two"><aside class="setnav">${nav}</aside><div class="setbody">${body || (found ? `<p class="muted">Pick a result on the left.</p>` : "")}</div></div>`;
-  }
-
-
-  // ============================================================ 4.0: across tabs, backups, Trakt, watch order
-  const SH = BantaShell.shared;
-  const feat = k => BantaShell.feature(k);
-  const FEATURES = [
-    ["games", "Games", "The Games section in the bar at the bottom"],
-    ["books", "Books", "The Books section in the bar at the bottom"],
-    ["dw", "Doctor Who timeline", "The fixed Doctor Who timeline (off until you switch it on)"],
-    ["music", "Music", "The Music section: your listening from Last.fm and Spotify"],
-    ["bookPrices", "Book price alerts", "Ebook prices and alerts for books you want to read"],
-    ["gemini", "AI tools (Gemini)", "Off until you switch it on. Multiverse grouping, canon search, verification and news through the Gemini app or your API key, in every tab"],
-    ["vpn", "Worldwide streaming (VPN)", "Where a title streams in other countries, and the VPN badge"],
-    ["streamAlerts", "Streaming alerts", "Notify when something you're missing arrives on one of your services"],
-    ["priceAlerts", "Game price alerts", "Notify when a game you want hits your target price or a big discount"],
-    ["subs", "Game subscriptions", "Subscription tags and the subscription check in the Games tab"],
-    ["trakt", "Mark on Trakt", "Buttons to mark watched or add to your watchlist on Trakt"],
-    ["widget", "Home-screen widget", "Keep the widget's Up next list updated"],
-  ];
-  // index files the Games and Doctor Who tabs publish; re-read only when they change
-  const xrow = (app, id, tab, title, sub, tag) => `<div class="item" data-action="xopen" data-app="${app}" data-id="${esc(id)}" data-tabid="${esc(tab || "")}">
-      <span class="xic ${app}">${icon(app === "games" ? "pad" : app === "books" ? "book" : "box")}</span>
-      <div class="grow"><div class="row"><b class="grow ell">${esc(title)}</b>${tag ? `<span class="pbadge">${esc(tag)}</span>` : ""}</div><div class="small muted ell">${sub}</div></div>${icon("chev")}</div>`;
-
+  // ---- settings.js (moved out of this file in 0.9.1): wired up at the top of the app; it starts here, where it used to be
+  P_settings();
   // "12 games (8 played) · 1,322 stories (410 done)" for a multiverse, plus the combined completion
   function crossLine(mv, canonHave, canonTotal) {
     const x = C.crossCounts(mv, gamesIdx(), dwIdx());
@@ -2211,7 +2059,7 @@
     // 0.6.2: grouped by tab; films and series get a one-tap Watched / next episode
     const quick = it => { if (it.type === "show") { const n = lib.nextEp(it); return n && !n.upcoming ? `<button class="btn quiet small" data-action="libnext" data-id="${esc(it.id)}" data-s="${n.s}" data-e="${n.e}">${icon("check")}S${n.s} E${n.e}</button>` : ""; }
       return it.status === "watched" ? "" : `<button class="btn quiet small" data-action="sqwatch" data-id="${esc(it.id)}">${icon("check")}Watched</button>`; };
-    const libRows = mine.map(it => `<div class="item" data-action="libopen" data-id="${esc(it.id)}">${libThumb(it)}<div class="grow" style="min-width:0"><b class="ell">${esc(it.title)}</b><div class="small muted ell">${esc([L.span(it), it.type === "show" ? "Series" : "Film", LST[it.status]].filter(Boolean).join(" · "))}</div></div>${quick(it)}</div>`).join("");
+    const libRows = mine.map(it => `<div class="item" data-action="libopen" data-id="${esc(it.id)}">${libThumb(it)}<div class="grow" style="min-width:0"><b class="ell">${esc(it.title)}</b><div class="small muted ell">${esc([L.span(it), it.type === "show" ? "Series" : "Film", P_watchtab().LST[it.status]].filter(Boolean).join(" · "))}</div></div>${quick(it)}</div>`).join("");
     const LABEL = { canon: "Canon and lists", games: "Games", books: "Books and manga", dw: "Doctor Who" };
     const groups = ["games", "books", "dw", "canon"].map(app => [app, res.map((r, i) => [r, i]).filter(([r]) => r.app === app)]).filter(([, l]) => l.length);
     return (mine.length ? `<div class="kicker" style="margin:6px 0">Films and series · ${mine.length}</div><div class="listcard">${libRows}</div>` : "")
@@ -2252,7 +2100,7 @@
     const p = peopleIn(L.norm(name)).find(x => x.name === name); if (!p) return;
     const its = p.ids.map(id => lib.get(id)).filter(Boolean).sort((a, b) => (b.year || 0) - (a.year || 0));
     $("#overlay").innerHTML = `<div class="scrim bottom" data-action="dismiss"><div class="sheet" role="dialog" aria-modal="true"><h3 style="margin:0">${esc(name)}</h3><p class="small muted" style="margin:2px 0 10px">${fmt(its.length)} in your library · ${fmt(its.filter(x => x.status === "watched").length)} watched</p>
-      <div class="listcard">${its.map(it => { const c = (it.cast || []).find(c => c[0] === name); return `<div class="item" data-action="libopen" data-id="${esc(it.id)}">${libThumb(it)}<div class="grow" style="min-width:0"><b class="ell">${esc(it.title)}</b><div class="small muted ell">${esc([L.span(it), c && c[1] ? "as " + c[1] : (it.dir || []).includes(name) ? (it.type === "show" ? "created it" : "directed it") : "", LST[it.status]].filter(Boolean).join(" · "))}</div></div></div>`; }).join("")}</div>
+      <div class="listcard">${its.map(it => { const c = (it.cast || []).find(c => c[0] === name); return `<div class="item" data-action="libopen" data-id="${esc(it.id)}">${libThumb(it)}<div class="grow" style="min-width:0"><b class="ell">${esc(it.title)}</b><div class="small muted ell">${esc([L.span(it), c && c[1] ? "as " + c[1] : (it.dir || []).includes(name) ? (it.type === "show" ? "created it" : "directed it") : "", P_watchtab().LST[it.status]].filter(Boolean).join(" · "))}</div></div></div>`; }).join("")}</div>
       <button class="btn small" data-action="person" data-name="${esc(name)}">${icon("search")}Everything ${esc(name)} made (TMDB)</button></div></div>`;
   }
   function openSearch() {
@@ -2263,7 +2111,7 @@
     if (el) el.focus();
   }
   document.addEventListener("banta-search", openSearch);
-  SH.onMessage(m => { if (m.search) openSearch(); });
+  P_settings().SH.onMessage(m => { if (m.search) openSearch(); });
 
   // ---- watch order of one multiverse
   function openOrder(mv, mode) {
@@ -2271,7 +2119,7 @@
     const o = C.watchOrder(db, mv, status(), ui.order.mode);
     const out = o.rows.filter(c => !c.unreleased), have = out.filter(c => c.have && c.state !== "listed").length;
     const x = crossLine(mv, have, out.length);
-    const via = db.get("gemini_key") && !aiManual() ? "auto" : "app";
+    const via = db.get("gemini_key") && !P_watchtab().aiManual() ? "auto" : "app";
     $("#overlay").innerHTML = `<div class="scrim bottom" data-action="dismiss"><div class="sheet" role="dialog" aria-modal="true">
       <h3 style="margin:0">${esc(mv)}</h3>
       <p class="small muted" style="margin:2px 0 8px">${fmt(have)} of ${fmt(out.length)} seen${o.rows.length > out.length ? ` (${fmt(o.rows.length - out.length)} not out yet, not counted)` : ""}${x ? ` · ${esc(x.text)} · ${x.pct}% across all tabs` : ""}</p>
@@ -2280,7 +2128,7 @@
       ${ui.order.mode === "chrono" ? (o.chrono
         ? `<p class="small muted" style="margin:8px 0 0">From Gemini${o.at ? `, ${esc(new Date(o.at).toLocaleDateString())}` : ""}; it can be wrong.${o.notes ? " " + esc(o.notes) : ""}${o.unplaced ? ` ${fmt(o.unplaced)} newer entries are at the end.` : ""}</p>`
         : `<p class="small muted" style="margin:8px 0 0">No in-universe order yet: showing release order.</p>`) : ""}
-      ${ui.order.mode === "chrono" && feat("gemini") ? `<button class="btn small" style="margin-top:8px" data-action="orderget" data-via="${via}" ${ui.job ? "disabled" : ""}>${icon("spark")}${o.chrono ? "Ask Gemini again" : "Get the in-universe order from Gemini"}</button>` : ""}
+      ${ui.order.mode === "chrono" && P_settings().feat("gemini") ? `<button class="btn small" style="margin-top:8px" data-action="orderget" data-via="${via}" ${ui.job ? "disabled" : ""}>${icon("spark")}${o.chrono ? "Ask Gemini again" : "Get the in-universe order from Gemini"}</button>` : ""}
       <div style="margin-top:8px">${o.rows.slice(0, 400).map((c, i) => row(c, "canon", { sub: `${i + 1}. ${esc(when(c))}${c.sub ? ` · ${esc(c.sub)}` : ""}`, tag: c.have && c.state !== "listed" ? "Seen" : c.state === "listed" ? "On your list" : "" })).join("")}</div>
     </div></div>`;
   }
@@ -2315,7 +2163,7 @@
     return `<section class="stack">
         <h2 id="features">Features</h2>
         <p class="small muted">Switch off what you don't use. Applies to every tab.</p>
-        ${FEATURES.map(([k, label, hint]) => `<label class="switch"><input type="checkbox" data-feature="${k}" ${feat(k) ? "checked" : ""}><span>${label}<small class="muted" style="display:block">${hint}</small></span></label>`).join("")}
+        ${P_settings().FEATURES.map(([k, label, hint]) => `<label class="switch"><input type="checkbox" data-feature="${k}" ${P_settings().feat(k) ? "checked" : ""}><span>${label}<small class="muted" style="display:block">${hint}</small></span></label>`).join("")}
       </section>`;
   }
 
@@ -2395,7 +2243,7 @@
       let d;
       try { d = detectFile(f); } catch (e) { lines.push(`${f.name}: ${e.message}`); continue; }
       if (d.target === "gamesheet") {
-        if (!feat("games")) { lines.push(`${f.name}: switch the Games tab on in Features first`); continue; }
+        if (!P_settings().feat("games")) { lines.push(`${f.name}: switch the Games tab on in Features first`); continue; }
         const gr = GC.fromSheet(games, d.sheet);
         const bj = games.bundleVersions(false).length; // 0.8.3: remakes you have as games of their own join the original the list names
         games.save(); changed("games");
@@ -2407,11 +2255,11 @@
         lines.push(`${d.kind}: ${fmt((d.rows || []).length)} films and series`);
         if (d.books && d.books.length && secOn("books")) { handOver("books", "", { rows: d.books, kind: "MyAnimeList manga" }); lines.push(`MyAnimeList manga: ${fmt(d.books.length)} to Books`); }
       } else if (d.target === "games") {
-        if (!feat("games")) { lines.push(`${d.kind}: switch the Games tab on in Features first`); continue; }
+        if (!P_settings().feat("games")) { lines.push(`${d.kind}: switch the Games tab on in Features first`); continue; }
         const gr = handOver("games", "", { rows: d.rows, kind: d.kind });
         lines.push(`${d.kind}: ${fmt(gr.added)} games added, ${fmt(gr.updated)} updated`);
       } else if (d.target === "books") {
-        if (!feat("books")) { lines.push(`${d.kind}: switch the Books tab on in Features first`); continue; }
+        if (!P_settings().feat("books")) { lines.push(`${d.kind}: switch the Books tab on in Features first`); continue; }
         const br = handOver("books", "", d.rows ? { rows: d.rows, kind: d.kind } : { raw: d.raw, name: d.name, kind: d.kind });
         lines.push(`${d.kind}: ${fmt(br.added || 0)} books added${br.updated ? `, ${fmt(br.updated)} updated` : ""}`);
       } else if (d.target === "canon") canonFiles.push([d.kind, f]);
@@ -2440,7 +2288,7 @@
       libAdopt(); invalidate();
       // 0.6.9.4: games in an IMDb file go to Games here too (rated: finished; listed: wishlist), as after a sync
       try { const dm = dwMirror(); if (dm.books + dm.films + dm.games + dm.removed) lines.push(`Doctor Who timeline: ${fmt(dm.books)} books, ${fmt(dm.films)} films, ${fmt(dm.games)} games added${dm.removed ? `, ${fmt(dm.removed)} taken out` : ""}`); } catch (e) { logError("dw mirror", e.message); }
-      if (feat("games")) { const im = gamesFromImdb(); if (im.added || im.rated) { games.save(); changed("games"); lines.push(`Games from IMDb: ${fmt(im.added)} new, ${fmt(im.rated)} rated`); } }
+      if (P_settings().feat("games")) { const im = gamesFromImdb(); if (im.added || im.rated) { games.save(); changed("games"); lines.push(`Games from IMDb: ${fmt(im.added)} new, ${fmt(im.rated)} rated`); } }
     }
     db.set("hub_last", `Last import ${new Date().toLocaleDateString()}: ${lines.join(" · ")}`);
     db.flush();
@@ -2469,7 +2317,7 @@
           // a dry run on a copy: exactly what the import will do
           const copy = new GC.Games(); copy.games = games.games.map(g => Object.assign({}, g)); copy.removed = Object.assign({}, games.removed);
           const r = GC.fromSheet(copy, d.sheet); total += r.rows;
-          rows.push(`${f.name} (games list): ${fmt(r.rows)} games: ${fmt(r.added)} new, ${fmt(r.updated)} to update, ${fmt(r.same)} already the same${r.skipped ? `, ${fmt(r.skipped)} you had removed (left out)` : ""}${feat("games") ? "" : " (switch Games on in Features first)"}`);
+          rows.push(`${f.name} (games list): ${fmt(r.rows)} games: ${fmt(r.added)} new, ${fmt(r.updated)} to update, ${fmt(r.same)} already the same${r.skipped ? `, ${fmt(r.skipped)} you had removed (left out)` : ""}${P_settings().feat("games") ? "" : " (switch Games on in Features first)"}`);
           continue;
         }
         if (d.target === "watch") {
@@ -2479,10 +2327,10 @@
           rows.push(`${d.kind}: ${fmt(rs.length)} films and series, ${fmt(have)} already in your library, ${fmt(rs.length - have)} new`);
         } else if (d.target === "games") {
           const rs = d.rows || []; const have = rs.filter(r => games.find(r)).length; total += rs.length;
-          rows.push(`${d.kind}: ${fmt(rs.length)} games, ${fmt(have)} already in Games, ${fmt(rs.length - have)} new${feat("games") ? "" : " (switch Games on in Features first)"}`);
+          rows.push(`${d.kind}: ${fmt(rs.length)} games, ${fmt(have)} already in Games, ${fmt(rs.length - have)} new${P_settings().feat("games") ? "" : " (switch Games on in Features first)"}`);
         } else if (d.target === "books") {
           const n = (d.rows || []).length; total += n;
-          rows.push(`${d.kind}: ${n ? fmt(n) + " books" : "books"} for Books${feat("books") ? "" : " (switch Books on in Features first)"}`);
+          rows.push(`${d.kind}: ${n ? fmt(n) + " books" : "books"} for Books${P_settings().feat("books") ? "" : " (switch Books on in Features first)"}`);
         } else if (d.target === "canon") { total++; rows.push(`${f.name}: ${d.kind === "file" ? "franchise mapping" : d.kind} records for the canon finder`); }
         else rows.push(`${f.name}: not recognised`);
       }
@@ -2561,16 +2409,16 @@
     return f;
   }
   function updateWidget() {
-    if (!feat("widget") || !SH.native()) return;
+    if (!P_settings().feat("widget") || !P_settings().SH.native()) return;
     let changed = false;
     let files;
     try { files = widgetFiles(); } catch (e) { return; }
     for (const [name, t] of Object.entries(files)) {
       if (widgetCache[name] === t) continue;
       widgetCache[name] = t;
-      if (SH.read(name) !== t) { SH.write(name, t); changed = true; }
+      if (P_settings().SH.read(name) !== t) { P_settings().SH.write(name, t); changed = true; }
     }
-    if (changed) SH.widget();
+    if (changed) P_settings().SH.widget();
   }
 
   // ------------------------------------------------------------ render & nav
@@ -2769,755 +2617,10 @@
       <p class="small muted" style="margin:0">Titles on a switched-on list come into the library as Watchlist. Game lists go to the Games tab either way.</p>
       ${ls.map(l => `<label class="switch"><input type="checkbox" data-action="listlib" data-k="${esc(l.source + "|" + l.name)}" ${listOn(l.source, l.name) ? "checked" : ""} ${l.games === l.n ? "disabled" : ""}><span>${esc(l.source === "imdb" ? "IMDb" : l.source === "trakt" ? "Trakt" : l.source)} · ${esc(l.name || "list")} <small class="muted">${fmt(l.n)} titles${l.games ? `, ${fmt(l.games)} games` : ""}</small></span></label>`).join("")}</section>`;
   }
-  // ---- title lookup: every record of a title and what happened to it
-  function lookupRows(q) {
-    const n = L.norm(q);
-    if (n.length < 2) return null;
-    const recs = db.items(null, null).filter(r => L.norm(r.title).includes(n)).slice(0, 60);
-    const libs = lib.all().filter(it => L.norm(it.title).includes(n) || L.norm(it.orig || "").includes(n)).slice(0, 30);
-    const gms = secOn("games") ? games.visible().filter(g => L.norm(g.title).includes(n)).slice(0, 10) : [];
-    const rows = recs.map(r => {
-      const base = `${r.source}${r.kind ? " " + r.kind : ""}${r.list_name ? " (" + r.list_name + ")" : ""} · ${r.medium}${r.year ? " · " + r.year : ""}${r.rating ? " · ★" + r.rating : ""}${r.imdb ? " · " + r.imdb : ""}`;
-      if (r.medium === "Video Game") return { r, base, verdict: gms.some(g => L.norm(g.title) === L.norm(r.title)) ? "in Games" : "a game: goes to the Games tab at the next sync", act: "" };
-      if (r.medium === "Episode") return { r, base, verdict: "an episode: its rating shows on the series' episode list", act: "" };
-      if (r.kind === "collection") return { r, base, verdict: "in your Trakt collection only (collections don't go into the library)", act: "" };
-      if (r.kind === "list" && !listOn(r.source, r.list_name)) return { r, base, verdict: `on the list “${r.list_name}”, which isn't switched on for the library`, act: `<button class="btn small" data-action="listlib" data-k="${esc(r.source + "|" + (r.list_name || ""))}" data-on="1">Switch the list on</button>` };
-      const o = { type: r.medium === "TV Series" ? "show" : "movie", title: r.title, year: r.year || null, imdb: r.imdb || null, tmdb: r.tmdb ? +r.tmdb : null };
-      const it = lib.find(o), key = L.adoptKey(o);
-      if (it) return { r, base, verdict: `in the library as “${it.title}”${it.year ? ` (${L.span(it)})` : ""}: ${LST[it.status] || it.status}${it.rating ? `, ★${it.rating}` : ", no rating"}${it.ratedHere ? " (rated in Saga, so imports don't change it)" : ""}`, act: `<button class="btn quiet small" data-action="libopen" data-id="${esc(it.id)}">Open</button>` };
-      if (lib.adopted[key]) return { r, base, verdict: "you removed it from the library, so syncs leave it out", act: `<button class="btn small" data-action="lookback" data-k="${esc(key)}">Bring back</button>` };
-      return { r, base, verdict: db.get("lib_adopt", "1") === "1" ? "not brought in yet" : "not brought in: adding synced titles is off in Settings", act: `<button class="btn small" data-action="lookback" data-k="${esc(key)}">Bring in now</button>` };
-    });
-    return { rows, libs: libs.filter(it => !rows.some(x => x.verdict.includes(`“${it.title}”`))), gms };
-  }
-  function lookupHtml(q) {
-    const res = lookupRows(q || "");
-    if (!res) return "";
-    if (!res.rows.length && !res.libs.length && !res.gms.length) return `<p class="small">No record of “${esc(q)}” from any sync or import. It isn't on IMDb or Trakt under that name, or that list hasn't synced yet.</p>`;
-    return `<div class="errlog">${res.rows.map(x => `<div><small>${esc(x.base)}</small><b>${esc(x.r.title)}</b>: ${esc(x.verdict)} ${x.act}</div>`).join("")}
-      ${res.libs.map(it => `<div><small>library only (added in Saga or from ${esc(it.src || "an import")})</small><b>${esc(it.title)}</b>${it.year ? ` (${esc(L.span(it))})` : ""}: ${esc(LST[it.status] || it.status)}${it.rating ? `, ★${it.rating}` : ""} <button class="btn quiet small" data-action="libopen" data-id="${esc(it.id)}">Open</button></div>`).join("")}
-      ${res.gms.map(g => `<div><small>Games tab</small><b>${esc(g.title)}</b>: ${esc(g.status)}${g.rating ? `, ★${g.rating}` : ""}</div>`).join("")}</div>`;
-  }
-  function libTotals() {
-    const t = { titles: 0, rated: 0, er: 0, eps: 0 };
-    for (const it of lib.all()) { t.titles++; if (it.rating) t.rated++; if (it.er) t.er += Object.keys(it.er).length; t.eps += Object.keys(it.eps).length; }
-    return t;
-  }
-  // 0.5.8: these two run as generators: in one go when called plainly, or in slices with pauses during a sync
-  const runGen = g => { let r; do { r = g.next(); } while (!r.done); return r.value; };
-  async function runGenSoft(g) { let r, t = Date.now(); do { r = g.next(); if (Date.now() - t > 10) { await C.breathe(0); t = Date.now(); } } while (!r.done); return r.value; }
-  function adoptEpRatings(ieps) { return runGen(adoptEpRatingsG(ieps)); }
-  function* adoptEpRatingsG(ieps) {
-    let n = 0, Y = 0;
-    const shows = lib.all().filter(x => x.type === "show");
-    const byImdb = new Map(), byTmdb = new Map(), byName = new Map();
-    const index = x => { if (x.imdb) byImdb.set(x.imdb, x); if (x.tmdb) byTmdb.set(String(x.tmdb), x); const k = L.norm(x.title); if (!byName.has(k)) byName.set(k, x); if (x.orig) { const o = L.norm(x.orig); if (!byName.has(o)) byName.set(o, x); } };
-    for (const x of shows) index(x);
-    const put = (it, k, r) => { it.er = it.er || {}; if (!it.er[k] && r && !(it.erMine && it.erMine[k])) { it.er[k] = +r; n++; } };
-    // 0.5.9: a rated episode is a watched episode: ticked (on the day it was rated when known), and its series moves
-    // from the watchlist to Watching. A series not in the library yet is added, unless you removed it.
-    const tick = (it, k, d) => {
-      if (!it.eps[k]) { it.eps[k] = d || TODAY(); if (!d) L.markBulk(it, k); n++; }
-      if (it.status === "watchlist") { it.status = "watching"; it.updated = Date.now(); }
-    };
-    const showFor = (p, fallbackTitle) => {
-      let it = (p.tmdb && byTmdb.get(String(p.tmdb))) || (p.imdb && byImdb.get(p.imdb)) || byName.get(L.norm(p.t || fallbackTitle || ""));
-      if (it && lib.items[it.id] !== it) it = null;
-      if (it || !(p.t || fallbackTitle)) return it || null;
-      const ak = p.imdb || `show|${L.norm(p.t || fallbackTitle)}|${p.y || ""}`;
-      if (lib.adopted[ak]) return null; // brought in before and since removed by you
-      lib.adopted[ak] = 1;
-      it = lib.add({ type: "show", title: p.t || fallbackTitle, year: p.y || null, imdb: p.imdb || null, tmdb: p.tmdb ? +p.tmdb : null, src: "sync" }, "watching").item;
-      it.autoWatching = true; index(it); n++;
-      return it;
-    };
-    let tr = {};
-    try { tr = JSON.parse(db.get("ep_ratings", "{}")) || {}; } catch (e) { tr = {}; }
-    for (const p of Object.values(tr)) {
-      const it = showFor(p);
-      if (it) for (const [k, r] of Object.entries(p.r || {})) { put(it, k, r); if (r > 0) tick(it, k, (p.d || {})[k]); }
-      if ((++Y & 63) === 0) yield;
-    }
-    for (const [sid, p] of Object.entries(ieps || {})) {
-      const it = showFor(Object.assign({ imdb: sid }, p));
-      if (it) for (const [k, r] of Object.entries(p.r || {})) { put(it, k, r); if (r > 0) tick(it, k, (p.d || {})[k] || ((p.eps || {})[k] && typeof p.eps[k] === "string" ? p.eps[k] : null)); }
-      if ((++Y & 63) === 0) yield;
-    }
-    {
-      const epIx = new Map(); // show -> episode name -> "s:e"
-      for (const r of db.items("imdb", ["rated"])) {
-        if (r.medium !== "Episode" || !r.rating) continue;
-        // "Series: Episode" — the series name can hold ": " itself, so each split is tried against your library
-        // (no series is created from a CSV row: it carries no series id, and a wrong split would add a wrong title)
-        let it = null, epName = "";
-        for (let cut = String(r.title).indexOf(": "); cut > 0 && !it; cut = r.title.indexOf(": ", cut + 2)) { const x = byName.get(L.norm(r.title.slice(0, cut))); if (x && lib.items[x.id] === x) { it = x; epName = r.title.slice(cut + 2); } }
-        if (!it) continue;
-        const d = String(r.rated_at || r.date || "").slice(0, 10) || null;
-        if (!it.epl || !it.epl.length) {
-          // the episode list isn't loaded yet: kept by name, ticked as soon as it is (library.js pendingEps)
-          const pk = L.norm(epName);
-          it.epRatedPending = it.epRatedPending || {};
-          if (!it.epRatedPending[pk]) { it.epRatedPending[pk] = { r: +r.rating, d }; n++; }
-          if (it.status === "watchlist") it.status = "watching";
-          continue;
-        }
-        let ix = epIx.get(it);
-        if (!ix) { ix = new Map(); for (const x of it.epl) if (x[3]) { const k = L.norm(x[3]); ix.set(k, ix.has(k) ? null : L.epKey(x[0], x[1])); } epIx.set(it, ix); }
-        const k = ix.get(L.norm(epName));
-        if (k) { put(it, k, r.rating); tick(it, k, d); }
-        if ((++Y & 255) === 0) yield;
-      }
-    }
-    return n;
-  }
-  function adoptRows() {
-    listMemo = { on: {}, lists: syncedLists() };
-    try { return db.items(null, ["watched", "rated", "watchlist", "list"]).filter(r => r.source !== "app" && (r.kind !== "list" || listOn(r.source, r.list_name))); } finally { listMemo = null; }
-  }
-  function libAdopt() {
-    if (db.get("lib_adopt", "1") !== "1") return 0;
-    return libAdoptRest(lib.adopt(adoptRows()));
-  }
-  // during a sync: the same in small steps, with pauses, so taps and scrolling keep working
-  async function libAdoptSoft() {
-    if (db.get("lib_adopt", "1") !== "1") return 0;
-    const rows = adoptRows();
-    await C.breathe(0);
-    const n = await lib.adoptSliced(rows, () => C.breathe(0));
-    await C.breathe(0);
-    return runGenSoft(libAdoptRestG(n));
-  }
-  function libAdoptRest(n) { return runGen(libAdoptRestG(n)); }
-  function* libAdoptRestG(n) {
-    let Y = 0;
-    // episodes you've watched on Trakt, with the day you watched each one, merged into the library every time
-    let prog = {}, changed = 0;
-    try { prog = JSON.parse(db.get("trakt_progress", "{}")) || {}; } catch (e) { prog = {}; }
-    // series looked up through maps built once (a scan per series froze the screen with a big library)
-    const byTmdb = new Map(), byImdb = new Map(), byName = new Map();
-    const index = x => { if (x.type !== "show") return; if (x.tmdb && !byTmdb.has(String(x.tmdb))) byTmdb.set(String(x.tmdb), x); if (x.imdb && !byImdb.has(x.imdb)) byImdb.set(x.imdb, x);
-      const k = L.norm(x.title); if (k) { const a = byName.get(k); if (a) a.push(x); else byName.set(k, [x]); } };
-    for (const x of lib.all()) { index(x); if ((++Y & 1023) === 0) yield; }
-    for (const [tmdbId, p] of Object.entries(prog)) {
-      if ((++Y & 31) === 0) yield;
-      let it = byTmdb.get(String(tmdbId)) || (p.imdb && byImdb.get(p.imdb)) || null;
-      if (!it) it = (byName.get(L.norm(p.t)) || []).find(x => !p.y || !x.year || Math.abs(x.year - p.y) <= 1) || null;
-      if (!it) { if (lib.adopted[p.imdb || `show|${L.norm(p.t)}|${p.y || ""}`]) continue; it = lib.add({ type: "show", title: p.t, year: p.y || null, imdb: p.imdb || null, tmdb: +tmdbId || null, src: "trakt" }, "watching").item; index(it); }
-      if (!it.tmdb && +tmdbId) it.tmdb = +tmdbId;
-      const fallback = (p.last || "").slice(0, 10);
-      for (const [sn, nums] of Object.entries(p.eps || {})) for (const e of nums) {
-        const k = L.epKey(+sn, e);
-        if (!it.eps[k]) { it.eps[k] = (p.d && p.d[k]) || fallback; if (!(p.d && p.d[k])) L.markBulk(it, k); changed++; }
-      }
-      if (it.status === "watchlist" || (it.status === "watched" && !lib.caughtUp(it) && it.epl)) it.status = "watching";
-    }
-    // episodes you rated on IMDb count as watched (IMDb keeps no other episode progress)
-    let ieps = {};
-    try { ieps = JSON.parse(db.get("imdb_eps", "{}")) || {}; } catch (e) { ieps = {}; }
-    for (const [sid, p] of Object.entries(ieps)) {
-      if ((++Y & 31) === 0) yield;
-      let it = byImdb.get(sid) || null; // through the maps above: a scan of the whole library per series froze the screen
-      if (!it && p.t) it = (byName.get(L.norm(p.t)) || []).find(x => !p.y || !x.year || Math.abs(x.year - p.y) <= 1) || null;
-      if (it && lib.items[it.id] !== it) it = null;
-      if (!it) { if (!p.t || lib.adopted[sid]) continue; it = lib.add({ type: "show", title: p.t, year: p.y || null, imdb: sid, src: "imdb" }, "watching").item; index(it); }
-      if (!it.imdb) it.imdb = sid;
-      for (const [k, d] of Object.entries(p.eps || {})) if (!it.eps[k]) { it.eps[k] = typeof d === "string" ? d : TODAY(); changed++; }
-      if (it.status === "watchlist") it.status = "watching";
-    }
-    yield;
-    changed += yield* adoptEpRatingsG(ieps);
-    yield;
-    // a series marked watched elsewhere but with no episodes yet waits in Watching, unless it's known to have ended
-    lib.all().forEach(it => { if (it.type === "show" && it.status === "watched" && !it.ended && !Object.keys(it.eps).length && !it.watches.length) { it.status = "watching"; it.autoWatching = true; } });
-    yield;
-    changed += lib.settleAll();
-    yield;
-    for (const it of lib.all()) { if (it.status === "watchlist" && it.type === "movie" && seenElsewhere(it)) { it.status = "watched"; changed++; } if ((++Y & 511) === 0) yield; }
-    if (n || changed) libSave();
-    return n;
-  }
-  function libThumb(it, big) {
-    const cls = `thumb${big ? " big" : ""}`;
-    if (it.poster) return `<img class="${cls}" loading="lazy" src="${esc(httpsUrl(it.poster))}" alt="" data-fb="ph" data-fbc="thumb ph ${it.type === "show" ? "series" : "movie"}${big ? " big" : ""}" data-fbt="${esc(initials(it.title))}">`;
-    return `<div class="${cls} ph ${it.type === "show" ? "series" : "movie"}" aria-hidden="true">${esc(initials(it.title))}</div>`;
-  }
-  const typeTag = it => medTag(it.type === "show" ? "TV Series" : "Movie");
-  const LST = { watchlist: "Watchlist", watching: "Watching", paused: "Paused", watched: "Watched", dropped: "Dropped" };
-  const timesTxt = n => (n > 1 ? `${n}×` : "");
-  function libSub(it) {
-    const bits = [];
-    if (it.year) bits.push(L.span(it));
-    bits.push(it.type === "movie" && it.watches.length > 1 ? `Watched ${it.watches.length}×` : LST[it.status]);
-    if (it.type === "show" && it.watches.length) bits.push(`${it.watches.length} full run${it.watches.length === 1 ? "" : "s"}`);
-    return bits.map(b => `<span>${esc(b)}</span>`).join(" · ");
-  }
-  function libRow(it, opts = {}) {
-    const n = it.type === "show" && it.status !== "watched" && !opts.noNext ? lib.nextEp(it) : null;
-    const nline = n ? (n.upcoming ? (n.date ? `Next: S${n.s} E${n.e} on ${esc(shortDay(n.date))}` : `S${n.s} E${n.e} not out yet`) : `Next: S${n.s} E${n.e}${n.left > 1 ? ` · ${n.left} to watch` : ""}${(() => { const tl = lib.timeLeft(it); return tl && tl.mins ? ` · ${lenTxt(tl.mins)} left` : ""; })()}`) : "";
-    return `<div class="item" data-action="libopen" data-id="${esc(it.id)}">${libThumb(it)}
-      <div class="grow body"><div class="ttl"><b>${esc(it.title)}</b></div>
-        <div class="sub">${typeTag(it)}<span class="muted ellipsis">${opts.sub || libSub(it)}</span></div>
-        ${nline ? `<div class="sub"><span class="small ellipsis" style="color:var(--action)">${nline}</span></div>` : ""}</div>
-      ${opts.trail || (it.rating ? `<span class="pct">★ ${it.rating}</span>` : "")}</div>`;
-  }
-  function libResultRow(r, i) {
-    const have = lib.find(r);
-    return `<div class="item" data-action="libpeek" data-i="${i}">${libThumb(r)}
-      <div class="grow body"><div class="ttl"><b>${esc(r.title)}</b></div>
-        <div class="sub">${typeTag(r)}<span class="muted ellipsis">${esc([r.year, r.network, r.orig && r.orig !== r.title ? r.orig : ""].filter(Boolean).join(" · "))}</span></div>
-        ${have ? `<div class="sub"><span class="small" style="color:var(--ok)">In your library · ${esc(LST[have.status])}</span></div>` : ""}</div>
-      ${have ? icon("chev") : `<button class="seen" data-action="libadd" data-i="${i}" data-v="watchlist" aria-label="Add ${esc(r.title)} to your watchlist">${icon("plus")}</button>`}</div>`;
-  }
-  // 0.5.9: the main numbers for a set of library titles (the strip on top of Library and Anime, and Stats)
-  function watchStats(items) {
-    let mins = 0, rewatches = 0, done = 0, eps = 0;
-    const r = { movie: [], show: [], ep: [] };
-    for (const it of items) {
-      if (it.status === "watched") done++;
-      if (it.type === "movie") { const w = Math.max(it.watches.length, it.status === "watched" ? 1 : 0); mins += (it.runtime || 0) * w; rewatches += Math.max(0, it.watches.length - 1); }
-      else { const n = Object.keys(it.eps || {}).length; eps += n; mins += n * (it.runtime || it.epRuntime || 0); }
-      if (it.rating > 0) r[it.type === "show" ? "show" : "movie"].push(it.rating);
-      for (const v of Object.values(it.er || {})) if (v > 0) r.ep.push(v);
-    }
-    const A = a => (a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10 : null);
-    const all = [...r.movie, ...r.show];
-    return { n: items.length, done, pct: items.length ? Math.round((100 * done) / items.length) : 0, hours: Math.round(mins / 60), eps, rewatches,
-      avgMovie: A(r.movie), avgShow: A(r.show), avgEp: A(r.ep), avgAll: A(all), nMovie: r.movie.length, nShow: r.show.length, nEp: r.ep.length };
-  }
-  function watchStrip(items) {
-    const s = watchStats(items);
-    return `<div class="sstrip"><div><b>${fmt(s.n)}</b><span>titles</span></div><div><b>${s.pct}%</b><span>watched</span></div>${s.hours ? `<div><b>${fmt(s.hours)} h</b><span>watched</span></div>` : ""}
-      <div><b>${s.avgAll != null ? "★ " + s.avgAll : "–"}</b><span>average</span></div>${s.avgMovie != null ? `<div><b>★ ${s.avgMovie}</b><span>films</span></div>` : ""}${s.avgShow != null ? `<div><b>★ ${s.avgShow}</b><span>series</span></div>` : ""}
-      ${s.avgEp != null ? `<div><b>★ ${s.avgEp}</b><span>episodes (${fmt(s.nEp)})</span></div>` : ""}${s.rewatches ? `<div><b>${fmt(s.rewatches)}</b><span>rewatches</span></div>` : ""}</div>`;
-  }
-  function libTile(it) {
-    const n = it.type === "show" && it.status === "watching" ? lib.nextEp(it) : null;
-    const s = ui.libF === "watchlist" || ui.libF === "services" ? streamsFor(it) : null;
-    const badge = n ? (n.upcoming ? (n.date ? shortDay(n.date).replace(/ \d{4}$/, "") : "Soon") : `S${n.s} E${n.e}`) : s && s.mine ? shortName(s.o.name) : s && s.vpn ? `VPN ${s.vpn.flag}` : "";
-    return Kit.tile({ key: "lib:" + it.id, title: it.title, img: it.poster, kind: it.type, badge, badgeAcc: !!(n && !n.upcoming) || !!(s && s.mine), badgeR: it.type === "movie" && it.watches.length > 1 ? `${it.watches.length}×` : it.rating ? `★ ${it.rating / 2}` : "",
-      progress: it.type === "show" && it.status === "watching" ? progressOf(it) : null, done: it.status === "watched" || (ui.sel && ui.sel.has(it.id)), attrs: ui.sel ? `data-action="libsel" data-id="${esc(it.id)}" aria-pressed="${ui.sel.has(it.id)}"` : `data-action="libopen" data-id="${esc(it.id)}"` },
-      it.title, [L.span(it), it.type === "show" ? "Series" : "Film"].filter(Boolean).join(" · "));
-  }
-  function renderAnime() { return renderLibrary(true); }
-  function renderLibrary(anime) {
-    anime = anime === true;
-    const all = lib.all().filter(it => !!it.anime === anime), c = lib.counts();
-    for (const k of ["all", "watchlist", "watching", "paused", "watched", "dropped", "movie", "show"]) c[k] = 0;
-    c.eps = 0; c.rewatches = 0;
-    for (const it of all) { c.all++; c[it.status]++; c[it.type]++; c.eps += Object.keys(it.eps).length; if (it.watches.length > 1) c.rewatches += it.watches.length - 1; }
-    const ty = ui.libType || "all";
-    const head = `<div class="toolbar"><input type="search" data-input="libQ" value="${esc(ui.libQ || "")}" placeholder="${anime ? "Search anime on MyAnimeList" : "Search any film or series to add"}" autocomplete="off" enterkeyhint="search">
-        <button class="btn primary" data-action="libsearch" ${ui.libBusy ? "disabled" : ""} aria-label="Search">${icon("missing")}</button></div>`;
-    if (ui.libRes || ui.libBusy) {
-      const res = (ui.libRes || []).filter(r => ty === "all" || r.type === ty);
-      return head + `<div class="chips" style="margin-bottom:12px">${[["all", "Films & series"], ["movie", "Films"], ["show", "Series"]].map(([k, l]) => `<button class="chip" data-action="libtype" data-v="${k}" aria-pressed="${ty === k}">${l}</button>`).join("")}</div>
-        <div class="sechead"><h2>${ui.libBusy ? "Searching…" : `${res.length} result${res.length === 1 ? "" : "s"}`}</h2><button class="btn quiet small" data-action="libclear">Back to your library</button></div>
-        ${ui.libBusy ? "" : res.length ? Kit.grid(res.map(r => { const i = ui.libRes.indexOf(r), have = lib.find(r); return Kit.tile({ title: r.title, img: r.poster, kind: r.type, badge: have ? LST[have.status] : "", done: have && have.status === "watched", attrs: `data-action="libpeek" data-i="${i}"` }, r.title, [r.year, r.type === "show" ? "Series" : "Film", r.network].filter(Boolean).join(" · ")); })) : `<p class="muted">Nothing found for “${esc(ui.libQ)}”.</p>`}
-        <p class="small muted" style="margin-top:14px">${anime ? "Results from MyAnimeList." : db.get("tmdb_key") ? "Results from TMDB." : "Results from TVmaze (series) and iTunes (films). A free TMDB key in Settings gives better matches and Italian titles."}</p>`;
-    }
-    if (!all.length) {
-      if (anime) return head + `<div class="empty2"><div class="kicker">Anime</div><h2>Your anime, separately</h2>
-        <p>Search MyAnimeList above to add series and films, tick episodes as they air, and import your MyAnimeList or AniList list. Anime already in your library shows up here once it's recognised (Japanese animation on TMDB, TVmaze or MyAnimeList), or mark one yourself from its page.</p>
-        <div class="row wrap" style="justify-content:center"><button class="btn" data-action="go" data-sec="settings" data-scroll="importhub">${icon("upload")}Import MyAnimeList / AniList</button></div></div>`;
-      return head + `<div class="empty2"><div class="kicker">Library</div><h2>Track every film and series</h2>
-        <p>Search above to add titles. Mark what you've seen, keep a watchlist, tick episodes as you go and log every rewatch with its date.</p>
-        <div class="row wrap" style="justify-content:center"><button class="btn" data-action="go" data-sec="settings" data-scroll="importhub">${icon("upload")}Import from another app</button>
-        ${db.items().length ? `<button class="btn" data-action="libadoptnow">${icon("sync")}Add my IMDb and Trakt titles</button>` : ""}</div></div>`;
-    }
-    const f = ui.libF || (c.watching ? "watching" : "all");
-    const sorters = { recent: (a, b) => (b.updated || 0) - (a.updated || 0), title: (a, b) => a.title.localeCompare(b.title), rating: (a, b) => (b.rating || 0) - (a.rating || 0) || a.title.localeCompare(b.title), year: (a, b) => (b.year || 0) - (a.year || 0) };
-    const q = L.norm(ui.libFilterQ || "");
-    const okF = it => f === "all" || (f === "watchlist" ? it.status === "watchlist" && !isFinished(it) : f === "services" ? it.status === "watchlist" && !isFinished(it) && streamsFor(it) : it.status === f);
-    const tags = allTags();
-    if (ui.libTag && !tags.some(([t]) => t === ui.libTag)) ui.libTag = "";
-    // a chosen tag works as a list of its own: it shows every title with that tag, whatever its status
-    const list = all.filter(it => (ui.libTag ? (it.tags || []).includes(ui.libTag) : okF(it)) && (ty === "all" || it.type === ty) && (!q || L.norm(it.title).includes(q))).sort(sorters[ui.libSort || "recent"]);
-    const lim = ui.libLimit || 150;
-    c.watchlist = all.filter(it => it.status === "watchlist" && !isFinished(it)).length;
-    const chips = [["watching", "Watching"], ["watchlist", "Watchlist"], ["services", "Streaming for me"], ["paused", "Paused"], ["watched", "Watched"], ["dropped", "Dropped"], ["all", "All"]];
-    return head + `<div class="chips" style="margin-bottom:10px">${!anime && window.SagaShelf ? `<button class="chip" data-action="shelfopen">Shelf${SagaShelf.count() ? ` <span class="muted">${fmt(SagaShelf.count())}</span>` : ""}</button>` : ""}${chips.map(([k, l]) => `<button class="chip" data-action="libfilter" data-v="${k}" aria-pressed="${f === k}">${l}${c[k] != null ? ` <span class="muted">${fmt(c[k])}</span>` : ""}</button>`).join("")}</div>
-      ${tags.length ? `<div class="tagrow" style="margin-bottom:10px">${tags.slice(0, 20).map(([t, n]) => `<button class="tagchip" data-action="libtag" data-v="${esc(t)}" aria-pressed="${ui.libTag === t}">${esc(t)} <span style="opacity:.6">${n}</span></button>`).join("")}</div>` : ""}
-      <div class="toolbar"><input type="search" data-input="libFilterQ" value="${esc(ui.libFilterQ || "")}" placeholder="Filter your library" autocomplete="off">
-        <select data-libtype="1" aria-label="Type">${[["all", "Films & series"], ["movie", "Films"], ["show", "Series"]].map(([k, l]) => `<option value="${k}" ${ty === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <select data-libsort="1" aria-label="Sort">${[["recent", "Recent"], ["title", "Title"], ["rating", "Rating"], ["year", "Year"]].map(([k, l]) => `<option value="${k}" ${(ui.libSort || "recent") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      ${f === "services" ? `<p class="small muted">Watchlist titles on ${esc(myServices().join(", "))}${feat("vpn") ? ", or elsewhere with a VPN" : ""}. Where things stream is looked up after each sync (needs a TMDB key).</p>` : ""}
-      ${watchStrip(list)}
-      <div class="row" style="margin:0 0 10px;gap:8px">${ui.sel ? `<b class="grow">${fmt(ui.sel.size)} selected</b><button class="btn quiet small" data-action="libselall">Select all ${fmt(Math.min(list.length, lim))}</button><button class="btn quiet small" data-action="libselend">Done</button>` : `<span class="grow"></span><button class="btn quiet small" data-action="libselstart">Select</button>`}</div>
-      ${ui.sel && ui.sel.size ? `<div class="chips" style="position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-bottom:8px">${[["watched", "Watched"], ["watchlist", "Watchlist"], ["watching", "Watching"], ["paused", "Paused"], ["dropped", "Dropped"]].map(([v, l]) => `<button class="chip" data-action="libbulk" data-v="${v}">${l}</button>`).join("")}<button class="chip" data-action="libbulk" data-v="list">${icon("plus")}List</button><button class="chip" data-action="libbulk" data-v="tag">Tag</button><button class="chip" data-action="libbulk" data-v="remove">Remove</button></div>` : ""}
-      ${list.length ? Kit.grid(list.slice(0, lim).map(libTile)) : `<p class="muted">Nothing here yet.</p>`}
-      ${list.length > lim ? `<button class="btn block automore" style="margin-top:16px" data-action="libmore">Show more (${fmt(list.length - lim)})</button>` : ""}
-      <p class="small muted" style="margin-top:16px">${fmt(c.movie)} film${c.movie === 1 ? "" : "s"} · ${fmt(c.show)} series · ${fmt(c.eps)} episode${c.eps === 1 ? "" : "s"} ticked${c.rewatches ? ` · ${fmt(c.rewatches)} rewatch${c.rewatches === 1 ? "" : "es"}` : ""}</p>`;
-  }
-  async function libSearch() {
-    const q = String(ui.libQ || "").trim();
-    if (q.length < 2) return toast("Type at least two letters");
-    ui.libBusy = true; ui.libRes = null; render();
-    try { ui.libRes = ui.tab === "anime" ? await L.searchAnime(Native.http, q) : await L.search(Native.http, q, Object.assign(libOpt(), { type: ui.libType || "all" })); }
-    catch (e) { ui.libRes = []; toast(`Search failed: ${e.message}`); }
-    ui.libBusy = false; render();
-  }
-  // fetch details and the episode list in the background, then redraw whatever is open
-  const libLoading = new Set(), libTried = new Set(); // one automatic lookup per title per session
-  async function libDetails(it, force) {
-    if (!it || libLoading.has(it.id)) return;
-    const needCast = !it.castAt && !!db.get("tmdb_key") && !it.mal; // 0.6.9.9: length and cast, once
-    if (!force && (libTried.has(it.id) || (it.type === "movie" && it.imdb && it.runtime && !needCast))) return;
-    if (!force && it.type === "show" && it.epl && !needCast && Date.now() - (it.epChecked || 0) < 864e5) return;
-    libLoading.add(it.id); libTried.add(it.id);
-    let changed = false;
-    try { changed = await L.details(Native.http, it, libOpt()); if (changed) libSave(); }
-    catch (e) { if (force) toast(`Couldn't load details: ${e.message}`); }
-    libLoading.delete(it.id);
-    if (!changed && !force) return;
-    if (ui.libOpen === it.id && $(".libsheet")) openLib(it.id);
-    else if (!$("#overlay").innerHTML && (ui.sec === "home" || (ui.sec === "watch" && (ui.tab === "library" || ui.tab === "anime")))) render();
-  }
-  // One title: refresh its details and episodes, apply what IMDb and Trakt already reported for it, then ask Trakt for it alone.
-  async function libSyncOne(it) {
-    const said = [];
-    try { if (await L.details(Native.http, it, libOpt())) said.push(it.type === "show" ? "episodes refreshed" : "details refreshed"); } catch (e) { said.push(`details failed (${e.message})`); }
-    const n0 = L.norm(it.title);
-    const rows = db.items(null, ["watched", "rated", "watchlist"]).filter(r => r.source !== "app" && ((it.imdb && r.imdb === it.imdb) || (r.norm === n0 && (!it.year || !r.year || Math.abs(r.year - it.year) <= 1))));
-    const before = JSON.stringify([it.status, it.rating, it.watches]);
-    if (rows.length) lib.adopt(rows);
-    if (JSON.stringify([it.status, it.rating, it.watches]) !== before) said.push("rating and status updated from IMDb/Trakt");
-    // 0.6.9.5: IMDb: your newest ratings read again (a title you just rated on IMDb is among them). Not on the
-    // website: IMDb doesn't answer servers.
-    // 0.6.9.8: and for a series, the episodes you rated on IMDb (a rated episode is a watched one): the newest 500
-    // ratings are read, and every episode rating already stored for this series is applied
-    const epsBefore = it.type === "show" ? Object.keys(it.eps || {}).length : 0, erBefore = it.type === "show" ? Object.keys(it.er || {}).length : 0;
-    if (db.get("imdb_user") && !window.__sagaWeb) {
-      try {
-        const tpl = { get: k => db.get(k, ""), set: (k, v) => db.set(k, v) };
-        const [groups] = await C.imdbRatings(Native.http, db.get("imdb_user"), it.type === "show" ? 500 : 250, tpl);
-        for (const [k, items] of Object.entries(groups)) await db.addItemsAsync(items, "imdb", k, "");
-        C.keepImdbEps(db, Object.values(groups).flat());
-        const mineI = db.items("imdb", ["rated"]).find(r => (it.imdb && r.imdb === it.imdb) || (r.norm === n0 && (!it.year || !r.year || Math.abs(r.year - it.year) <= 1)));
-        if (mineI) { lib.adopt([mineI]); said.push(`IMDb: rated ${mineI.rating}`); }
-      } catch (e) { said.push(`IMDb: ${String(e.message).slice(0, 90)}`); }
-    }
-    if (it.type === "show") {
-      let ieps = {}; try { ieps = JSON.parse(db.get("imdb_eps", "{}")) || {}; } catch (e) { ieps = {}; }
-      await adoptEpRatings(ieps);
-      const de = Object.keys(it.eps || {}).length - epsBefore, dr = Object.keys(it.er || {}).length - erBefore;
-      if (de > 0 || dr > 0) { lib.afterEps(it); said.push(`IMDb: ${de > 0 ? `${de} episode${de === 1 ? "" : "s"} ticked` : ""}${de > 0 && dr > 0 ? ", " : ""}${dr > 0 ? `${dr} episode rating${dr === 1 ? "" : "s"}` : ""}`); }
-    }
-    if (db.get("token") || db.get("username")) {
-      try {
-        const t = await C.traktOne(Native.http, db.get("client_id"), db.get("token"), it, db.get("username"));
-        let n = 0;
-        if (it.type === "show") {
-          for (const [k, d] of Object.entries(t.eps)) if (!it.eps[k]) { it.eps[k] = d || TODAY(); n++; }
-          // episodes you rated on Trakt: rated means watched
-          for (const [k, r] of Object.entries(t.epRatings || {})) { it.er = it.er || {}; if (!(it.erMine && it.erMine[k]) && r && it.er[k] !== r) { it.er[k] = r; n++; } if (!it.eps[k]) { it.eps[k] = TODAY(); L.markBulk(it, k); n++; } }
-          if (n) lib.afterEps(it);
-        } else { for (const d of t.watches) if (d && !it.watches.includes(d)) { it.watches.push(d); n++; } if (n) { it.watches.sort(); if (it.status !== "watched") it.status = "watched"; } }
-        if (t.rating && !it.ratedHere && it.rating !== t.rating) { it.rating = t.rating; n++; if (it.type === "movie" && it.status === "watchlist") { it.status = "watched"; if (!it.watches.length) it.watches.push(""); } }
-        if (t.watchlisted && !it.rating && !it.watches.length && !Object.keys(it.eps).length && it.status !== "watchlist") { it.status = "watchlist"; n++; }
-        if (!it.imdb && /^tt\d+$/.test(t.id)) it.imdb = t.id;
-        it.updated = Date.now();
-        said.push(n ? `Trakt: ${[t.rating ? `rated ${t.rating}` : "", it.type === "show" ? `${Object.keys(t.eps).length} episodes watched` : `${t.watches.length} viewing${t.watches.length === 1 ? "" : "s"}`, t.watchlisted ? "on your watchlist" : ""].filter(Boolean).join(", ")}` : "Trakt has nothing new");
-      } catch (e) { said.push(`Trakt: ${e.message}`); }
-    } else said.push("no Trakt account in Settings");
-    libSave();
-    if (ui.libOpen === it.id && $(".libsheet")) openLib(it.id);
-    toast(`${it.title}: ${said.join("; ")}`);
-  }
-  // the "Other AI" choice is ready: a key, or a local server with an address (and a key for Open WebUI)
-  function aiReady() {
-    const pr = C.AI_PRESETS[db.get("ai_preset", "openai")] || {};
-    if (pr.local) return !!db.get("ai_base") && !!db.get("ai_model") && (pr.noKey || !!db.get("ai_key"));
-    return !!db.get("ai_key");
-  }
-  // One title through the AI canon finder, whatever was checked before; says what its franchise now holds.
-  // 0.7.9: copy and paste for everything the AI does. Settings › Canon finder and AI › "Copy-and-paste prompts" makes
-  // every AI step hand you the prompt (for any AI chat: Gemini, Claude, ChatGPT…) and read the answer you paste back.
-  // Without it, an API key is used, and when that API fails (a broken key, quota, Google turning it away) the same step
-  // goes on as copy and paste instead of stopping.
-  const aiManual = () => db.get("ai_manual", "0") === "1";
-  const aiApi = () => !aiManual() && !!(db.get("gemini_key") || db.get("claude_key") || aiReady());
-  const MANUAL_EXTRA = "\nUse web search to check anything announced recently. Answer with the plain lines only.\n";
-  function manualProvider(note, onStop, why) {
-    return { origin: "gemini", label: "Copy & paste", model: "your AI chat", manual: true, extra: MANUAL_EXTRA, prepare: async () => {},
-      call: (prompt, o) => gappAsk(prompt, Object.assign({ note, warn: why ? `${why} Paste the answer from any AI chat instead.` : "" }, o || {})).catch(e => { if (isCancel(e) && onStop) onStop(); throw e; }) };
-  }
-  function apiProvider() {
-    if (db.get("gemini_key")) return C.geminiProvider(db, Native.http, db.get("gemini_key"), db.get("gemini_model") || "auto", { search: db.get("gemini_search", "0") === "1" });
-    if (aiReady() && C.compatProvider) return C.compatProvider(Native.http, { preset: db.get("ai_preset", "openai"), key: db.get("ai_key"), model: db.get("ai_model"), base: db.get("ai_base") });
-    if (db.get("claude_key") && C.claudeCall) { const key = db.get("claude_key"), m = db.get("claude_model") || "auto", model = m === "auto" ? C.CLAUDE_DEFAULT : m; return { origin: "claude", label: "Claude", model, prepare: async () => {}, call: prompt => C.claudeCall(Native.http, key, model, prompt, db.get("claude_web", "1") === "1").then(r => r.text) }; }
-    return null;
-  }
-  const apiWhy = (label, e) => `${label} didn't answer (${String((e && e.message) || e).slice(0, 140)}).`;
-  // the API, and copy and paste from the first step it fails on
-  function withManual(api, note, onStop) {
-    let why = "";
-    const man = () => manualProvider(note, onStop, why);
-    return { origin: api.origin, label: api.label, extra: api.extra, get manual() { return !!why; }, get model() { return why ? "your AI chat" : api.model; },
-      prepare: async () => { try { if (api.prepare) await api.prepare(); } catch (e) { why = apiWhy(api.label, e); logError("ai", why); } },
-      call: async (prompt, o) => {
-        if (!why) { try { return await api.call(prompt, o); } catch (e) { if (isCancel(e) || C.CONFIG.cancelled) throw e; why = apiWhy(api.label, e); logError("ai", why); } }
-        return man().call(prompt, o);
-      } };
-  }
-  // the AI you've set up, for one prompt at a time
-  function aiProvider(note, onStop) {
-    const api = aiApi() ? apiProvider() : null;
-    return api ? withManual(api, note, onStop) : manualProvider(note, onStop);
-  }
-  // finds more entries of a franchise with the AI scan you've set up, seeded with these titles; → how many were added
-  async function canonSeedScan(seeds, p, onStop) {
-    const only = seeds.slice(0, 30).map(c => ({ title: c.title, year: c.year || null, medium: c.medium || "Movie", norm: C.norm(c.title), key: `one|${C.norm(c.title)}|${c.year || ""}` }));
-    const byHand = why => C.canonScan(db, manualProvider("Finds the canon entries missing from this franchise.", onStop, why), p, 60, 5, only);
-    if (!aiApi()) return byHand();
-    try {
-      if (db.get("gemini_key")) return await C.multiverseScan(db, Native.http, db.get("gemini_key"), db.get("gemini_model") || "auto", p, 40, 1, { search: db.get("gemini_search", "0") === "1", only });
-      if (db.get("claude_key")) return await C.claudeScan(db, Native.http, db.get("claude_key"), db.get("claude_model") || "auto", p, { webSearch: db.get("claude_web", "1") === "1", only });
-      return await C.compatScan(db, Native.http, { preset: db.get("ai_preset", "openai"), key: db.get("ai_key"), model: db.get("ai_model"), base: db.get("ai_base") }, p, only);
-    } catch (e) {
-      if (isCancel(e) || C.CONFIG.cancelled) throw e;
-      const why = apiWhy(db.get("gemini_key") ? "Gemini" : db.get("claude_key") ? "Claude" : "Your AI", e); logError("ai", why);
-      return byHand(why);
-    }
-  }
-
-  // 0.7.8: a universe (or a TMDB collection) refreshed: the AI looks for entries that are missing, then checks every
-  // entry it has (canon or not, a duplicate, real at all, its release date); what it flags is hidden, dates are fixed
-  function universeRefresh(name) {
-    const n = C.norm(name);
-    const rowsOf = () => status().filter(c => C.norm(c.franchise) === n).concat(secOn("games") ? C.gameCanon(db, games.visible()).filter(c => C.norm(c.franchise) === n) : []);
-    const seeds = rowsOf();
-    if (!seeds.length) { toast(`Nothing in ${name} yet: add a title of it first`); return; }
-    return runJob(`Refresh ${name}`, async p => {
-      let added = 0;
-      try { added = (await canonSeedScan(seeds, f => p(f * 0.5, `${name}: looking for missing entries`))) || 0; } catch (e) { if (isCancel(e)) return "Stopped"; logError("universe refresh", e.message); }
-      invalidate();
-      const rows = rowsOf().slice(0, 90);
-      p(0.6, `${name}: checking ${fmt(rows.length)} entries`);
-      let hidden = 0, dated = 0;
-      try {
-        const res = C.parseVerify(await aiProvider(`Checking ${name}`).call(C.verifyPrompt(rows), { title: `Check ${name}` }), rows);
-        for (const r of res) {
-          if (r.verdict === "not_canon" || r.verdict === "duplicate" || r.verdict === "not_real") { if (r.c.medium === "Video Game") { games.meta.canonCheck = games.meta.canonCheck || {}; games.meta.canonCheck[GC.checkKey(r.c)] = { canon: false, story: true, tiein: false, versionOf: "", at: Date.now() }; } else db.setNotCanon(r.c, true); hidden++; }
-          else if (r.date && r.date !== r.c.date) dated += db.setCanonDates([{ franchise: r.c.franchise, title: r.c.title, year: r.c.year, date: r.date }]);
-        }
-      } catch (e) { if (isCancel(e)) return "Stopped"; logError("universe refresh", e.message); }
-      games.save(); invalidate(); db.flush(); changed("games");
-      return `${name}: ${fmt(added)} entries found, ${fmt(hidden)} hidden as not canon or duplicates, ${fmt(dated)} dates corrected`;
-    });
-  }
-  // 0.7.8: one game, everything: your IMDb rating and finished state (and IMDb's rating), its series from the canon
-  // scans, its versions, its details from your prompt (release, platform, remakes, HLTB), and its franchise's canon
-  // 0.8.4: the AI proposes merges of multiverses and homes for standalone games; you approve them one by one
   let aiSortProps = [];
-  function gameAiSort() {
-    const prompts = GC.aiSortPrompts(games);
-    let stopped = false;
-    const prov = aiProvider("Proposes which of your game groups are one franchise, and where standalone games belong. Nothing changes until you approve.", () => { stopped = true; });
-    return runJob("Sorting your games with AI", async p => {
-      if (prov.prepare) await prov.prepare();
-      const all = [];
-      for (let i = 0; i < prompts.length && !stopped && !C.CONFIG.cancelled; i++) {
-        p(`Batch ${i + 1} of ${prompts.length}`);
-        let text = "";
-        try { text = await prov.call(prompts[i], { title: "Sort my games", step: i + 1, steps: prompts.length, validate: v => (/=>|→|->|\bNONE\b/i.test(v) ? null : "Paste the AI's lines (MERGE: … => … or MOVE: … => …), or NONE.") }); }
-        catch (e) { if (isCancel(e)) break; throw e; }
-        for (const x of GC.parseAiSort(games, text)) if (!all.some(y => y.k === x.k && (x.k === "merge" ? y.from === x.from : y.id === x.id))) all.push(x);
-      }
-      aiSortProps = all.map(x => Object.assign(x, { on: true }));
-      if (aiSortProps.length) setTimeout(() => sheet(aiSortHtml()), 50);
-      return aiSortProps.length ? `${fmt(aiSortProps.length)} proposals to look at` : (stopped ? "Stopped" : "The AI proposed no changes");
-    });
-  }
-  function aiSortHtml() {
-    const on = aiSortProps.filter(x => x.on).length;
-    return `<div class="kicker">Sort my games with AI</div><h2 style="margin:4px 0 6px">${fmt(aiSortProps.length)} proposals</h2>
-      <p class="small muted">Untick what's wrong, then apply. It's one step in Changes to your games, with Undo; the games you move this way stay where you put them.</p>
-      <div class="listcard">${aiSortProps.map((x, i) => `<label class="item" style="gap:10px"><input type="checkbox" data-aisort="${i}" ${x.on ? "checked" : ""}><span class="grow">${x.k === "merge" ? `Merge <b>${esc(x.from)}</b> (${x.n}) into <b>${esc(x.to)}</b>` : `Move <b>${esc(x.title)}</b> to <b>${esc(x.to)}</b>`}</span></label>`).join("")}</div>
-      <button class="btn block" style="margin-top:12px" data-action="aisortapply">${icon("check")}Apply ${fmt(on)}</button>`;
-  }
-  // 0.8.5: the AI tells which possible remakes are remakes; you see its verdicts and apply them in one step
   let remakeVerdicts = [];
-  function remakeAi() {
-    const pairs = GC.remakeCandidates(games); if (!pairs.length) { toast("No possible remakes"); return; }
-    let stopped = false;
-    const prov = aiProvider("Tells remakes from games that only share a name. Nothing changes until you apply.", () => { stopped = true; });
-    return runJob("Asking the AI about remakes", async p => {
-      if (prov.prepare) await prov.prepare();
-      const all = [];
-      for (let i = 0; i < pairs.length && !stopped && !C.CONFIG.cancelled; i += 40) {
-        const part = pairs.slice(i, i + 40); p(`${i + 1}–${i + part.length} of ${pairs.length}`);
-        let text = "";
-        try { text = await prov.call(GC.remakePrompt(part), { title: "Remakes", step: i / 40 + 1, steps: Math.ceil(pairs.length / 40), validate: v => (/^\s*\d+\s*[:.)-]\s*(REMAKE|REMASTER|RE-?RELEASE|DIFFERENT)/im.test(v) ? null : "Paste the AI's lines (1: REMAKE, 2: DIFFERENT…).") }); }
-        catch (e) { if (isCancel(e)) break; throw e; }
-        all.push(...GC.parseRemakeAnswer(part, text));
-      }
-      remakeVerdicts = all.map(x => Object.assign(x, { on: true }));
-      if (remakeVerdicts.length) setTimeout(() => sheet(remakeHtml()), 50);
-      return remakeVerdicts.length ? `${fmt(remakeVerdicts.length)} verdicts to look at` : (stopped ? "Stopped" : "No verdicts");
-    });
-  }
-  function remakeHtml() {
-    return `<div class="kicker">Remakes</div><h2 style="margin:4px 0 6px">${fmt(remakeVerdicts.length)} verdicts</h2>
-      <p class="small muted">Untick what's wrong, then apply: remakes join their original, the rest stay apart and won't be asked again. One step in Changes to your games, with Undo.</p>
-      <div class="listcard">${remakeVerdicts.map((x, i) => `<label class="item" style="gap:10px"><input type="checkbox" data-rmv="${i}" ${x.on ? "checked" : ""}><span class="grow"><b>${esc(x.b.title)}</b> (${GC.yearOf(x.b) || "?"}) ${x.kind === "different" ? "is a different game from" : `is a <b>${x.kind}</b> of`} <b>${esc(x.a.title)}</b> (${GC.yearOf(x.a) || "?"})</span></label>`).join("")}</div>
-      <button class="btn block" style="margin-top:12px" data-action="rmvapply">${icon("check")}Apply ${fmt(remakeVerdicts.filter(x => x.on).length)}</button>`;
-  }
-  async function gameRefreshOne(id) {
-    let g = games.get(id); if (!g) return;
-    const title = g.title, year = +String(g.date || "").slice(0, 4) || null;
-    toast(`Refreshing ${title}…`);
-    try {
-      const mine = db.items(null, ["rated", "watched", "watchlist", "list"]).filter(r => r.medium === "Video Game");
-      await GC.imdbCheckMissing(games, [{ title, year, franchise: g.franchise, imdb: g.imdb || null }], mine, C.robust(Native.http, { timeout: 30000, tries: 2 }), q => C.imdbGql(Native.http, q), { gap: 0 });
-      const k = (games.meta.canonImdb || {})[GC.checkKey({ title, year })];
-      g = games.get(id) || games.find({ title }); if (g && k) { if (k.imdb && !g.imdb) g.imdb = k.imdb; if (k.r) g.imdbR = k.r; }
-    } catch (e) { logError("game refresh", `${title} on IMDb: ${e.message}`); }
-    games.followCanon(C.gameCanon(db, games.visible())); games.resolveFranchises(); games.bundleVersions();
-    games.save(); changed("games"); render();
-    g = games.get(id) || games.find({ title });
-    if (!g) return;
-    g.aiAt = 0;
-    await gameInfoRun([g.id]);
-    if (feat("gemini")) await runJob("Canon check", async p => { const n = await canonSeedScan([{ title: g.title, year, medium: "Video Game" }], p); invalidate(); games.followCanon(C.gameCanon(db, games.visible())); games.save(); changed("games"); return `${g.title}: ${fmt(n || 0)} canon entries found for its series`; });
-    if (ui.sec === "games") render();
-  }
-  function libCanonOne(it) {
-    const medium = it.type === "show" ? "TV Series" : "Movie";
-    const only = [{ title: it.title, year: it.year || null, medium, norm: C.norm(it.title), key: `one|${C.norm(it.title)}|${it.year || ""}` }];
-    const done = n => {
-      const mine = db.canon().find(c => C.norm(c.title) === only[0].norm);
-      const fr = mine ? mine.franchise : "";
-      const all = fr ? db.canon().filter(c => c.franchise === fr) : [];
-      invalidate();
-      return fr ? `${fr}: ${fmt(all.length)} entries known${n ? `, ${fmt(n)} new` : ", nothing new"}. See the Missing tab.` : `No franchise found for ${it.title}${n ? ` (${fmt(n)} entries added)` : ""}.`;
-    };
-    let stopped = false;
-    return runJob("Canon check", p => canonSeedScan(only, p, () => { stopped = true; }).then(n => (stopped ? "Stopped. " : "") + done(n)).catch(e => { if (isCancel(e)) return "Stopped"; throw e; }));
-  }
-  // puts one title back exactly as it was (status, episodes, rating), and takes back what was queued for Trakt
-  function libUndo(it) {
-    const snap = JSON.stringify(it), id = it.id, out = lib.outbox.length, key = it.imdb || `${it.type}|${L.norm(it.title)}|${it.year || ""}`, wasAdopted = !!lib.adopted[key];
-    return () => { lib.items[id] = L.blank(JSON.parse(snap)); if (!wasAdopted) delete lib.adopted[key]; lib.outbox.length = Math.min(lib.outbox.length, out); libSave(); if ($(".libsheet") && ui.libOpen === id) openLib(id); render(); toast("Undone"); };
-  }
-  function libAdd(r, status) {
-    const res = lib.add(r, status);
-    if (status === "watched") lib.setStatus(res.item, "watched");
-    libSave();
-    toast(res.existed ? `${r.title} is already in your library` : `Added ${r.title} to ${LST[res.item.status]}`);
-    libDetails(res.item);
-    return res.item;
-  }
-  function stars(rating) {
-    return `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<button data-action="librate" data-v="${i}" class="${rating >= i * 2 ? "on" : rating === i * 2 - 1 ? "half" : ""}" aria-label="${i} stars">★</button>`).join("")}</span>`;
-  }
-  // 0.6.2: cast and crew (each opens their work) and a choice of posters, at the bottom of a film or series
-  function libExtrasHtml(it) {
-    if (!db.get("tmdb_key")) return "";
-    const cc = ui.libCast && ui.libCast.id === it.id ? ui.libCast : null, pp = ui.libPosters && ui.libPosters.id === it.id ? ui.libPosters : null;
-    const cast = !cc ? `<button class="sheetbtn" data-action="libcast">${icon("list")}Cast & crew</button>`
-      : cc.busy ? `<p class="small muted">Asking TMDB…</p>` : cc.err ? `<p class="small muted">${esc(cc.err)}</p>`
-      : cc.inf ? `<h4>Cast & crew</h4><p class="small">${peopleLine(cc.inf) || "TMDB lists nobody."}</p>` : `<p class="small muted">TMDB doesn't know this title.</p>`;
-    const post = !pp ? `<button class="sheetbtn" data-action="libposters">${icon("box")}Change poster</button>`
-      : pp.busy ? `<p class="small muted">Loading posters…</p>` : pp.err ? `<p class="small muted">${esc(pp.err)}</p>`
-      : `<h4>Pick a poster</h4><div class="postpick">${pp.list.map((u, i) => `<button data-action="libposter" data-i="${i}" aria-label="Poster ${i + 1}" aria-pressed="${u === it.poster}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("") || `<p class="small muted">No posters on TMDB.</p>`}</div>`;
-    return cast + post;
-  }
-  // 0.6.1: related anime (its films, sequels, side stories) at the bottom of an anime sheet, on request
-  function relHtml(it) {
-    const r = ui.rel && ui.rel.id === it.id ? ui.rel : null;
-    if (!r) return `<button class="sheetbtn" data-action="librel">${icon("list")}Related: films, sequels, side stories</button>`;
-    if (r.busy) return `<p class="small muted">Asking MyAnimeList…</p>`;
-    if (r.err) return `<p class="small muted">${esc(r.err)}</p>`;
-    if (!r.list.length) return `<p class="small muted">Nothing related on MyAnimeList.</p>`;
-    return `<h4>Related</h4><div class="listcard">${r.list.map((x, i) => { const have = lib.all().find(y => String(y.mal) === String(x.mal));
-      return `<div class="item" ${have ? `data-action="libopen" data-id="${esc(have.id)}"` : `data-action="open" data-url="https://myanimelist.net/anime/${esc(x.mal)}"`} role="button"><div class="grow" style="min-width:0"><b class="ell">${esc(x.title)}</b><div class="small muted">${esc(x.relation)}</div></div>${have ? `<span class="small muted">${esc(L.LABEL[have.status] || "In library")}</span>` : `<button class="btn quiet small" data-action="libreladd" data-i="${i}">${icon("plus")}Add</button>`}</div>`; }).join("")}</div>`;
-  }
-  // 0.6.9.9: a length as "1 h 57 min" / "45 min"
-  const lenTxt = m => (!m ? "" : m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
-  // 0.8.3: "12 episodes · 9 h 40 min left" for a series you're on
-  const leftTxt = it => { const tl = lib.timeLeft(it); if (!tl || !tl.eps) return ""; return `${fmt(tl.eps)} episode${tl.eps === 1 ? "" : "s"}${tl.mins ? ` · ${lenTxt(tl.mins)}` : ""} left`; };
-  // 0.6.9.9: each episode's guest cast, asked of TMDB a season at a time when you open that season (kept for the session)
-  const seasonCast = new Map();
-  function epCastHtml(it, s, e) {
-    const c = seasonCast.get(`${it.tmdb}|${s}`);
-    const g = c && c.eps && c.eps[e];
-    return g && g.length ? `<div class="small muted ell castline">With ${g.map(x => `${esc(x[0])}${x[1] ? ` <span class="role">as ${esc(x[1])}</span>` : ""}`).join(", ")}</div>` : "";
-  }
-  async function loadSeasonCast(it, s) {
-    const key = `${it.tmdb}|${s}`, tk = db.get("tmdb_key");
-    if (!it.tmdb || !tk || seasonCast.has(key)) return;
-    seasonCast.set(key, { busy: true });
-    try {
-      const d = await new C.TMDB(Native.http, tk).get(`/tv/${it.tmdb}/season/${s}`);
-      const eps = {};
-      for (const ep of (d && d.episodes) || []) eps[ep.episode_number] = (ep.guest_stars || []).slice(0, 4).map(g => [g.name || "", g.character || ""]).filter(g => g[0]);
-      seasonCast.set(key, { eps });
-    } catch (e) { seasonCast.set(key, { err: e.message }); return; }
-    if (ui.libOpen === it.id && $(".libsheet")) openLib(it.id);
-  }
-  function openLib(id) {
-    const it = lib.get(id);
-    if (!it) return;
-    ui.libOpen = id;
-    const show = it.type === "show";
-    const n = show ? lib.nextEp(it) : null;
-    const meta = [L.span(it), it.runtime ? (show ? `${lenTxt(it.runtime)} per episode` : lenTxt(it.runtime)) : "", it.network, (it.genres || []).slice(0, 3).join(", ")].filter(Boolean).map(esc).join(" · ");
-    // 0.6.9.9: who's in it, always shown when known (each name opens their work, like Cast & crew)
-    const castLine = (it.cast && it.cast.length) || (it.dir && it.dir.length) ? `<div class="small muted castline">${it.dir && it.dir.length ? `${show ? "Created by" : "Directed by"} ${it.dir.map(esc).join(", ")}${it.cast && it.cast.length ? " · " : ""}` : ""}${it.cast && it.cast.length ? `With ${it.cast.map(c => `${esc(c[0])}${c[1] ? ` <span class="role">as ${esc(c[1])}</span>` : ""}`).join(", ")}` : ""}</div>` : "";
-    const log = it.watches.map((d, i) => `<div class="logrow"><span class="grow">${show ? `Run ${i + 1}` : `Watch ${i + 1}`} · ${esc(shortDay(d))}</span><button class="btn quiet small" data-action="libunwatch" data-i="${i}" aria-label="Remove this entry">✕</button></div>`).join("");
-    let eps = "";
-    if (show) {
-      if (!it.epl) eps = `<p class="small muted">${libLoading.has(it.id) ? "Loading episodes…" : "No episode list yet."} <button class="btn quiet small" data-action="librefresh">Load episodes</button></p>`;
-      else {
-        const by = {};
-        for (const x of it.epl) if (x[0] > 0) (by[x[0]] = by[x[0]] || []).push(x);
-        const t = TODAY();
-        eps = Object.keys(by).map(Number).sort((a, b) => a - b).map(s => {
-          const list = by[s].sort((a, b) => a[1] - b[1]);
-          const aired = list.filter(x => !x[2] || x[2] <= t), w = list.filter(x => it.eps[L.epKey(s, x[1])]).length, er = it.er || {};
-          const open = ui.libSeason === s || (ui.libSeason == null && n && n.s === s);
-          if (open && it.tmdb) setTimeout(() => loadSeasonCast(it, s), 0);
-          return `<details class="season"${open ? " open" : ""}><summary data-action="libseasonopen" data-s="${s}"><b class="grow">Season ${s}</b><span class="small muted">${w} of ${list.length}</span></summary>
-            <div class="row" style="margin:4px 0 6px"><button class="btn quiet small" data-action="libseason" data-s="${s}" data-on="${w < aired.length ? 1 : 0}">${w < aired.length ? "Mark season watched" : "Unmark season"}</button></div>
-            ${list.map(x => { const on = it.eps[L.epKey(s, x[1])], fut = x[2] && x[2] > t; return `<div class="ep${on ? " on" : ""}${fut ? " fut" : ""}">
-              <button class="epck" data-action="libep" data-s="${s}" data-e="${x[1]}" ${fut ? "disabled" : ""} aria-pressed="${!!on}" aria-label="Episode ${x[1]} watched">${icon("check")}</button>
-              <div class="grow"><div class="ell"><b>${x[1]}.</b> ${esc(!on && db.get("spoiler_hide", "1") === "1" && !(n && n.s === s && n.e === x[1]) ? `Episode ${x[1]}` : (x[3] || `Episode ${x[1]}`))}</div><div class="small muted">${x[2] ? esc(shortDay(x[2])) : "date not announced"}${x[4] || it.runtime ? ` · ${esc(lenTxt(x[4] || it.runtime))}` : ""}${on ? ` · watched ${esc(on ? shortDay(on) : "")}` : ""}</div>${epCastHtml(it, s, x[1])}</div>
-              ${!on && !fut ? `<button class="btn quiet small" data-action="libupto" data-s="${s}" data-e="${x[1]}" title="Mark everything up to here">up to here</button>` : ""}
-              ${fut ? "" : `<button class="eprate${er[L.epKey(s, x[1])] ? " has" : ""}" data-action="libeprate" data-s="${s}" data-e="${x[1]}" aria-label="Rate episode ${x[1]}">★${er[L.epKey(s, x[1])] ? " " + er[L.epKey(s, x[1])] : ""}</button>`}</div>
-              ${ui.epRate === L.epKey(s, x[1]) ? `<div class="eppick">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button data-action="libepset" data-s="${s}" data-e="${x[1]}" data-v="${v}" aria-pressed="${er[L.epKey(s, x[1])] === v}">${v}</button>`).join("")}</div>` : ""}`; }).join("")}</details>`;
-        }).join("");
-      }
-    }
-    const inner = `
-      ${Kit.sheetHero({ title: it.title, img: it.poster, kind: it.type }, `<div class="small muted">${meta}</div>${castLine}`)}
-      <div class="row"><span class="small muted grow">Your rating</span>${stars(it.rating)}</div>
-      <div class="seg2" style="grid-template-columns:repeat(5,1fr);margin:10px 0">${L.STATUSES.map(s => `<button data-action="libst" data-v="${s}" aria-pressed="${it.status === s}">${LST[s]}</button>`).join("")}</div>
-      ${n ? `<div class="nextbox"><div class="grow"><div class="kicker">${n.upcoming ? "Next episode airs" : "Next episode"}</div><b>S${n.s} E${n.e}${n.name && !/^episode \d+$/i.test(n.name) ? ` · ${esc(n.name)}` : ""}</b>
-          <div class="small muted">${n.upcoming ? (n.date ? esc(shortDay(n.date)) : "date not announced") : `${n.left} aired episode${n.left === 1 ? "" : "s"} to watch${(() => { const tl = lib.timeLeft(it); return tl && tl.mins ? ` · ${lenTxt(tl.mins)} left` : ""; })()}`}</div></div>
-          ${n.upcoming ? "" : `<button class="btn primary" data-action="libep" data-s="${n.s}" data-e="${n.e}">${icon("check")}Watched</button>`}</div>` : ""}
-      <h4>${show ? "Full runs" : "Watch log"} <span class="muted small">${it.watches.length ? `· ${it.watches.length}×` : ""}</span></h4>
-      ${log || `<p class="small muted">${show ? "Finishing every episode logs a run. Rewatching? Start a rewatch below." : "Not watched yet."}</p>`}
-      <div class="row" style="margin:6px 0 10px"><input type="date" id="libDate" value="${TODAY()}" max="${TODAY()}" aria-label="Date">
-        <button class="btn" data-action="libwatch">${icon("plus")}${show ? "Log a full run" : it.watches.length ? "Watched again" : "Watched"}</button></div>
-      ${show && Object.keys(it.eps).length ? `<button class="sheetbtn" data-action="librewatch">${icon("sync")}Start a rewatch (keeps this run in the log)</button>` : ""}
-      ${eps ? `<h4>Episodes</h4>${eps}` : ""}
-      ${it.overview ? `<details class="report"><summary>About (may contain spoilers)</summary><p class="small">${esc(it.overview)}</p></details>` : ""}
-      ${window.SagaShelf && !it.anime ? SagaShelf.libLine(it) : ""}
-      <label class="field" style="margin-top:8px"><span>Notes</span><textarea data-libnotes="1" rows="2" placeholder="Where you watched it, with whom…">${esc(it.notes || "")}</textarea></label>
-      <div style="margin-top:8px">
-        ${(() => { const x = streamsFor(it); return x ? `<p class="small" style="margin:4px 0 8px">${x.mine ? `On ${esc(shortName(x.o.name))}${x.o.res ? ` in ${esc(x.o.res)}` : ""}, one of your services` : x.o ? `Streaming on ${esc(shortName(x.o.name))}` : `Not in Italy: ${esc(x.vpn.flag)} ${esc(shortName(x.vpn.name))} with a VPN`}</p>` : ""; })()}
-        ${it.anime && it.mal ? relHtml(it) : ""}
-        ${libExtrasHtml(it)}
-        ${P_website().sendButtons(it)}
-        ${(() => { const f = friendsOn(it); return f.length ? `<p class="small" style="margin:8px 0">${f.map(x => `<b>${esc(x.name)}</b>: ${esc(LST[x.status] || x.status)}${x.rating ? ` · ★ ${x.rating}` : ""}`).join(" · ")}</p>` : ""; })()}
-        ${sourceLine(it)}
-        ${whyHtml(it)}
-        <button class="sheetbtn" data-action="libwhere">${icon("eye")}Where to watch and details</button>
-        ${it.imdb ? `<button class="sheetbtn" data-action="open" data-url="https://www.imdb.com/title/${esc(it.imdb)}/">${icon("open")}Open on IMDb</button>` : ""}${it.tmdb ? `<button class="sheetbtn" data-action="open" data-url="https://www.themoviedb.org/${it.type === "show" ? "tv" : "movie"}/${esc(it.tmdb)}">${icon("open")}Open on TMDB</button>` : ""}
-        <button class="sheetbtn" data-action="mlistadd" data-k="lib:${esc(it.id)}">${icon("plus")}Add to a list</button>
-        <button class="sheetbtn" data-action="libsync1">${icon("sync")}Refresh everything (details, rating, watched, episodes, canon)</button>
-        <button class="sheetbtn" data-action="libcanon1">${icon("eye")}Check canon for this title (AI)</button>
-        <div class="tagrow" style="margin:6px 0 10px">${(it.tags || []).map(t => `<button class="tagchip" data-action="libtagdel" data-v="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)} ✕</button>`).join("")}
-          <input type="text" id="libTag" list="libTags" placeholder="Add a tag or list…" autocomplete="off" style="flex:1;min-width:130px;height:34px"><datalist id="libTags">${allTags().map(([t]) => `<option value="${esc(t)}">`).join("")}</datalist>
-          <button class="btn small" data-action="libtagadd">${icon("plus")}Tag</button></div>
-        <button class="sheetbtn" data-action="libanime">${icon("edit")}${it.anime ? "Not anime: move to Library" : "This is anime: move to Anime"}</button>
-        <button class="sheetbtn" data-action="libremove">${icon("notcanon")}Remove from library</button></div>`;
-    // redraw in place while it's open, so ticking an episode doesn't replay the opening animation or jump to the top
-    sheet(inner, "libsheet", it.id);
-    if (!libLoading.has(it.id)) libDetails(it);
-  }
-  function libAct(a, el) {
-    const it = ui.libOpen ? lib.get(ui.libOpen) : null;
-    const date = () => (($("#libDate") || {}).value || TODAY());
-    const reopen = () => { libSave(it ? [it.id] : undefined); if (it) openLib(it.id); render(); };
-    switch (a) {
-      case "libsearch": commitFields(); libSearch(); return true;
-      case "libclear": ui.libRes = null; ui.libQ = ""; render(); return true;
-      case "libtype": ui.libType = el.dataset.v; if (ui.libRes && ui.libQ) libSearch(); else render(); return true;
-      case "libfilter": ui.libF = el.dataset.v; ui.libLimit = 150; render(); return true;
-      case "libtag": ui.libTag = ui.libTag === el.dataset.v ? "" : el.dataset.v; ui.libLimit = 150; render(); return true;
-      case "libmore": ui.libLimit = (ui.libLimit || 150) + 150; render(); return true;
-      case "libadd": { const r = (ui.libRes || [])[+el.dataset.i]; if (r) { libAdd(r, el.dataset.v); render(); } return true; }
-      case "libpeek": { const r = (ui.libRes || [])[+el.dataset.i]; if (!r) return true; const have = lib.find(r); if (have) { openLib(have.id); return true; }
-        $("#overlay").innerHTML = `<div class="scrim bottom" data-action="dismiss"><div class="sheet" role="dialog" aria-modal="true">
-          <div class="sheethead">${libThumb(r, true)}<div class="grow"><h3>${esc(r.title)}</h3><div class="row small">${typeTag(r)}</div>
-          <p class="small muted">${esc([r.year, r.network, r.orig && r.orig !== r.title ? r.orig : ""].filter(Boolean).join(" · "))}</p></div></div>
-          ${r.overview ? `<p class="small">${esc(r.overview.length > 360 ? r.overview.slice(0, 360) + "…" : r.overview)}</p>` : ""}
-          <p class="small muted">Add to your library as</p>
-          ${(r.type === "show" ? ["watchlist", "watching", "watched"] : ["watchlist", "watched"]).map(s => `<button class="sheetbtn" data-action="libaddas" data-i="${el.dataset.i}" data-v="${s}">${icon("plus")}${LST[s]}</button>`).join("")}</div></div>`;
-        return true; }
-      case "libaddas": { const r = (ui.libRes || [])[+el.dataset.i]; if (r) { const x = libAdd(r, el.dataset.v); render(); openLib(x.id); } return true; }
-      case "libopen": ui.libSeason = el.dataset.s ? +el.dataset.s : ui.libOpen === el.dataset.id ? ui.libSeason : null; openLib(el.dataset.id); return true;
-      case "personlib": openPersonLib(el.dataset.v); return true;
-      case "libnext": { const x = lib.get(el.dataset.id); if (x) { const u = libUndo(x); lib.toggleEp(x, +el.dataset.s, +el.dataset.e); libSave([x.id]); toast(`Watched ${x.title} S${el.dataset.s} E${el.dataset.e}`, u); render(); if ($("#allRes")) $("#allRes").innerHTML = searchResults(); } return true; }
-      case "libadoptnow": { db.set("lib_adopt", "1"); const n = libAdopt(); toast(`${fmt(n)} titles added from your sync`); render(); lib.all().filter(x => x.type === "show").slice(0, 6).forEach(x => libDetails(x)); return true; }
-    }
-    if (!it) return false;
-    switch (a) {
-      case "libst": { const u = libUndo(it), was = it.status; lib.setStatus(it, el.dataset.v, date()); reopen(); if (was !== it.status) toast(`${it.title}: ${LST[it.status] || it.status}`, u); return true; }
-      case "librate": { const v = +el.dataset.v * 2; lib.rate(it, it.rating === v ? v - 1 : it.rating === v - 1 ? 0 : v); reopen(); return true; }
-      case "libwatch": { const n = lib.logWatch(it, date()); toast(it.type === "show" ? `Run ${n} logged` : n > 1 ? `Watched ${n} times` : "Logged"); reopen(); return true; }
-      case "libunwatch": lib.removeWatch(it, +el.dataset.i); reopen(); return true;
-      case "libep": { const on = lib.toggleEp(it, +el.dataset.s, +el.dataset.e, TODAY()); ui.libSeason = +el.dataset.s; if (on) toast(`S${el.dataset.s} E${el.dataset.e} watched`); reopen(); return true; }
-      case "libeprate": { const k = L.epKey(+el.dataset.s, +el.dataset.e); ui.epRate = ui.epRate === k ? null : k; ui.libSeason = +el.dataset.s; openLib(it.id); return true; }
-      case "libepset": { const k = L.epKey(+el.dataset.s, +el.dataset.e), v = +el.dataset.v; it.er = it.er || {}; if (it.er[k] === v) delete it.er[k]; else it.er[k] = v; it.erMine = it.erMine || {}; it.erMine[k] = 1; ui.epRate = null; ui.libSeason = +el.dataset.s; it.updated = Date.now(); libSave(); openLib(it.id); return true; }
-      case "libupto": lib.markUpTo(it, +el.dataset.s, +el.dataset.e, TODAY()); ui.libSeason = +el.dataset.s; reopen(); return true;
-      case "libseason": lib.markSeason(it, +el.dataset.s, el.dataset.on === "1", TODAY()); ui.libSeason = +el.dataset.s; reopen(); return true;
-      case "libseasonopen": ui.libSeason = +el.dataset.s; return false;
-      case "librewatch": { const n = lib.rewatch(it, date()); toast(`Rewatch started (${n} run${n === 1 ? "" : "s"} logged)`); reopen(); return true; }
-      case "librel": { const id = it.id; ui.rel = { id, busy: true }; openLib(id);
-        L.animeRelations(Native.http, it.mal).then(list => { ui.rel = { id, list }; }, e => { ui.rel = { id, err: e.message }; }).then(() => { if (ui.libOpen === id) openLib(id); });
-        return true; }
-      case "libreladd": { const x = ui.rel && ui.rel.list[+el.dataset.i]; if (!x) return true; const back = it.id;
-        L.animeOne(Native.http, x.mal).then(r => { libAdd(r, "watchlist"); if (ui.libOpen === back) openLib(back); render(); }, e => toast(`MyAnimeList: ${e.message}`));
-        return true; }
-      case "libanime": it.anime = !it.anime; libSave(); toast(it.anime ? "Moved to Anime" : "Moved to Library"); openLib(it.id); render(); return true;
-      case "libtagadd": { const v = (($("#libTag") || {}).value || "").trim().slice(0, 30); if (!v) return true; it.tags = [...new Set([...(it.tags || []), v])]; it.updated = Date.now(); libSave(); openLib(it.id); return true; }
-      case "libtagdel": it.tags = (it.tags || []).filter(t => t !== el.dataset.v); libSave(); openLib(it.id); return true;
-      case "librefresh": libDetails(it, true); toast("Loading episodes…"); return true;
-      case "libsync1": toast(`Refreshing ${it.title}…`); (async () => { await libSyncOne(it); if (feat("gemini")) libCanonOne(it); })(); return true; // 0.7.8: and its canon
-      case "libcanon1": closeOverlay(); libCanonOne(it); return true;
-      case "libwhere": { const c = { title: it.title, year: it.year, medium: it.type === "show" ? "TV Series" : "Movie", imdb: it.imdb || null, franchise: "" }; closeOverlay(); openSheet(sid(c, "lib")); return true; }
-      case "libremove": if (el.dataset.sure) { const u = libUndo(it); lib.remove(it.id); libSave(); closeOverlay(); ui.libOpen = null; toast(`Removed ${it.title}`, u); render(); } else { el.dataset.sure = "1"; el.lastChild.textContent = "Tap again to remove"; } return true;
-    }
-    return false;
-  }
-  // series with an episode waiting: your library first, then Trakt's progress for shows not in it
-  function nextEpisodes() {
-    const out = lib.upNext().map(x => ({ lib: true, it: x.item, s: x.s, e: x.e, name: x.name, left: x.left, last: x.last }));
-    const have = new Set(out.map(x => x.it.imdb || L.norm(x.it.title)));
-    for (const x of C.continueWatching(db)) if (!have.has(x.imdb || L.norm(x.show))) out.push(Object.assign({ trakt: true }, x));
-    return out;
-  }
-  function nextEpRow(x) {
-    if (x.trakt) return cwRow(x);
-    return libRow(x.it, { noNext: true, sub: `S${x.s} E${x.e}${x.name && !/^episode \d+$/i.test(x.name) ? ` · ${esc(x.name)}` : ""}${x.left > 1 ? ` · ${x.left} to watch` : ""}${(() => { const tl = lib.timeLeft(x.it); return tl && tl.mins ? ` · ${lenTxt(tl.mins)} left` : ""; })()}`,
-      trail: `<button class="seen" data-action="libnext" data-id="${esc(x.it.id)}" data-s="${x.s}" data-e="${x.e}" aria-label="Mark S${x.s} E${x.e} watched">${icon("check")}</button>` });
-  }
-  // the latest things you finished anywhere: films, episodes, games, books
-  function recentAll(limit) {
-    const out = lib.recent(60).map(x => ({ app: "watch", date: x.date, title: x.title, sub: x.type === "show" ? x.what : (x.what || "Film"), id: x.id, img: x.item.poster, type: x.type }));
-    const inLib = new Set(out.map(x => `${L.norm(x.title)}|${x.date}`));
-    for (const r of db.items(null, ["watched"])) {
-      if (r.source === "app" || !r.date || r.medium === "Video Game") continue;
-      const d = String(r.date).slice(0, 10);
-      if (inLib.has(`${r.norm}|${d}`)) continue;
-      inLib.add(`${r.norm}|${d}`);
-      out.push({ app: "sync", date: d, title: r.title, sub: `${r.medium === "TV Series" ? "Series" : r.medium === "Episode" ? "Episode" : "Film"} · ${r.source === "imdb" ? "IMDb" : "Trakt"}`, r });
-    }
-    const g = gamesIdx(), bk = booksIdx();
-    if (g && g.recent) for (const x of g.recent) { const gg = games.get(x.id); out.push({ app: "games", date: x.date, title: x.t, sub: x.n > 1 ? `Game · ${x.n}×` : "Game", id: x.id, img: gg && (gg.cover || (gg.steam ? GC.COVER(gg.steam) : "")) }); }
-    if (bk && bk.recent) for (const x of bk.recent) { const bb = books.get(x.id); out.push({ app: "books", date: x.date, title: x.t, sub: `Book${x.a ? ` · ${x.a}` : ""}${x.n > 1 ? ` · read ${x.n}×` : ""}`, id: x.id, img: bb && (bb.cover || "").replace(/^http:/, "https:") }); }
-    if (secOn("timeline")) for (const x of Kit.mods.timeline.recent(20)) out.push({ app: "dw", date: x.date, title: x.t, sub: "Doctor Who", id: x.k });
-    return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
-  }
-  function recentRow(x) {
-    const ic = x.app === "games" ? "pad" : x.app === "books" ? "book" : x.app === "watch" ? "eye" : "check";
-    const act = x.app === "watch" ? `data-action="libopen" data-id="${esc(x.id)}"` : x.app === "games" || x.app === "books" ? `data-action="xopen" data-app="${x.app}" data-id="${esc(x.id)}" data-tabid=""` : `data-action="sheet" data-sid="${sid({ title: x.r.title, year: x.r.year, medium: x.r.medium, imdb: x.r.imdb, franchise: "" }, "lib")}"`;
-    return `<div class="item" ${act}><span class="xic ${x.app === "games" ? "games" : x.app === "books" ? "books" : "canon"}">${icon(ic)}</span>
-      <div class="grow"><div class="row"><b class="grow ell">${esc(x.title)}</b><span class="small muted">${esc(shortDay(x.date))}</span></div><div class="small muted ell">${esc(x.sub)}</div></div></div>`;
-  }
-
+  // ---- watch.js (moved out of this file): wired up at the top of the app; it starts here, where it used to be
+  P_watchtab();
   // ============================================================ Saga 5: one app, five sections
   const GC = window.GamesCore, BC = window.BooksCore;
   const gamesFile = lazyFile("games.json", () => games), booksFile = lazyFile("books.json", () => books);
@@ -3526,7 +2629,7 @@
   const NAV = [["home", "Home", "home"], ["watch", "Watch", "library"], ["games", "Games", "pad"], ["books", "Books", "book"], ["timeline", "Who", "box"], ["music", "Music", "music"]];
   const WATCH = [["library", "Library"], ["anime", "Anime"], ["upcoming", "Upcoming"], ["missing", "Canon"], ["stats", "Stats"]];
   const TITLES = { watch: "Watch", games: "Games", books: "Books", timeline: "Doctor Who", music: "Music", settings: "Settings", sync: "Sync", year: "Your year", mv: "Multiverse" };
-  const secOn = s => (s === "games" ? feat("games") : s === "books" ? feat("books") : s === "timeline" ? feat("dw") : s === "music" ? feat("music") : true);
+  const secOn = s => (s === "games" ? P_settings().feat("games") : s === "books" ? P_settings().feat("books") : s === "timeline" ? P_settings().feat("dw") : s === "music" ? P_settings().feat("music") : true);
   const RENDER = { library: renderLibrary, anime: renderAnime, upcoming: renderUpcoming, missing: renderMissing, stats: renderStats, compare: renderCompare };
   const SECR = { home: renderHome, settings: renderSettings, sync: renderSync, year: renderYear, mv: renderMv };
   let changeTimer = null;
@@ -3577,7 +2680,7 @@
     try {
       const st = status(), lastIn = new Map();
       for (const c of st) { if (!c.have) continue; const it = lib.find({ imdb: c.imdb || null, type: /Series/i.test(c.medium || "") ? "show" : "movie", title: c.title, year: c.year }); const w = it && (it.watches || []).reduce((a, x) => { const d = typeof x === "string" ? x : (x && (x.d || x.date)) || ""; return d > a ? d : a; }, ""); if (w && w > (lastIn.get(c.franchise) || "")) lastIn.set(c.franchise, w); }
-      for (const c of C.upNext(st, 6)) out.push({ ord: lastIn.get(c.franchise) || "", html: Kit.tile({ title: c.title, img: c.poster || "", kind: /Series/i.test(c.medium || "") ? "show" : "movie", badge: c.franchise, attrs: `data-action="sheet" data-sid="${sid(c, "canon")}"` }, c.title, `Next in ${c.franchise} · ${c.left} to go${c.runtime ? ` · ${lenTxt(+c.runtime)}` : ""}`) });
+      for (const c of C.upNext(st, 6)) out.push({ ord: lastIn.get(c.franchise) || "", html: Kit.tile({ title: c.title, img: c.poster || "", kind: /Series/i.test(c.medium || "") ? "show" : "movie", badge: c.franchise, attrs: `data-action="sheet" data-sid="${sid(c, "canon")}"` }, c.title, `Next in ${c.franchise} · ${c.left} to go${c.runtime ? ` · ${P_watchtab().lenTxt(+c.runtime)}` : ""}`) });
     } catch (e) { logError("what next", e.message); }
     return out.sort((a, b) => String(b.ord).localeCompare(String(a.ord))).slice(0, 16).map(x => x.html);
   }
@@ -3585,13 +2688,13 @@
   // pages of a book (and hours, at your own pace when the book's log shows it)
   function nextLeft(x) {
     const tl = lib.timeLeft(x.it);
-    if (tl && tl.eps) return `${fmt(tl.eps)} to watch${tl.mins ? ` · ${lenTxt(tl.mins)} left` : ""}`;
+    if (tl && tl.eps) return `${fmt(tl.eps)} to watch${tl.mins ? ` · ${P_watchtab().lenTxt(tl.mins)} left` : ""}`;
     return x.left > 1 ? `${x.left} to watch` : "Next episode";
   }
   function gameLeft(g) {
     if (!g.hours) return "";
     const played = (GC.timePlayed ? GC.timePlayed(g).mins : 0) || 0, left = Math.round(g.hours * 60 - played);
-    return left > 0 ? `about ${lenTxt(left >= 120 ? Math.round(left / 60) * 60 : Math.round(left / 5) * 5)} left` : "past the usual time to beat";
+    return left > 0 ? `about ${P_watchtab().lenTxt(left >= 120 ? Math.round(left / 60) * 60 : Math.round(left / 5) * 5)} left` : "past the usual time to beat";
   }
   function bookLeft(b) {
     const pages = b.pages ? Math.max(0, b.pages - (b.currentPage || 0)) : 0; if (!pages) return "";
@@ -3843,150 +2946,9 @@
       ${c.top.length ? `<section>${Kit.head("Your favourites of the year")}${Kit.rail(c.top.map(x => Kit.tile({ title: x.t, img: x.img, kind: x.kind, badge: `★ ${x.r / 2}`, attrs: x.act }, x.t)))}</section>` : `<p class="muted">Rate what you finish (4 stars or more) and your favourites show up here.</p>`}`;
   }
 
-  // ---- Sync: every source, what happened, and why
-  function renderSync() {
-    let state = {}; try { state = JSON.parse(db.get("sync_state", "{}")); } catch (e) { state = {}; }
-    let stages = {}; try { stages = JSON.parse(db.get("stage_state", "{}")); } catch (e) { stages = {}; }
-    const last = parseFloat(db.get("last_sync", "0")) || 0, fails = failedLabels();
-    const srcRow = (label, s, running) => `<div class="srcrow"><span class="st ${running ? "run" : !s ? "" : s.ok ? "ok" : /PART|first page/.test(s.msg || "") || s.part ? "part" : "fail"}"></span>
-      <div class="grow"><b>${esc(label)}</b><div class="small muted">${running ? "running…" : s ? `${esc(s.msg || "")}${s.at ? ` · ${esc(new Date(s.at).toLocaleString(lang() === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}` : ""}${s.ms ? ` · ${(s.ms / 1000).toFixed(1)} s` : ""}` : "not run yet"}</div></div></div>`;
-    const sources = [];
-    if (db.get("username")) sources.push("Trakt account");
-    if (db.get("imdb_user")) sources.push("IMDb ratings");
-    for (const k of Object.keys(state)) if (!sources.includes(k)) sources.push(k);
-    const STG = [["library", "Library from IMDb and Trakt"], ["push", "Send your changes to Trakt"], ["services", "AniList, MyAnimeList, Letterboxd, Goodreads"], ["games", "Games: IMDb, Steam covers, prices and dates"], ["itad", "IsThereAnyDeal: best prices, lows, subscriptions, waitlist"], ["episodes", "Episode lists of your series"], ["details", "Posters, release dates and streaming"]];
-    return `<section class="card"><div class="row"><div class="grow"><div class="kicker">${ui.job ? esc(ui.job) + "…" : "Last sync"}</div>
-        <b style="font:800 22px/1.2 var(--display)">${ui.job ? esc(ui.status || "Working") : last ? esc(new Date(last * 1000).toLocaleString(lang() === "it" ? "it-IT" : "en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : "Never"}</b></div>
-        ${ui.job ? `<button class="btn" data-action="stopjob">Stop</button>` : `<button class="btn primary" data-action="sync">${icon("sync")}Sync now</button>`}</div>
-        ${!ui.job && fails.length ? `<button class="btn block" style="margin-top:12px" data-action="retryfailed">Retry the ${fails.length} that failed</button>` : ""}</section>
-      ${!ui.job && ui.stalls ? `<section class="card"><div class="kicker">The screen paused during this job</div><p class="small" style="margin:6px 0 10px">${esc(ui.stalls)}</p><button class="btn small" data-action="copystalls">Copy this line</button></section>` : ""}
-      <section class="card"><div class="row"><span class="st ${liveOn() ? "ok" : ""}" style="width:12px;height:12px;border-radius:50%;background:${liveOn() ? "var(--ok)" : "var(--faint)"};flex:none"></span><div class="grow"><b>Live sync with Trakt</b>
-        <div class="small muted">${!db.get("username") ? "Add your Trakt username in Settings." : !liveOn() ? "Off. Switch it on in Settings › Trakt." : db.get("token") ? `On: what you log goes to Trakt within seconds; Trakt is checked every 10 minutes while the app is open, and in the background.${db.get("live_pull_at") ? ` Last check ${esc(new Date(+db.get("live_pull_at")).toLocaleTimeString(lang() === "it" ? "it-IT" : "en-GB", { hour: "2-digit", minute: "2-digit" }))}.` : ""}` : "On for reading: your public profile is checked every 3 hours. Sign in to Trakt to send what you log here."}</div></div></div></section>
-      ${(() => { const sick = C.sourceHealth(db); return sick.length ? `<section>${Kit.head("Keeps failing")}<div class="listcard">${sick.map(h => `<div class="srcrow"><span class="st fail"></span><div class="grow"><b>${esc(healthText(h))}</b><div class="small muted">${esc(h.msg)}</div><div class="small muted">${h.kind ? "" : /IMDb/i.test(h.label) ? "IMDb: sign in to IMDb in Settings › Accounts, or check the list is public." : /Trakt/i.test(h.label) ? "Trakt: sign in again in Settings › Accounts." : "Check the address in Settings, or remove the source."}</div></div></div>`).join("")}</div></section>` : ""; })()}
-      <section>${Kit.head("Sources")}<div class="listcard">${sources.length ? sources.map(l => srcRow(l, state[l], ui.job && /Syncing (.+)/.test(ui.status || "") && (ui.status || "").includes(l))).join("") : `<p class="muted small" style="padding:10px 0">No sources yet. Add your Trakt username or IMDb profile in Settings.</p>`}</div>
-        <button class="btn small" style="margin-top:10px" data-action="go" data-sec="settings" data-scroll="accounts">Accounts and lists</button></section>
-      <section>${Kit.head("Connection test", `<button class="btn quiet small" data-action="nettest"${ui.netTesting ? " disabled" : ""}>${ui.netTesting ? "Testing…" : "Test"}</button>`)}<div class="listcard">${ui.netTest ? ui.netTest.map(t => `<div class="srcrow"><span class="st ${t.ok ? "ok" : "fail"}"></span><div class="grow"><b>${esc(t.name)}</b><div class="small muted">${esc(t.msg)}</div></div></div>`).join("") : `<p class="muted small" style="padding:10px 0">Checks whether your phone can reach Trakt, TMDB, IMDb and the other sources. If one is blocked here but opens on another network, the block is on the network, not in the app.</p>`}</div></section>
-      <section>${Kit.head("After the sources")}<div class="listcard">${STG.map(([k, l]) => srcRow(l, stages[k], ui.job && ui.stage === k)).join("")}</div></section>
-      ${Auto ? Auto.html() : ""}
-      ${ui.report ? `<section>${Kit.head("Report", `<button class="btn quiet small" data-action="copydiag">${icon("copy")}Copy report and log</button>`)}<pre class="log">${esc(ui.report)}${db.get("stage_report") ? "\n" + esc(db.get("stage_report")) : ""}</pre>
-        <details class="report"><summary>Technical log (every request, its answer and how long it took)</summary><pre class="log">${esc(db.get("sync_log", "") || "Empty")}</pre></details></section>` : ""}
-      <p class="small muted">If a source keeps failing, tap Copy report and log and send it to whoever helps you with the app: it has no passwords or keys in it.</p>`;
-  }
-  // One quick request per host. Any HTTP answer (even 401/403/404) means the host is reachable.
-  const NET_HOSTS = [["Trakt", "https://api.trakt.tv/"], ["TMDB", "https://api.themoviedb.org/3/configuration"], ["IMDb", "https://www.imdb.com/robots.txt"],
-    ["TVmaze (series episodes)", "https://api.tvmaze.com/shows/1"], ["IMDb search", "https://v3.sg.media-imdb.com/suggestion/x/dune.json"], ["Jikan (anime, manga)", "https://api.jikan.moe/v4"], ["Steam store", "https://store.steampowered.com/robots.txt"], ["Steam profiles", "https://steamcommunity.com/robots.txt"], ["Google Books", "https://www.googleapis.com/books/v1/volumes?q=isbn:9780000000000"], ["Wikipedia", "https://en.wikipedia.org/robots.txt"]];
-  async function netTest() {
-    ui.netTesting = true; ui.netTest = null; render();
-    const http = C.robust(Native.http, { timeout: 12000, tries: 1 });
-    ui.netTest = await Promise.all(NET_HOSTS.map(async ([name, url]) => {
-      const t0 = Date.now();
-      let r; try { r = await http("GET", url, {}); } catch (e) { r = { status: 0, error: e.message }; }
-      const ms = Date.now() - t0;
-      return r.status ? { name, ok: true, msg: `reachable (HTTP ${r.status}, ${ms} ms)` } : { name, ok: false, msg: `blocked: ${C.netHint(r.error)}` };
-    }));
-    ui.netTesting = false;
-    const bad = ui.netTest.filter(t => !t.ok).map(t => t.name);
-    db.set("sync_log", `${db.get("sync_log", "")}\nConnection test: ${ui.netTest.map(t => `${t.name} ${t.ok ? "OK" : "BLOCKED"}`).join(", ")}`.slice(-60000));
-    if (ui.sec === "sync") render();
-    toast(bad.length ? `Blocked on this network: ${bad.join(", ")}` : "Every source is reachable");
-  }
-  function setStage(k, ok, msg, t0) {
-    let s = {}; try { s = JSON.parse(db.get("stage_state", "{}")); } catch (e) { s = {}; }
-    s[k] = { ok, msg, at: Date.now(), ms: t0 ? Date.now() - t0 : 0 };
-    db.set("stage_state", JSON.stringify(s));
-  }
-  // After the sources: the library, Trakt, games, episodes. Each step is independent and time-limited.
-  async function postSync(progress, http) {
-    const lines = [];
-    const step = async (k, label, fn, limit) => {
-      if (C.CONFIG.cancelled) return;
-      ui.stage = k; progress(null, label);
-      await C.breathe(); // let the screen redraw and taps through before the next heavy step
-      const t0 = Date.now();
-      try { const m = await C.withTimeout(Promise.resolve().then(fn), limit || 120000, "stopped after its time limit, continues next time"); lines.push(`OK   ${label}: ${m}`); setStage(k, true, m, t0); }
-      catch (e) { lines.push(`FAIL ${label}: ${e.message}`); setStage(k, false, e.message, t0); }
-    };
-    await step("library", "Library", async () => { const b = libTotals(), n = await libAdoptSoft(), a = libTotals(); return `${n} new titles, ${fmt(a.rated - b.rated)} ratings, ${fmt(a.er - b.er)} episode ratings, ${fmt(a.eps - b.eps)} episodes ticked (now ${fmt(a.titles)} titles, ${fmt(a.rated)} rated, ${fmt(a.er)} episode ratings)`; });
-    if (feat("trakt") && db.get("token") && db.get("trakt_push", "1") === "1") await step("push", "Trakt", async () => { const m = await L.traktPush(lib, http, db.get("client_id"), db.get("token")); libTouch(); ownTraktChange(); return m; });
-    else setStage("push", true, db.get("token") ? "switched off in Settings" : "not signed in to Trakt (only needed to send changes)");
-    const svc = [["anilist_user", "AniList", u => Imports.anilist(http, u)], ["mal_user", "MyAnimeList", u => Imports.malLists(http, u)],
-      ["letterboxd_user", "Letterboxd", async u => ({ anime: await Imports.letterboxdRss(http, u), books: [] })], ["goodreads_user", "Goodreads", async u => ({ anime: [], books: await Imports.goodreadsRss(http, u) })]]
-      .filter(([k]) => (db.get(k) || "").trim());
-    if (svc.length) await step("services", "Other services", async () => {
-      const out = [], fails = [];
-      for (const [k, name, fn] of svc) {
-        try {
-          const r = await fn(db.get(k).trim());
-          const parts = [];
-          if (r.anime.length) { const m = lib.merge(r.anime, true); parts.push(`${fmt(r.anime.length)} titles (${fmt(m.added)} new)`); }
-          // 0.6.9: AniList two-way: what AniList says now, then what changed in Saga since goes back
-          if (name === "AniList") {
-            const alState = Imports.alStateFrom(r.anime);
-            if (db.get("anilist_token")) {
-              try { const pr = await Imports.anilistPush(http, db.get("anilist_token"), lib.all(), alState); if (pr.sent) parts.push(`${fmt(pr.sent)} sent to AniList`); if (pr.failed.length) parts.push(`${pr.failed.length} couldn't be sent (${pr.failed[0]})`); }
-              catch (e) { parts.push(e.message); if (/expired/.test(e.message)) db.set("anilist_token", ""); }
-            }
-          }
-          if (r.books.length && secOn("books")) { const m = handOver("books", "", { rows: r.books, kind: name }); parts.push(`${fmt(r.books.length)} books${m && m.added != null ? ` (${fmt(m.added)} new)` : ""}`); }
-          out.push(`${name}: ${parts.join(", ") || "nothing on the list"}`);
-        } catch (e) { fails.push(e.message); logError("sync", e.message); }
-      }
-      libSave();
-      if (fails.length && !out.length) throw new Error(fails.join("; "));
-      return out.concat(fails).join("; ");
-    });
-    if (secOn("games")) await step("games", "Games", async () => {
-      const im = gamesFromImdb();
-      let steamTxt = "";
-      if (db.get("steam_profile")) {
-        try { const rows = await Imports.steamLibrary(http, db.get("steam_profile"), db.get("steam_key")); const sr = GC.importRows(games, rows, "Steam library"); db.set("steam_sync_at", String(Date.now()));
-          steamTxt = `Steam library: ${fmt(rows.length)} games found (${fmt(sr.added)} new, ${fmt(rows.length - sr.added)} already in Games)${!db.get("steam_key") && rows.length < 12 ? " — the profile page may show only some games: add a Steam Web API key for all of them" : ""}; `;
-          // 0.6.9: hours played, last played; with the API key also recently played (→ Playing) and achievements
-          try {
-            let recent = [];
-            if (db.get("steam_key") && rows.steamid) { db.set("steam_id", rows.steamid); recent = await Imports.steamRecent(http, db.get("steam_key"), rows.steamid).catch(() => []); }
-            const sp = GC.steamPlay(games, rows, recent);
-            if (sp.moved.length) steamTxt += `now Playing: ${sp.moved.slice(0, 3).join(", ")}${sp.moved.length > 3 ? "…" : ""}; `;
-            if (db.get("steam_key") && rows.steamid) {
-              const due = games.visible().filter(g => g.steam && g.steamMins > 0 && (!g.achAt || Date.now() - g.achAt > 3 * 864e5))
-                .sort((a, b) => String(b.steamLast || "").localeCompare(String(a.steamLast || ""))).slice(0, 25);
-              let n = 0;
-              for (const g of due) { const ac = await Imports.steamAchievements(http, db.get("steam_key"), rows.steamid, g.steam).catch(() => undefined); if (ac === undefined) continue; g.ach = ac; g.achAt = Date.now(); if (ac) n++; }
-              if (n) steamTxt += `achievements of ${fmt(n)} games; `;
-            }
-            games.save();
-          } catch (e) { steamTxt += `playtime: ${e.message}; `; } }
-        catch (e) { steamTxt = `Steam library failed: ${e.message}; `; }
-      }
-      const linked = await GC.linkSteam(games, http, 15, 900);
-      const alerts = feat("priceAlerts") ? await GC.steamPrices(games, http, games.settings.region || "IT") : [];
-      for (const a of alerts) Native.notify(C.hashId("gp|" + a.g.id + "|" + a.g.price.eur), a.why === "target" ? `Price alert: ${a.g.title}` : `On sale: ${a.g.title}`, `€${a.g.price.eur.toFixed(2)} on Steam${a.g.price.disc ? ` (−${a.g.price.disc}%)` : ""}`, "games");
-      const dates = await GC.steamDates(games, http, 8);
-      games.save();
-      let storeN = 0;
-      for (const g of games.visible().filter(g => g.status === "wishlist" && (!g.storesAt || Date.now() - g.storesAt > 2 * 864e5)).slice(0, 12)) {
-        try { await GC.storePrices(g, http, { itadKey: db.get("itad_key"), country: games.settings.region || "IT" }); storeN++; } catch (e) { logError("prices", e.message); break; }
-      }
-      if (storeN) games.save();
-      return `${steamTxt}${storeN ? `store prices for ${storeN} wishlist games, ` : ""}IMDb games: ${im.added} new, ${im.matched || 0} already in Games${im.promoted ? ` (${im.promoted} marked finished: rated on IMDb)` : ""}, ${linked} linked to Steam, ${alerts.length} price alerts, ${dates} dates updated`;
-    }, 180000);
-    // 0.6.6: IsThereAnyDeal: ids, best price in any store with the all-time low, subscriptions (twice a day at most),
-    // and your ITAD waitlist and collection when you've signed in
-    if (secOn("games") && db.get("itad_key")) await step("itad", "IsThereAnyDeal", async () => itadRefresh(http, false), 180000);
-    // 0.6.9.5: your listening (Last.fm, Spotify)
-    if (secOn("music") && Kit.mods.music && (Kit.mods.music.ready().lastfm || Kit.mods.music.ready().spotify)) await step("music", "Music", async () => Kit.mods.music.sync(true), 180000);
-    await step("episodes", "Episodes", async () => {
-      const shows = L.stale(lib).slice(0, 20);
-      let n = 0;
-      await C.pool(shows, 4, async it => { if (await L.details(http, it, libOpt())) n++; });
-      libSave();
-      return `${shows.length} series checked, ${n} updated`;
-    }, 150000);
-    ui.stage = null;
-    return lines.join("\n");
-  }
-  // posters, dates and streaming in the background, after the sync has reported
   let detailsRunning = false;
+  // ---- syncreport.js (moved out of this file in 0.9.1): wired up at the top of the app; it starts here, where it used to be
+  P_syncreport();
   // ---- website.js (moved out of this file in 0.7.0): wired up at the top of the app; it starts here, where it used to be
   P_website();
   // 0.5.7: what follows a sync runs one thing after another, after the sync's own save, instead of all at once
@@ -4057,7 +3019,7 @@
   // ---- live sync with Trakt: what you log goes out within seconds; Trakt is checked when you open or come back
   // (every 10 minutes when signed in, using Trakt's "last activity" so nothing is fetched when nothing changed)
   let pushTimer = null, liveBusy = false;
-  const liveOn = () => feat("trakt") && db.get("live_sync", "1") === "1" && db.get("username") && db.get("client_id");
+  const liveOn = () => P_settings().feat("trakt") && db.get("live_sync", "1") === "1" && db.get("username") && db.get("client_id");
   function pushSoon() {
     if (!liveOn() || !db.get("token") || db.get("trakt_push", "1") !== "1" || !lib.outbox.length) return;
     clearTimeout(pushTimer);
@@ -4135,9 +3097,9 @@
   // "Mark watched" on a notification: the app picks the tap up here
   function applyPending() {
     let acts = [];
-    try { acts = JSON.parse(SH.read("pending_actions.json") || "[]"); } catch (e) { acts = []; }
+    try { acts = JSON.parse(P_settings().SH.read("pending_actions.json") || "[]"); } catch (e) { acts = []; }
     if (!acts.length) return;
-    SH.write("pending_actions.json", "[]");
+    P_settings().SH.write("pending_actions.json", "[]");
     let n = 0, nb = 0;
     for (const a of acts) {
       const it = lib.get(a.id);
@@ -4271,7 +3233,7 @@
     let gn = 0, dn = 0;
     if (!games.games.length) {
       let snap = null;
-      try { snap = JSON.parse(SH.read("snap_games.json") || "null"); } catch (e) { snap = null; }
+      try { snap = JSON.parse(P_settings().SH.read("snap_games.json") || "null"); } catch (e) { snap = null; }
       let rows = [];
       if (GC.hasOld(ls)) rows = GC.fromOld(ls, null);
       else if (snap && (snap.base || snap.state)) rows = GC.fromOld(Object.assign({}, snap.state || snap, snap.base ? { base: snap.base } : {}), null);
@@ -4279,12 +3241,12 @@
       if (rows.length) { games.games = rows; games.save(); gn = rows.length; }
     }
     if (window.DW_DATA) {
-      const snapDw = SH.read("snap_dw.json");
+      const snapDw = P_settings().SH.read("snap_dw.json");
       if (!snapDw && existing) await loadScript("dw-mine.js");
       dn = Kit.mods.timeline.migrate(snapDw, existing ? window.DW_MINE : null);
     }
     // books written by the old Books tab live in books.json already; a newer snapshot wins if the file is empty
-    if (!books.books.length) { const sb = SH.read("snap_books.json"); if (sb) { try { BC.applyImport(books, BC.readImport(sb, "snap.json"), "replace"); books.save(); } catch (e) { /* nothing to bring */ } } }
+    if (!books.books.length) { const sb = P_settings().SH.read("snap_books.json"); if (sb) { try { BC.applyImport(books, BC.readImport(sb, "snap.json"), "replace"); books.save(); } catch (e) { /* nothing to bring */ } } }
     db.set("saga5_migrated", String(Date.now()));
     db.flush();
     if (gn || dn) toast(`Brought over ${gn ? `${fmt(gn)} games` : ""}${gn && dn ? " and " : ""}${dn ? `${fmt(dn)} Doctor Who marks` : ""}`);
@@ -4414,7 +3376,7 @@
       for (const h of C.sourceHealth(db)) if (h.streak === 3) Native.notify(C.hashId("sick|" + h.label), `${h.label} keeps failing`, `${healthText(h)}: ${h.msg}`.slice(0, 200), "sync");
       invalidate();
       await C.breathe();
-      if (feat("streamAlerts")) for (const n of C.streamAlerts(db, await statusSoon(), myServices())) Native.notify(n.id, n.title, n.text, n.tab);
+      if (P_settings().feat("streamAlerts")) for (const n of C.streamAlerts(db, await statusSoon(), myServices())) Native.notify(n.id, n.title, n.text, n.tab);
       await C.breathe();
       progress(0.72, "Library, Trakt, games and episodes");
       const post = await postSync((f, t) => progress(null, t), http);
@@ -4463,7 +3425,7 @@
     invalidate();
     toast(`Marked ${d.title} as seen`);
     render();
-    if (feat("trakt") && db.get("trakt_push") === "1" && db.get("token") && d.medium !== "Video Game")
+    if (P_settings().feat("trakt") && db.get("trakt_push") === "1" && db.get("token") && d.medium !== "Video Game")
       traktDo({ title: d.title, year: d.year ? parseInt(d.year, 10) : null, medium: d.medium, imdb: d.imdb || null }, "history");
   }
 
@@ -4585,7 +3547,7 @@
       case "libposter": { const it = lib.get(ui.libOpen), P = ui.libPosters; if (!it || !P || !P.list) break; const old = it.poster;
         it.poster = P.list[+el.dataset.i]; it.posterSet = true; it.updated = Date.now(); libSave(); ui.libPosters = null; openLib(it.id); render();
         toast("Poster changed", () => { it.poster = old; it.posterSet = false; libSave(); if (ui.libOpen === it.id) openLib(it.id); render(); }); break; }
-      case "go": { const sc = el.dataset.scroll; closeOverlay(); if (el.dataset.sec === "settings") ui.setGroup = sc ? SET_ANCHOR[sc] || "" : ""; go(el.dataset.sec); if (sc) setTimeout(() => { const t = document.getElementById(sc); if (t) t.scrollIntoView({ block: "start" }); }, 40); break; }
+      case "go": { const sc = el.dataset.scroll; closeOverlay(); if (el.dataset.sec === "settings") ui.setGroup = sc ? P_settings().SET_ANCHOR[sc] || "" : ""; go(el.dataset.sec); if (sc) setTimeout(() => { const t = document.getElementById(sc); if (t) t.scrollIntoView({ block: "start" }); }, 40); break; }
       case "icsexport": { const c = icsText(); if (!c.n) { toast("Nothing dated in the next six months"); break; } Native.saveAs("saga-upcoming.ics", c.text).then(ok => toast(ok ? `${c.n} dates saved. Open the file to add them to your calendar.` : "Not saved")); break; }
       case "mvshare": { const name = el.dataset.mv, n = C.norm(name), rows = status().filter(c => C.norm(c.franchise) === n).sort((a, b) => C.releaseKey(a).localeCompare(C.releaseKey(b)));
         if (!rows.length) { toast("No canon entries in this multiverse yet"); break; }
@@ -4636,7 +3598,7 @@
       case "webupdate": webUpdate(); break;
       case "undo": { const f = undoFn; undoFn = null; $("#toast").classList.remove("show"); if (f) { try { f(); } catch (e) { logError("undo", e.message); } } break; }
       case "diagcopy": Native.copy(diagText()); toast("Copied"); break;
-      case "diagclear": for (const k of Object.keys(diagR)) delete diagR[k]; FZ.list = []; try { localStorage.removeItem("saga_diag"); localStorage.removeItem("saga_freezes"); } catch (e) { /* none */ } render(); break;
+      case "diagclear": for (const k of Object.keys(diagR)) delete diagR[k]; FZ.list = []; try { localStorage.removeItem("saga_diag"); localStorage.removeItem("saga_freezes"); if (window.SagaSources) window.SagaSources.clear(); } catch (e) { /* none */ } render(); break;
       case "errcopy": Native.copy(`Saga ${VERSION} error log\n` + errLog().map(x => `${new Date(x.at).toISOString()} [${x.k}] ${x.s || ""} v${x.v}${x.n > 1 ? " x" + x.n : ""}: ${x.m}`).join("\n")); toast("Error log copied"); break;
       case "librandom": { const pool = lib.all().filter(x => x.status === "watchlist"); if (!pool.length) { toast("Your watchlist is empty"); break; } const pick = pool[Math.floor(Math.random() * pool.length)]; openLib(pick.id); toast(`How about ${pick.title}?`); break; }
       case "errclear": try { localStorage.removeItem("saga_errors"); } catch (e) { /* fine */ } render(); break;
@@ -4669,7 +3631,7 @@
         if (v === "tag") { sheet(`<h3>Tag ${fmt(ids.length)} titles</h3><label class="field"><span>Tag</span><input id="bulktag" maxlength="40" placeholder="e.g. comfort"></label><button class="btn primary" data-action="libbulktag">Add the tag</button>`); break; }
         if (v === "remove" && !el.dataset.sure) { el.dataset.sure = "1"; el.textContent = `Tap again to remove ${ids.length}`; break; }
         for (const id of ids) { const it = lib.get(id); if (!it) continue; if (v === "remove") lib.remove ? lib.remove(id) : delete lib.items[id]; else lib.setStatus(it, v); }
-        libSave(); toast(v === "remove" ? `Removed ${ids.length}` : `${ids.length} marked ${LST[v] || v}`); ui.sel = null; render(); }
+        libSave(); toast(v === "remove" ? `Removed ${ids.length}` : `${ids.length} marked ${P_watchtab().LST[v] || v}`); ui.sel = null; render(); }
         break;
       case "libbulktag": { const t = (($("#bulktag") || {}).value || "").trim(); if (!t || !ui.sel) break; for (const id of ui.sel) { const it = lib.get(id); if (it) { it.tags = it.tags || []; if (!it.tags.includes(t)) it.tags.push(t); } }
         libSave(); closeOverlay(); toast(`Tagged ${ui.sel.size}`); ui.sel = null; render(); break; }
@@ -4693,7 +3655,7 @@
       case "backupnow": backupToFile(true).then(ok => { toast(ok ? "Backup written" : "Couldn't write the backup file: choose it again"); render(); }); break;
       case "undorestore": undoRestore(); break;
       case "undoimport": undoImport(); break;
-      case "tab": closeOverlay(); if (el.dataset.tab === "settings") ui.setGroup = SET_ANCHOR[el.dataset.scroll] || ""; setTab(el.dataset.tab); if (el.dataset.scroll) setTimeout(() => { const t = document.getElementById(el.dataset.scroll); if (t) t.scrollIntoView({ block: "start" }); }, 30); break;
+      case "tab": closeOverlay(); if (el.dataset.tab === "settings") ui.setGroup = P_settings().SET_ANCHOR[el.dataset.scroll] || ""; setTab(el.dataset.tab); if (el.dataset.scroll) setTimeout(() => { const t = document.getElementById(el.dataset.scroll); if (t) t.scrollIntoView({ block: "start" }); }, 30); break;
       case "sync": doSync(); break;
       case "import": doImport(el.dataset.kind); break;
       case "open": Native.openUrl(el.dataset.url); break;
@@ -4807,7 +3769,7 @@
       case "diarymore": ui.diaryN = (ui.diaryN || 200) + 300; openDiary(); break;
       case "recentall": openDiary(); break;
       case "backuppick": Native.pick(false).then(files => { const f = files[0]; if (!f) return; if (f.text === undefined) return toast("That's a ZIP, not a backup file"); restoreFrom(f.text); }); break;
-      case "backupauto": { const t = SH.read(`auto_backup_${el.dataset.slot}.json`); if (t) restoreFrom(t); else toast("That copy is no longer on this phone"); break; }
+      case "backupauto": { const t = P_settings().SH.read(`auto_backup_${el.dataset.slot}.json`); if (t) restoreFrom(t); else toast("That copy is no longer on this phone"); break; }
       case "mvlist": ui.mvOpen = !ui.mvOpen; render(); break;
       case "gemfailx": ui.gemFail = ""; render(); break;
       case "gappreset": db.set("gapp_verified", "[]"); db.flush(); render(); toast("The Gemini app will check every missing entry again"); break;
@@ -4934,7 +3896,7 @@
       if (el.dataset.feature === "dw") dwSoon(true);
       db.set("features_seen", "1");
       if (el.dataset.feature === "streamAlerts") { db.set("stream_alerts", el.checked ? "1" : "0"); db.flush(); }
-      toast(`${FEATURES.find(f => f[0] === el.dataset.feature)[1]}: ${el.checked ? "on" : "off"}`);
+      toast(`${P_settings().FEATURES.find(f => f[0] === el.dataset.feature)[1]}: ${el.checked ? "on" : "off"}`);
       return;
     }
     if (!el.dataset || !el.dataset.setting) return;
@@ -5080,14 +4042,14 @@
   const Auto = window.SagaAuto ? SagaAuto.make({
     get db() { return db; }, get ui() { return ui; }, get C() { return C; }, get GC() { return GC; }, get L() { return L; }, get lib() { return lib; }, get games() { return games; },
     feat: k => secOn(k), get http() { return C.robust(Native.http, { timeout: 30000, tries: 2 }); }, gql: q => C.imdbGql(Native.http, q), get Native() { return Native; },
-    doSync: (a, b) => doSync(a, b), libOpt: () => libOpt(), libSave: () => libSave(), get libTried() { return libTried; }, snapshot: w => snapshot(w),
-    changed: k => changed(k), logError: (a, b) => logError(a, b), esc: t => esc(t), lang: () => lang(), get Kit() { return Kit; }, get SH() { return SH; }, autoBackup: () => autoBackup(),
+    doSync: (a, b) => doSync(a, b), libOpt: () => libOpt(), libSave: () => libSave(), get libTried() { return P_watchtab().libTried; }, snapshot: w => snapshot(w),
+    changed: k => changed(k), logError: (a, b) => logError(a, b), esc: t => esc(t), lang: () => lang(), get Kit() { return Kit; }, get SH() { return P_settings().SH; }, autoBackup: () => autoBackup(),
     myServices: () => myServices(), libCanon: it => P_deals().libCanon(it), notify: (id, t, x, tab) => Native.notify(id, t, x, tab),
   }) : null;
   window.__sagaAuto = Auto && { _countsOf: t => Auto._countsOf(t), run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
   // also when the app opens and they haven't run for 12 hours (no sync needed); a failed part from before is retried later
   setTimeout(() => { try { if (window.__sagaAuto && !window.__sagaWeb && Date.now() - (+db.get("auto_at", "0") || 0) > 12 * 3600e3 && !ui.job) window.__sagaAuto.run("app opened"); } catch (e) { /* next time */ } }, 90000);
-  const Saga = window.Saga = { remakeAi: () => remakeAi(), fixSteam: () => runJob("Asking Steam", async () => { const r = await GC.fixSharedSteam(games, Native.http); changed("games"); render(); return r.length ? `${fmt(r.length)} Steam games given to the right game` : "Nothing to change"; }), gameAiSort: () => gameAiSort(), aiSortHtml: () => aiSortHtml(), universeRefresh: n => universeRefresh(n), gameRefresh: id => gameRefreshOne(id), gameCanonCheck: () => gameCanonCheck(), gameImdbCheck: () => gameImdbCheck(), gameInfo: ids => gameInfoRun(ids), http: C.robust(Native.http, { timeout: 30000, tries: 2 }), Native, db, games, books, lib, lang, feat, render, sheet, go, changed,
+  const Saga = window.Saga = { remakeAi: () => remakeAi(), fixSteam: () => runJob("Asking Steam", async () => { const r = await GC.fixSharedSteam(games, Native.http); changed("games"); render(); return r.length ? `${fmt(r.length)} Steam games given to the right game` : "Nothing to change"; }), gameAiSort: () => gameAiSort(), aiSortHtml: () => aiSortHtml(), universeRefresh: n => universeRefresh(n), gameRefresh: id => gameRefreshOne(id), gameCanonCheck: () => gameCanonCheck(), gameImdbCheck: () => gameImdbCheck(), gameInfo: ids => gameInfoRun(ids), http: C.robust(Native.http, { timeout: 30000, tries: 2 }), Native, db, games, books, lib, lang, feat: P_settings().feat, render, sheet, go, changed,
     close: () => { if (Kit.mods.books && Kit.mods.books.stopScan) Kit.mods.books.stopScan(); closeOverlay(); } };
   Kit.toast = toast; Kit.icon = icon; Kit.sheet = sheet; Kit.close = Saga.close;
   ui.sec = "home"; ui.tab = "library";
@@ -5097,7 +4059,7 @@
   if (["search", "syncnow", "scanbook", "nextep"].includes(startTab)) setTimeout(() => shortcut(startTab), 300);
   // 0.6.9.7: the AI canon scan also checks the games in your Games tab that it can't know from IMDb or Trakt
   C.CONFIG.extraSeeds = () => {
-    if (!feat("games")) return [];
+    if (!P_settings().feat("games")) return [];
     const known = new Set(db.items(null, ["rated", "watched", "watchlist", "list", "collection"]).filter(r => r.medium === "Video Game").flatMap(r => [r.imdb, r.norm].filter(Boolean)));
     return games.visible().filter(g => g.title && !(g.imdb && known.has(g.imdb)) && !known.has(C.norm(g.title)))
       .map(g => { const y = parseInt(String(g.date || "").slice(0, 4), 10) || null; return { key: `game|${C.norm(g.title)}|${y || ""}`, title: g.title, year: y, medium: "Video Game", norm: C.norm(g.title) }; });
@@ -5181,7 +4143,7 @@
     const ov = $("#overlay");
     new MutationObserver(() => {
       const sh = ov.querySelector(":scope > .scrim.bottom > .sheet");
-      document.body.classList.toggle("sideopen", !!sh);
+      document.body.classList.toggle("sideopen", !!sh && db.get("side_pane", "1") === "1"); // 0.9.1: it can be turned off
       const sc = sh && sh.parentNode; if (sc && !sc.querySelector(":scope > .sideclose")) sc.insertAdjacentHTML("beforeend", `<button class="iconbtn sideclose" data-action="dismiss" aria-label="Close">${icon("x")}</button>`);
     }).observe(ov, { childList: true, subtree: true });
   } catch (e) { /* older browser */ }

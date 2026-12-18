@@ -14,12 +14,17 @@ J8="java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:-Byt
 
 rm -rf classes dexout app out && mkdir -p classes dexout out app/assets
 javac --release 8 -Xlint:-options -cp stubs -d classes $(find stubs java -name "*.java")
-$J8 -cp tools/d8-jvm.jar com.android.tools.r8.D8 --release --min-api 26 --output dexout $(find classes/com -name "*.class")
+# 0.9.1: Google's own d8 when there is one (D8=/path/to/d8, or the newest in $ANDROID_HOME/build-tools); otherwise the
+# tools/d8-jvm.jar shim around Debian's dx (same classes and methods, checked; no lambdas in the Java code)
+D8=${D8:-}
+if [ -z "$D8" ] && [ -n "${ANDROID_HOME:-}" ]; then D8=$(ls -d "$ANDROID_HOME"/build-tools/*/d8 2>/dev/null | sort -V | tail -1 || true); fi
+if [ -n "$D8" ] && [ -x "$D8" ]; then echo "dex: $D8"; "$D8" --release --min-api 26 --output dexout $(find classes/com -name "*.class")
+else echo "dex: the dx shim (no Google d8 here)"; $J8 -cp tools/d8-jvm.jar com.android.tools.r8.D8 --release --min-api 26 --output dexout $(find classes/com -name "*.class"); fi
 
 cp dexout/classes.dex app/
 cp -r res_gen/res app/res
 python3 scripts/gen_it.py
-cp web/index.html web/boot.js web/style.css web/saga.css web/core.js web/extras.js web/app.js web/library.js web/activity.js web/imports.js web/kit.js web/images.js web/games.js web/games-ui.js web/books-ui.js web/timeline.js web/music.js web/website.js web/deals.js web/backup.js web/tidy.js web/rules.js web/foryou.js web/changes-it.js web/tonight.js web/remakes-data.js web/shelf.js web/auto.js web/bg.html web/bg.js app/assets/
+cp web/index.html web/boot.js web/style.css web/saga.css web/core.js web/extras.js web/app.js web/library.js web/activity.js web/sources.js web/imports.js web/kit.js web/images.js web/games.js web/games-ui.js web/books-ui.js web/timeline.js web/music.js web/website.js web/deals.js web/backup.js web/tidy.js web/rules.js web/foryou.js web/settings.js web/watch.js web/syncreport.js web/changes-it.js web/tonight.js web/remakes-data.js web/shelf.js web/auto.js web/bg.html web/bg.js app/assets/
 python3 scripts/stage_web.py app/assets $([ "$EDITION" = blank ] && echo --blank)
 if [ "$EDITION" = blank ]; then
   printf '/* Shareable build: no personal sources or keys. Everything is entered in Settings. */\nwindow.CANONSYNC_PRESET = {};\n' > app/assets/preset.js

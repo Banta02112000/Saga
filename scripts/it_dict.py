@@ -865,3 +865,28 @@ P += [
   (rf"{N} stories rated", "$1 storie votate"), (rf"{N} decided", "$1 decisi"),
   (r"Wikipedia lists it as a (remake|remaster)\.", "Wikipedia lo elenca come $1."),
 ]
+
+# 0.9.1
+D.update({
+  "Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated from pages at your speed:": "Ritmo: gli ultimi 90 giorni. Giocare conta le sessioni registrate (un gioco finito senza sessioni conta il suo tempo per finirlo). Leggere è stimato dalle pagine alla tua velocità:",
+  "The days left don't depend on it: they come from the pages a day you've read lately.": "I giorni che restano non dipendono da questo: vengono dalle pagine al giorno che hai letto ultimamente.",
+  "Start a timer": "Avvia un timer", "Stop and log": "Ferma e registra", "Cancel": "Annulla",
+  "Timer cancelled: nothing logged": "Timer annullato: niente registrato", "Less than a minute: nothing logged": "Meno di un minuto: niente registrato",
+  "That's a book: looking it up in your books": "È un libro: lo cerco tra i tuoi libri",
+})
+P += [
+  (r"([\d.]+) min a page", "$1 min a pagina"),
+  (r"Timer on since (\S+) · (.+)", "Timer attivo dalle $1 · $2"), (r"Timer on for (.+)", "Timer attivo per $1"),
+  (r"Now playing (.+)", "Stai giocando a $1"),
+  (r"The timer for (.+) is on: starting this one logs that first", "Il timer per $1 è attivo: avviando questo, prima viene registrato quello"),
+  (r"The timer ran over 12 h: logged 12 h for (.+)\. Remove the session if that's wrong\.", "Il timer ha superato le 12 h: registrate 12 h per $1. Togli la sessione se è sbagliato."),
+  (r"Logged (.+) for (.+)", "Registrati $1 per $2"),
+]
+D.update({
+  "Details beside the list on wide screens": "Dettagli accanto all'elenco sugli schermi larghi",
+  "An opened Fold held sideways, a tablet or the website (from 880 px wide): a title opens next to the list. Off: it opens over the page, as on a phone": "Un Fold aperto tenuto in orizzontale, un tablet o il sito (da 880 px di larghezza): un titolo si apre accanto all'elenco. Disattivato: si apre sopra la pagina, come su un telefono",
+  "Outside services": "Servizi esterni", "Service": "Servizio", "Now": "Ora", "Last worked": "Ultima volta riuscito", "Last failed": "Ultimo errore",
+  "After 3 failures in a row a service is paused for 6 hours for what Saga does by itself; what you start yourself still asks it.": "Dopo 3 errori di fila un servizio viene messo in pausa per 6 ore per ciò che Saga fa da sola; ciò che avvii tu lo interroga comunque.",
+  "paused": "in pausa", "working": "funziona",
+})
+P += [ (rf"{N} failed in a row", "$1 falliti di fila") ]
