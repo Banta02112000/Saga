@@ -4,10 +4,10 @@
 private/
 *.env
 # build output
-out/
-app/
-classes/
-dexout/
+/out/
+/app/
+/classes/
+/dexout/
 tools/
 *.apk
 *.idsig

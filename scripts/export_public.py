@@ -14,6 +14,7 @@ if not os.path.exists(red_path): sys.exit('private/redactions.json is missing: r
 RED = json.load(open(red_path))
 pats = open(os.path.join(ROOT, 'private/leak_patterns.txt')).read().strip() if os.path.exists(os.path.join(ROOT, 'private/leak_patterns.txt')) else ''
 SKIP_DIRS = {'public_extras', 'app', 'out', 'classes', 'dexout', 'tools', 'private', 'node_modules', '.git', '__pycache__', 'keychk'}
+TOP_ONLY = {'app', 'out', 'classes', 'dexout', 'tools'}
 SKIP_FILES = {'web/gc-mine.js', 'web/dw-mine.js', 'legacy/assets/gc/mine.js', 'legacy/assets/dw/mine.js'}
 SKIP_EXT = ('.jks', '.keystore', '.apk', '.idsig', '.pyc')
 TEXT_EXT = ('.js', '.html', '.css', '.py', '.sh', '.json', '.md', '.txt', '.xml', '.yml', '.java', '.smali', '.svg')
@@ -49,7 +50,9 @@ def clean_text(rel, s):
 
 n = 0
 for root, dirs, files in os.walk(ROOT):
-    dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+    # 0.9.1: build folders (app, out, classes…) only at the top: stubs/android/app is source and was being left out
+    top = os.path.abspath(root) == os.path.abspath(ROOT)
+    dirs[:] = [d for d in dirs if not (d in SKIP_DIRS and (top or d not in TOP_ONLY))]
     for f in files:
         src = os.path.join(root, f); rel = os.path.relpath(src, ROOT).replace(os.sep, '/')
         if rel in SKIP_FILES or f.endswith(SKIP_EXT): continue
