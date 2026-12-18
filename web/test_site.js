@@ -44,7 +44,9 @@ const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); process.exit(1); }
     // 0.7.5: a sign-in on the website comes back to <site>/oauth/<name>, which hands the address to the Saga page
     ok(await pg.evaluate(() => __sagaWeb.oauthUrl("spotify")) === `http://127.0.0.1:${port}/oauth/spotify`, "sign-ins on the website come back to the website");
     await pg.evaluate(() => { window.__oauth = u => { window.__oauthSeen = u; }; });
-    { const cb = await pg.evaluate(p => { const w = window.open(`http://127.0.0.1:${p}/oauth/spotify?code=abc&state=xyz`, "_blank"); return !!w; }, port); await pg.waitForTimeout(1200); void cb; }
+    { const cb = await pg.evaluate(p => { const w = window.open(`http://127.0.0.1:${p}/oauth/spotify?code=abc&state=xyz`, "_blank"); return !!w; }, port); void cb;
+      // 0.9.1: up to 8 s for the popup to load and hand the answer over (a fixed 1.2 s was too short on a busy CI machine)
+      await pg.waitForFunction(() => window.__oauthSeen || localStorage.getItem("saga_oauth"), null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(300); }
     { const got = await pg.evaluate(() => { const a = Android.takeOauth(); return [a, Android.takeOauth(), window.__oauthSeen || ""]; }); ok((/oauth\/spotify\?code=abc/.test(got[0]) && got[1] === "") || /oauth\/spotify\?code=abc/.test(got[2]), "the sign-in's answer reaches the Saga page once: " + JSON.stringify(got)); }
     // shared to the website installed as an app (share target)
     await pg.waitForFunction(() => __sagaWeb.pending() === 0, null, { timeout: 15000 }).catch(() => {});
