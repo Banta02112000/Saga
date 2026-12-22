@@ -113,14 +113,15 @@ const show = ([sec, z]) => { window.Saga.close(); document.documentElement.style
     await pg.evaluate(seed); await pg.evaluate(show, ["sheet"]); await pg.waitForTimeout(400);
     const title = await pg.evaluate(() => (document.querySelector("#overlay .sheet h2, #overlay .sheet h1") || {}).textContent);
     const state = async () => pg.evaluate(() => ({ open: !!document.querySelector("#overlay .sheet"), t: (document.querySelector("#overlay .sheet h2, #overlay .sheet h1") || {}).textContent, side: document.body.classList.contains("sideopen") && getComputedStyle(document.querySelector("#overlay > .scrim.bottom")).pointerEvents === "none", sw: document.scrollingElement.scrollWidth, W: document.documentElement.clientWidth }));
-    for (const [w, h, wantSide] of [[717, 800, false], [884, 717, true], [344, 882, false], [884, 717, true]]) {
+    for (const [w, h, wantSide] of [[717, 800, true], [884, 717, true], [344, 882, false], [690, 800, true], [884, 717, true]]) {
       await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350);
       const s = await state();
       if (!s.open || s.t !== title) throw new Error(`the title stays open at ${w}px: ${JSON.stringify(s)}`);
       if (s.side !== wantSide) throw new Error(`beside the list at ${w}px should be ${wantSide}: ${JSON.stringify(s)}`);
       if (s.sw > s.W + 1) throw new Error(`off the edge at ${w}px: ${JSON.stringify(s)}`);
+      if (wantSide) { const o = await pg.evaluate(() => { const m = document.querySelector("main#view").getBoundingClientRect(), sh = document.querySelector("#overlay .sheet").getBoundingClientRect(); return { mr: Math.round(m.right), sl: Math.round(sh.left), mw: Math.round(m.width) }; }); if (o.mr > o.sl + 1 || o.mw < 250) throw new Error(`the panel covers the list at ${w}px: ${JSON.stringify(o)}`); }
     }
-    console.log("ok  folding and unfolding (344 → 717 → 884 → 344 → 884): the title stays open; beside the list from 880px only");
+    console.log("ok  folding and unfolding (344 → 717 → 884 → 344 → 690 → 884): the title stays open; beside the list from 680px");
     // the switch: off, a title opens over the page even when wide
     await pg.evaluate(() => { window.Saga.close(); window.__app.db.set("side_pane", "0"); }); await pg.evaluate(show, ["sheet"]); await pg.waitForTimeout(400);
     if ((await state()).side) throw new Error("side panel switched off");

@@ -35,7 +35,7 @@ import java.util.zip.ZipInputStream;
 
 public class Bridge {
     static final int PICK = 4242;
-    static final String UA = "Saga/0.9.1 (Android)";
+    static final String UA = "Saga/0.9.2 (Android)";
     final Context ctx;
     final MainActivity act;       // null when running inside the background job
     final SyncJobService job;     // null in the app
@@ -608,6 +608,23 @@ public class Bridge {
         String s = MainActivity.shared;
         MainActivity.shared = null;
         return s == null ? "" : s;
+    }
+
+    // 0.9.2: the notification that stays while a play ("game") or reading ("book") timer runs; start is ms since 1970
+    @JavascriptInterface
+    public void timerShow(String kind, String title, String text, String start, String label) {
+        long t;
+        try {
+            t = Long.parseLong(start);
+        } catch (Throwable e) {
+            t = System.currentTimeMillis();
+        }
+        Notifier.timer(ctx, kind, title, text, t, label);
+    }
+
+    @JavascriptInterface
+    public void timerHide(String kind) {
+        Notifier.timerCancel(ctx, kind);
     }
 
     // a notification with a button (Mark watched); the tap is written to pending_actions.json for the app to apply
@@ -1184,7 +1201,7 @@ public class Bridge {
 
     @JavascriptInterface
     public String version() {
-        return "0.9.1";
+        return "0.9.2";
     }
 
     // ---------- background sync & notifications ----------

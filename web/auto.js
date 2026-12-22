@@ -16,6 +16,7 @@
     ["bundle", "Bundle game versions, follow your multiverses", "Remakes, remasters and re-releases join their original (a copy is kept first); games whose series was only guessed join your list's multiverse."],
     ["dupes", "Merge exact duplicates", "Two entries with the same IMDb, TMDB or Steam id become one (a copy is kept first; History › Undo)."],
     ["streamwatch", "Streaming changes on your watchlist", "Once a day up to 15 watchlist films and series are checked again (each about once a week): new on one of your services, gone from it, or leaving soon when JustWatch gives the date."],
+    ["shelfwait", "Scans waiting for a lookup", "Barcodes the barcode service couldn't look up when you scanned them (its 100 a day used up, or no answer) are looked up again once a day; a notification says what was found."],
     ["shelf4k", "4K for films on your shelf", "Once a week up to 10 films you own only on Blu-ray or DVD are looked up on blu-ray.com's 4K section; a notification when one is out in 4K."],
     ["backupcheck", "Check the weekly copy", "Once a week the newest automatic copy of your data is opened and compared with what you have, so a broken copy is found before you need it."],
   ];
@@ -212,6 +213,15 @@
       }
       return fresh;
     }
+    // 0.9.2: the shelf's waiting list, once a day
+    async function shelfWait(now = Date.now()) {
+      if (!on("shelfwait") || typeof window === "undefined" || !window.SagaShelf || !window.SagaShelf.waitList().some(w => !w.unknown)) return;
+      if (now - (+db().get("shelf_wait_at", "0") || 0) < 20 * 3600e3) return;
+      if (paused("UPCitemdb")) { log("shelfwait", "Skipped: the barcode service failed 3 times in a row, tried again in a few hours (Speed on this phone)"); return; }
+      db().set("shelf_wait_at", String(now));
+      const r = await window.SagaShelf.retryWaiting(now);
+      if (r.done.length || r.unknown.length) log("shelfwait", `Waiting scans: ${r.done.length} found${r.done.length ? ` (${r.done.map(d => d.title).filter(Boolean).slice(0, 4).join(", ")})` : ""}${r.unknown.length ? `, ${r.unknown.length} unknown to the barcode service` : ""}`);
+    }
     async function shelf4k() {
       if (!on("shelf4k") || typeof window === "undefined" || !window.SagaShelf) return;
       if (paused("blu-ray.com")) { log("shelf4k", "Skipped: blu-ray.com failed 3 times in a row, tried again in a few hours (Speed on this phone)"); return; }
@@ -222,7 +232,7 @@
       if (running) return; running = true;
       try {
         retryLater();
-        for (const [name, fn] of [["backupcheck", backupCheck], ["bundle", bundle], ["dupes", dupes], ["gamecanon", gameCanon], ["cast", cast], ["gameinfo", gameInfo], ["streamwatch", streamWatch], ["shelf4k", shelf4k]]) {
+        for (const [name, fn] of [["backupcheck", backupCheck], ["bundle", bundle], ["dupes", dupes], ["gamecanon", gameCanon], ["cast", cast], ["gameinfo", gameInfo], ["streamwatch", streamWatch], ["shelfwait", shelfWait], ["shelf4k", shelf4k]]) {
           if (S.ui.job) break;
           try { if (typeof window !== "undefined" && window.__sagaCtx) window.__sagaCtx("by itself: " + name); } catch (e) { /* none */ }
           try { await fn(); } catch (e) { S.logError("auto " + name, e.message); }
@@ -237,7 +247,7 @@
       return `<section>${S.Kit.head("Done by itself")}${typeof window !== "undefined" && window.__sagaWeb ? `<p class="small muted" style="margin:0 0 8px">Your phone does these (so they don't run twice); the switches here change what it does, and the list shows what it did.</p>` : ""}<div class="card" style="padding:10px">${JOBS.map(([k, t, d]) => `<label class="switch"><input type="checkbox" data-action="autoset" data-k="${k}" ${on(k) ? "checked" : ""}><span><b>${esc(t)}</b><small class="muted" style="display:block">${esc(d)}</small></span></label>`).join("")}</div>
         <div class="listcard" style="margin-top:8px">${a.length ? a.slice(0, 20).map(x => `<div class="item"><div class="grow" style="min-width:0"><div class="small">${esc(x.what)}</div><div class="small muted">${esc(when(x.at))}</div></div></div>`).join("") : `<p class="small muted" style="padding:8px 0">Nothing yet: it runs after each sync.</p>`}</div></section>`;
     }
-    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo, backupCheck, streamWatch }, _countsOf: countsOf };
+    return { run, html, retryLater, JOBS, log, on, _jobs: { dupes, gameCanon, cast, gameInfo, backupCheck, streamWatch, shelfWait }, _countsOf: countsOf };
   }
   root.SagaAuto = { make, JOBS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SagaAuto;

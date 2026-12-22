@@ -2,6 +2,12 @@
    as CHANGES in app.js; a version missing here is shown in English with a note. */
 (function () {
   window.SAGA_CHANGES_IT = {
+    "0.9.2": ["Libri: un timer di lettura su ogni libro che stai leggendo. Avvialo, leggi, tocca Ferma e scrivi la pagina a cui sei arrivata. Dopo 3 sessioni cronometrate Dove va il tuo tempo usa i tuoi veri minuti a pagina invece del numero che avevi scelto.",
+      "Mentre è attivo un timer di gioco o di lettura, resta una notifica silenziosa con il tempo che scorre e un pulsante Ferma. Per un gioco, Ferma registra la sessione fino al momento in cui hai toccato; per un libro, Saga si apre e chiede a che pagina sei arrivata.",
+      "Il tuo scaffale: quando il servizio dei codici a barre ha finito le ricerche del giorno (o non risponde), la scansione va in una lista d'attesa su Il tuo scaffale. Saga le cerca di nuovo una volta al giorno, mette sullo scaffale ciò che trova e te lo dice; quelle che non conosce restano in elenco perché tu scriva il titolo.",
+      "Servizi esterni: IMDb, JustWatch e blu-ray.com ora dicono anche quando una pagina torna in una forma che Saga non sa leggere (il sito è cambiato), non solo quando non rispondono. 3 di fila e quel servizio va in pausa per ciò che Saga fa da sola, indicato come \"pagina cambiata\".",
+      "Un Fold aperto tenuto in verticale (da 680 px di larghezza): un titolo ora si apre accanto all'elenco, nella metà destra, con la barra laterale a sole icone. Sugli schermi più larghi l'elenco non passa più sotto il bordo del pannello. Impostazioni › Home può disattivarlo.",
+      "Corretto: Trova su Steam e Collega nella pagina di un gioco potevano dare un errore quando nessun gioco corrispondeva. Trovato da un nuovo test che tocca ogni pulsante di ogni schermata (quasi 500)."],
     "0.9.1": ["Il tuo scaffale: il codice a barre di un libro (un ISBN, 978 o 979) va direttamente ai tuoi libri e viene cercato lì, così i libri non consumano più le 100 ricerche al giorno del servizio dei codici a barre.",
       "Giochi: un timer di gioco nella pagina di ogni gioco. Avvialo, chiudi pure Saga, e Ferma e registra aggiunge la sessione (con il giorno in cui l'hai avviato). Mentre è attivo, la parte alta di Giochi lo mostra con un pulsante per fermarlo. Oltre 12 ore registra 12 h e te lo dice.",
       "Dove va il tuo tempo: scegli la tua velocità di lettura (da 1 a 4 minuti a pagina) per le ore di lettura. Saga non può cronometrare la lettura; i giorni che restano vengono già dalle pagine al giorno che hai letto ultimamente.",

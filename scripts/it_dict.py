@@ -884,9 +884,34 @@ P += [
 ]
 D.update({
   "Details beside the list on wide screens": "Dettagli accanto all'elenco sugli schermi larghi",
-  "An opened Fold held sideways, a tablet or the website (from 880 px wide): a title opens next to the list. Off: it opens over the page, as on a phone": "Un Fold aperto tenuto in orizzontale, un tablet o il sito (da 880 px di larghezza): un titolo si apre accanto all'elenco. Disattivato: si apre sopra la pagina, come su un telefono",
+  "An opened Fold, a tablet or the website (from 680 px wide): a title opens next to the list. Off: it opens over the page, as on a phone": "Un Fold aperto, un tablet o il sito (da 680 px di larghezza): un titolo si apre accanto all'elenco. Disattivato: si apre sopra la pagina, come su un telefono",
   "Outside services": "Servizi esterni", "Service": "Servizio", "Now": "Ora", "Last worked": "Ultima volta riuscito", "Last failed": "Ultimo errore",
   "After 3 failures in a row a service is paused for 6 hours for what Saga does by itself; what you start yourself still asks it.": "Dopo 3 errori di fila un servizio viene messo in pausa per 6 ore per ciò che Saga fa da sola; ciò che avvii tu lo interroga comunque.",
   "paused": "in pausa", "working": "funziona",
 })
 P += [ (rf"{N} failed in a row", "$1 falliti di fila") ]
+
+# 0.9.2
+D.update({
+  "Start a reading timer": "Avvia un timer di lettura", "Stop": "Ferma", "Save": "Salva", "Discard": "Scarta", "Try now": "Prova ora", "Type it": "Scrivilo",
+  "Time 3 sessions and Saga learns how fast you read": "Cronometra 3 sessioni e Saga impara quanto leggi veloce",
+  "Waiting for a lookup": "In attesa di ricerca",
+  "The barcode service couldn't look these up when you scanned them. Saga tries again once a day and tells you what it found.": "Il servizio dei codici a barre non ha potuto cercarli quando li hai scansionati. Saga riprova una volta al giorno e ti dice cosa ha trovato.",
+  "Or time your reading on a book's page: after 3 sessions Saga uses your real speed.": "Oppure cronometra la lettura nella pagina di un libro: dopo 3 sessioni Saga usa la tua velocità reale.",
+  "Looking them up…": "Li cerco…", "Scans waiting for a lookup": "Scansioni in attesa di ricerca",
+  "Barcodes the barcode service couldn't look up when you scanned them (its 100 a day used up, or no answer) are looked up again once a day; a notification says what was found.": "I codici a barre che il servizio non ha potuto cercare quando li hai scansionati (finite le 100 del giorno, o nessuna risposta) vengono cercati di nuovo una volta al giorno; una notifica dice cosa è stato trovato.",
+  "page changed: paused": "pagina cambiata: in pausa", "a page it couldn't read": "una pagina che non ha saputo leggere",
+  "Stopped reading": "Lettura fermata", "Now reading": "Stai leggendo",
+})
+P += [
+  (r"Reading timer on since (\S+) · (.+)", "Timer di lettura attivo dalle $1 · $2"), (r"Reading timer on for (.+)", "Timer di lettura attivo per $1"),
+  (r"You read about ([\d.]+) min a page \((\d+) timed sessions of this book\)", "Leggi circa $1 min a pagina ($2 sessioni cronometrate di questo libro)"),
+  (r"You read about ([\d.]+) min a page \((\d+) timed sessions\)", "Leggi circa $1 min a pagina ($2 sessioni cronometrate)"),
+  (r"The timer for (.+) is on: starting this one stops it first", "Il timer per $1 è attivo: avviando questo, prima si ferma quello"),
+  (r"(.+) of reading", "$1 di lettura"), (r"From page (\d+)\. Which page are you on now\?", "Dalla pagina $1. A che pagina sei ora?"),
+  (r"(.+), stopped at (\S+): which page are you on\?", "$1, fermato alle $2: a che pagina sei?"),
+  (r"Logged (.+), (\d+) pages \(([\d.]+) min a page\)", "Registrati $1, $2 pagine ($3 min a pagina)"),
+  (r"([\d.]+) min a page, measured from (\d+) timed reading sessions\.", "$1 min a pagina, misurati da $2 sessioni di lettura cronometrate."),
+  (r"Scanned (.+) · the barcode service doesn't know it", "Scansionato il $1 · il servizio dei codici a barre non lo conosce"),
+  (r"Scanned (.+) · tried (\d+)×", "Scansionato il $1 · provato $2 volte"), (r"Scanned (.+)", "Scansionato il $1"),
+]

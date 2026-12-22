@@ -1893,6 +1893,8 @@
     const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
     const out = new Map();
     if (m) { try { walkTitles(JSON.parse(m[1]), out); } catch (e) { /* ignore */ } }
+    // every IMDb page has this data block; a full page without it means IMDb changed its pages
+    if (html.length > 5000) pageOk("IMDb", !!m, "a list page without its data block");
     if (!out.size) for (const tt of new Set(html.match(/tt\d{7,9}/g) || [])) out.set(tt, { imdb: tt, title: null, year: null, medium: "Movie" });
     if (!out.size) throw new Error("no titles found in page");
     return [...out.values()];
@@ -2309,6 +2311,8 @@ fragment T on MovieOrShowOrSeasonOrEpisode {
     }
     return justWatch0(http, region, c, ids, extra, false);
   }
+  // 0.9.2: a parser tells sources.js whether the page came in the shape it reads (a changed site otherwise looks "working")
+  const pageOk = (name, ok, why) => { try { const S = typeof window !== "undefined" && window.SagaSources; if (S) { if (ok) S.parsed(name); else S.broken(name, why); } } catch (e) { /* only a report */ } };
   async function justWatch0(http, region, c, ids, extra, leave) {
     extra = extra.filter(cc => /^[A-Z]{2}$/.test(cc) && cc !== region).slice(0, 14);
     const vars = { country: region, language: "en", first: 5, filter: { searchQuery: c.title, includeTitlesWithoutUrl: true }, offerFilter: { bestOnly: false } };
@@ -2326,8 +2330,10 @@ fragment T on MovieOrShowOrSeasonOrEpisode {
     if (res.errors && !res.data) {
       if (leave && /availableTo|Cannot query field/i.test(JSON.stringify(res.errors))) throw new Error("JustWatch: Cannot query field availableTo");
       if (extra.length) return justWatch0(http, region, c, ids, [], leave);
+      if (/Cannot query field|Unknown argument|Unknown type/i.test(JSON.stringify(res.errors))) pageOk("JustWatch", false, "its API no longer takes Saga's question");
       throw new Error(`JustWatch: ${(res.errors[0] || {}).message || "error"}`);
     }
+    pageOk("JustWatch", !!(res.data && res.data.popularTitles && Array.isArray(res.data.popularTitles.edges)), "an answer without the list of titles");
     const nodes = (((res.data || {}).popularTitles || {}).edges || []).map(e => e.node).filter(Boolean);
     const node = nodes.find(n => { const x = ((n.content || {}).externalIds) || {}; return (ids.imdb && x.imdbId === ids.imdb) || (ids.tmdb && String(x.tmdbId) === String(ids.tmdb)); })
       || nodes.find(n => n.content && norm(n.content.title) === norm(c.title) && (!c.year || Math.abs((n.content.originalReleaseYear || 0) - c.year) <= 1));

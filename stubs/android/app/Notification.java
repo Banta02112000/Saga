@@ -17,6 +17,9 @@ public class Notification {
         public Builder setProgress(int max, int progress, boolean indeterminate) { return this; }
         public Builder setOngoing(boolean b) { return this; }
         public Builder setOnlyAlertOnce(boolean b) { return this; }
+        public Builder setShowWhen(boolean b) { return this; }
+        public Builder setWhen(long t) { return this; }
+        public Builder setUsesChronometer(boolean b) { return this; }
         public Builder addAction(int icon, CharSequence title, PendingIntent p) { return this; }
         public Notification build() { return null; }
     }

@@ -7,7 +7,7 @@
   const DAY = 864e5;
   const GB = "https://www.googleapis.com/books/v1/volumes";
   const OL = "https://openlibrary.org";
-  const UA = { "User-Agent": "Saga/0.9.1 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
+  const UA = { "User-Agent": "Saga/0.9.2 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
   const STATUSES = ["reading", "paused", "want", "read", "dnf"];
   const STATUS_LABEL = { reading: "Reading", paused: "Paused", want: "Want to read", read: "Read", dnf: "Did not finish" };
   const FORMATS = ["Paper", "Ebook", "Audio"];
@@ -121,6 +121,32 @@
     b.currentPage = page;
     if (b.pages && page >= b.pages && b.status === "reading") setStatus(b, "read", now);
     return b;
+  }
+  // 0.9.2: timed reading. A session is { t0, t1, p0, p1 } (start and end time, the page at each). From 3 sessions on, your
+  // minutes a page come from them; until then null (the setting in Where your time goes is used).
+  const TIMED_MIN = 3;
+  function addTimed(b, t0, t1, p0, p1) {
+    const mins = (t1 - t0) / 60000, pages = (+p1 || 0) - (+p0 || 0);
+    if (!(mins >= 1)) return null;
+    const s = { t0: Math.round(t0), t1: Math.round(t1), p0: Math.max(0, Math.round(+p0 || 0)), p1: Math.max(0, Math.round(+p1 || 0)) };
+    b.timed = (b.timed || []).concat([s]).slice(-200);
+    void pages; return s;
+  }
+  // only sessions that moved forward and read at a believable speed (6 s to 15 min a page) count
+  function timedSessions(books) {
+    const l = [];
+    for (const b of books || []) for (const s of b.timed || []) {
+      const mins = (s.t1 - s.t0) / 60000, pages = s.p1 - s.p0;
+      if (pages > 0 && mins >= 1 && mins / pages >= 0.1 && mins / pages <= 15) l.push({ id: b.id, mins, pages });
+    }
+    return l;
+  }
+  function minPerPage(books, id) {
+    const all = timedSessions(books), mine = id ? all.filter(s => s.id === id) : [];
+    const use = mine.length >= TIMED_MIN ? mine : all.length >= TIMED_MIN ? all : null;
+    if (!use) return null;
+    const m = use.reduce((a, s) => a + s.mins, 0), p = use.reduce((a, s) => a + s.pages, 0);
+    return { mpp: Math.round(m / p * 100) / 100, sessions: use.length, own: use === mine };
   }
   const percent = b => (b.status === "read" ? 100 : b.manga && b.chapters ? Math.min(100, Math.round((b.chapter || 0) / b.chapters * 100)) : b.pages ? Math.min(100, Math.round((b.currentPage || 0) / b.pages * 100)) : 0);
   // manga: marked as such, a manga category or format, or one of the Italian manga publishers
@@ -698,7 +724,7 @@ IN MY LIBRARY: ${lib.books.map(b => b.title).slice(0, 400).join("; ")}`;
     return null;
   }
 
-  const API = { isManga, isLN, formatOf, formatStats, fromJikanManga, searchManga, setChapter, STATUSES, STATUS_LABEL, FORMATS, norm, isbnDigits, validIsbn13, validIsbn10, isbn10to13, bookIsbn, parseSeries, blankBook, Library, setStatus, setPage, percent,
+  const API = { isManga, isLN, formatOf, formatStats, fromJikanManga, searchManga, setChapter, STATUSES, STATUS_LABEL, FORMATS, norm, isbnDigits, validIsbn13, validIsbn10, isbn10to13, bookIsbn, parseSeries, blankBook, Library, setStatus, setPage, percent, addTimed, timedSessions, minPerPage, TIMED_MIN,
     fromGoogle, fromOpenLibrary, priceFrom, search, ebookPrice, logPrice, priceCheck, storeLinks, seriesList, stats, readImport, applyImport, parseCsv,
     genericBooks, authorWorks, readsOf, addRead, removeRead, authorsOf, seriesPrompt, parseSeriesAnswer, nextPrompt, newsPrompt, parseJson, suggestionBooks, indexFor, decodeLine, eur, hashId, isoDay };
   if (typeof module !== "undefined" && module.exports) module.exports = API;

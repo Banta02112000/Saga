@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
         }
         takeShare(getIntent());
         takeOauth(getIntent());
+        takePending(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(BG);
         WebSettings s = web.getSettings();
@@ -218,6 +219,19 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    // 0.9.2: a notification button that opens Saga and carries an action (a reading timer's Stop): noted like Mark watched
+    void takePending(Intent i) {
+        try {
+            String p = i == null ? null : i.getStringExtra("pending");
+            if (p == null) return;
+            i.removeExtra("pending");
+            ActionReceiver.add(this, p);
+            int nid = i.getIntExtra("nid", 0);
+            if (nid != 0) ((android.app.NotificationManager) getSystemService("notification")).cancel(nid);
+        } catch (Throwable ignored) {
+        }
+    }
+
     static String tabHash(Intent i) {
         String tab = i == null ? null : i.getStringExtra("tab");
         return tab == null ? "" : "#" + tab.replaceAll("[^a-z]", "");
@@ -248,6 +262,7 @@ public class MainActivity extends Activity {
         setIntent(i);
         if (takeShare(i) && web != null) web.evaluateJavascript("window.__sharePoll && window.__sharePoll()", null);
         if (takeOauth(i) && web != null) web.evaluateJavascript("window.__oauthPoll && window.__oauthPoll()", null);
+        takePending(i);
         String h = tabHash(i);
         if (web != null && h.length() > 1) {
             web.evaluateJavascript("window.__openTab && window.__openTab('" + h.substring(1) + "')", null);

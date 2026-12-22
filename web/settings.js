@@ -164,7 +164,7 @@
           return h.length ? `<ul class="plain">${h.map(([k, v]) => `<li class="row"><span class="grow">${A.esc(v.label || k)}<span class="small muted">${k.startsWith("show|") ? ", all episodes" : ""}</span></span><button class="btn quiet" data-action="upshow" data-key="${A.esc(k)}">Show</button></li>`).join("")}</ul>`
             : `<p class="muted small">Shows and releases you hide in the calendar appear here.</p>`; })()}
         <label class="switch"><input type="checkbox" data-setting="home_calendar" ${A.db.get("home_calendar", "1") === "1" ? "checked" : ""}><span>Show the next two weeks on Home</span></label>
-        <label class="switch"><input type="checkbox" data-setting="side_pane" ${A.db.get("side_pane", "1") === "1" ? "checked" : ""}><span>Details beside the list on wide screens<small class="muted" style="display:block">An opened Fold held sideways, a tablet or the website (from 880 px wide): a title opens next to the list. Off: it opens over the page, as on a phone</small></span></label>
+        <label class="switch"><input type="checkbox" data-setting="side_pane" ${A.db.get("side_pane", "1") === "1" ? "checked" : ""}><span>Details beside the list on wide screens<small class="muted" style="display:block">An opened Fold, a tablet or the website (from 680 px wide): a title opens next to the list. Off: it opens over the page, as on a phone</small></span></label>
         <h2 style="margin-top:18px">Hidden franchises</h2>
         ${hidden.length ? `<ul class="plain">${hidden.map(h => `<li class="row"><span class="grow">${A.esc(h)}</span><button class="btn quiet" data-action="unhide" data-f="${A.esc(h)}">Show</button></li>`).join("")}</ul>`
           : `<p class="muted small">Franchises you hide on the Missing tab appear here.</p>`}

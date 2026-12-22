@@ -77,8 +77,17 @@
     const other = t && lib().get(t.id);
     return `<div class="row" style="margin:0 0 4px;gap:6px"><button class="btn small" data-action="gtimerstart">${K.icon("plus")}Start a timer</button>${other ? `<span class="small muted">The timer for ${esc(other.title)} is on: starting this one logs that first</span>` : ""}</div>`;
   }
+  // 0.9.2: the notification that stays while the timer runs (with a Stop and log button), in the app only
+  function timerNote() {
+    try {
+      if (!window.Android || !Android.timerShow) return;
+      const t = timerOf(), g = t && lib().get(t.id);
+      if (g) Android.timerShow("game", `Playing ${g.title}`, `Started at ${new Date(t.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`, String(t.t), "Stop and log");
+      else Android.timerHide("game");
+    } catch (e) { /* the notification is a nicety */ }
+  }
   function stopTimer(now = Date.now()) {
-    const t = timerOf(); Saga.db.set("gtimer", "null"); if (!t) return 0;
+    const t = timerOf(); Saga.db.set("gtimer", "null"); timerNote(); if (!t) return 0;
     const g = lib().get(t.id); if (!g) return 0;
     let m = timerMins(t, now); const long = m > TMAX; if (long) m = TMAX;
     if (m < 1) { K.toast("Less than a minute: nothing logged"); return 0; }
@@ -428,8 +437,8 @@
       case "gsess": { const h = document.getElementById("gSessH"), mins = el.dataset.m ? +el.dataset.m : Math.round((parseFloat(String(h && h.value || "").replace(",", ".")) || 0) * 60);
         if (!mins) { K.toast("Type the hours played"); return true; }
         G.logSession(g, mins, (document.getElementById("gDate") || {}).value || today()); reopen(); K.toast(`Logged ${hm(mins)}`); return true; }
-      case "gtimerstart": { const t = timerOf(); if (t && t.id !== g.id) stopTimer(); Saga.db.set("gtimer", JSON.stringify({ id: g.id, t: Date.now() })); reopen(); K.toast(`Timer on for ${g.title}`); return true; }
-      case "gtimercancel": { Saga.db.set("gtimer", "null"); reopen(); K.toast("Timer cancelled: nothing logged"); return true; }
+      case "gtimerstart": { const t = timerOf(); if (t && t.id !== g.id) stopTimer(); Saga.db.set("gtimer", JSON.stringify({ id: g.id, t: Date.now() })); timerNote(); reopen(); K.toast(`Timer on for ${g.title}`); return true; }
+      case "gtimercancel": { Saga.db.set("gtimer", "null"); timerNote(); reopen(); K.toast("Timer cancelled: nothing logged"); return true; }
       case "gunsess": { g.sessions.splice(+el.dataset.i, 1); reopen(); return true; }
       case "grate": { const v = +el.dataset.v * 2; g.rating = g.rating === v ? v - 1 : g.rating === v - 1 ? 0 : v; reopen(); return true; }
       case "gbundles": { const id = g.id; ui.bundles = { id, busy: true }; reopen();
@@ -550,10 +559,13 @@
       .map(x => [x, score(x)]).sort((a, b) => b[1] - a[1] || String(a[0].date || "9999").localeCompare(String(b[0].date || "9999"))).slice(0, 40).map(p => p[0]);
     return hits.length ? `<div class="listcard">${hits.map(x => `<div class="item" style="flex-wrap:wrap;gap:6px"><div class="grow" style="min-width:160px"><b class="ell" style="display:block">${esc(x.title)}</b><div class="small muted">${esc([String(x.date || "").slice(0, 4), x.platform].filter(Boolean).join(" · "))}</div></div>
       <button class="btn small" data-action="glinkdo" data-how="remake" data-id="${esc(x.id)}">Its remake</button><button class="btn quiet small" data-action="glinkdo" data-how="original" data-id="${esc(x.id)}">Its original</button><button class="btn quiet small" data-action="glinkdo" data-how="same" data-id="${esc(x.id)}">Same game</button></div>`).join("")}</div>`
-      : `<p class="small muted">${n ? "No game matches." : "Type part of the other game's title."}</p>`;
+      : `<p class="small muted">${qw.length ? "No game matches." : "Type part of the other game's title."}</p>`;
   }
   function input(el) {
     if (el.dataset.glq) { const g = lib().get(ui.linkFor), box = document.getElementById("glinkList"); if (g && box) box.innerHTML = linkList(g, el.value); return false; } if (el.dataset.gq) { ui.q = el.value; ui.lim = 120; return "grid"; } if (el.dataset.gsq) { ui.sq = el.value; } return false; }
   function enter(el) { if (el.dataset.gsq) { ui.sq = el.value; search(); return true; } return false; }
-  K.mods.games = { title: "Games", render, act, change, input, enter, open, ui, posterOf, tileOf };
+  // Stop and log tapped in the notification: logged up to the moment of the tap
+  function timerStopAt(ms) { const t = timerOf(); if (!t) return 0; const m = stopTimer(Math.max(t.t, +ms || Date.now())); Saga.render(); return m; }
+  setTimeout(timerNote, 1500); // after a restart of the phone the notification is put back
+  K.mods.games = { title: "Games", render, act, change, input, enter, open, ui, posterOf, tileOf, timerStopAt, timerNote };
 })();

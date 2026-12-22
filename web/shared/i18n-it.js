@@ -28,7 +28,7 @@ window.BANTA_IT = {
 "Paste": "Incolla",
 "Import": "Importa",
 "Export": "Esporta",
-"Stop": "Basta",
+"Stop": "Ferma",
 "Continue": "Continua",
 "Apply": "Applica",
 "Reset": "Ripristina",
@@ -462,7 +462,7 @@ window.BANTA_IT = {
 "Canon › Settings › Backup saves every tab at once, books included. This saves only your books.": "Visione › Impostazioni › Backup salva tutte le schede insieme, libri compresi. Questo salva solo i tuoi libri.",
 "A BookCheck backup (BookCheck › Backup › Export), a Goodreads export (goodreads.com › My Books › Import and export) or a StoryGraph export. Books you already have keep your data; only empty fields are filled in.": "Un backup di BookCheck (BookCheck › Backup › Export), un'esportazione di Goodreads (goodreads.com › My Books › Import and export) o di StoryGraph. I libri che hai già mantengono i tuoi dati; si riempiono solo i campi vuoti.",
 "Merge with my library": "Unisci alla mia libreria",
-"Looking them up…": "Ricerca in corso…",
+"Looking them up…": "Li cerco…",
 "You have everything we could find.": "Hai tutto quello che abbiamo trovato.",
 "Editions are merged by title.": "Le edizioni sono unite per titolo.",
 "Read before": "Letto prima",
@@ -1447,14 +1447,28 @@ window.BANTA_IT = {
 "Less than a minute: nothing logged": "Meno di un minuto: niente registrato",
 "That's a book: looking it up in your books": "È un libro: lo cerco tra i tuoi libri",
 "Details beside the list on wide screens": "Dettagli accanto all'elenco sugli schermi larghi",
-"An opened Fold held sideways, a tablet or the website (from 880 px wide): a title opens next to the list. Off: it opens over the page, as on a phone": "Un Fold aperto tenuto in orizzontale, un tablet o il sito (da 880 px di larghezza): un titolo si apre accanto all'elenco. Disattivato: si apre sopra la pagina, come su un telefono",
+"An opened Fold, a tablet or the website (from 680 px wide): a title opens next to the list. Off: it opens over the page, as on a phone": "Un Fold aperto, un tablet o il sito (da 680 px di larghezza): un titolo si apre accanto all'elenco. Disattivato: si apre sopra la pagina, come su un telefono",
 "Outside services": "Servizi esterni",
 "Now": "Ora",
 "Last worked": "Ultima volta riuscito",
 "Last failed": "Ultimo errore",
 "After 3 failures in a row a service is paused for 6 hours for what Saga does by itself; what you start yourself still asks it.": "Dopo 3 errori di fila un servizio viene messo in pausa per 6 ore per ciò che Saga fa da sola; ciò che avvii tu lo interroga comunque.",
 "paused": "in pausa",
-"working": "funziona"
+"working": "funziona",
+"Start a reading timer": "Avvia un timer di lettura",
+"Discard": "Scarta",
+"Try now": "Prova ora",
+"Type it": "Scrivilo",
+"Time 3 sessions and Saga learns how fast you read": "Cronometra 3 sessioni e Saga impara quanto leggi veloce",
+"Waiting for a lookup": "In attesa di ricerca",
+"The barcode service couldn't look these up when you scanned them. Saga tries again once a day and tells you what it found.": "Il servizio dei codici a barre non ha potuto cercarli quando li hai scansionati. Saga riprova una volta al giorno e ti dice cosa ha trovato.",
+"Or time your reading on a book's page: after 3 sessions Saga uses your real speed.": "Oppure cronometra la lettura nella pagina di un libro: dopo 3 sessioni Saga usa la tua velocità reale.",
+"Scans waiting for a lookup": "Scansioni in attesa di ricerca",
+"Barcodes the barcode service couldn't look up when you scanned them (its 100 a day used up, or no answer) are looked up again once a day; a notification says what was found.": "I codici a barre che il servizio non ha potuto cercare quando li hai scansionati (finite le 100 del giorno, o nessuna risposta) vengono cercati di nuovo una volta al giorno; una notifica dice cosa è stato trovato.",
+"page changed: paused": "pagina cambiata: in pausa",
+"a page it couldn't read": "una pagina che non ha saputo leggere",
+"Stopped reading": "Lettura fermata",
+"Now reading": "Stai leggendo"
 };
 window.BANTA_IT_PAT = [
 [
@@ -2804,5 +2818,57 @@ window.BANTA_IT_PAT = [
 [
 "(\\d[\\d,.]*) failed in a row",
 "$1 falliti di fila"
+],
+[
+"Reading timer on since (\\S+) · (.+)",
+"Timer di lettura attivo dalle $1 · $2"
+],
+[
+"Reading timer on for (.+)",
+"Timer di lettura attivo per $1"
+],
+[
+"You read about ([\\d.]+) min a page \\((\\d+) timed sessions of this book\\)",
+"Leggi circa $1 min a pagina ($2 sessioni cronometrate di questo libro)"
+],
+[
+"You read about ([\\d.]+) min a page \\((\\d+) timed sessions\\)",
+"Leggi circa $1 min a pagina ($2 sessioni cronometrate)"
+],
+[
+"The timer for (.+) is on: starting this one stops it first",
+"Il timer per $1 è attivo: avviando questo, prima si ferma quello"
+],
+[
+"(.+) of reading",
+"$1 di lettura"
+],
+[
+"From page (\\d+)\\. Which page are you on now\\?",
+"Dalla pagina $1. A che pagina sei ora?"
+],
+[
+"(.+), stopped at (\\S+): which page are you on\\?",
+"$1, fermato alle $2: a che pagina sei?"
+],
+[
+"Logged (.+), (\\d+) pages \\(([\\d.]+) min a page\\)",
+"Registrati $1, $2 pagine ($3 min a pagina)"
+],
+[
+"([\\d.]+) min a page, measured from (\\d+) timed reading sessions\\.",
+"$1 min a pagina, misurati da $2 sessioni di lettura cronometrate."
+],
+[
+"Scanned (.+) · the barcode service doesn't know it",
+"Scansionato il $1 · il servizio dei codici a barre non lo conosce"
+],
+[
+"Scanned (.+) · tried (\\d+)×",
+"Scansionato il $1 · provato $2 volte"
+],
+[
+"Scanned (.+)",
+"Scansionato il $1"
 ]
 ];

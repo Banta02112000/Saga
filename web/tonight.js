@@ -131,7 +131,10 @@
   const span = d => !isFinite(d) || d <= 0 ? "" : d < 1.5 ? "about a day" : d < 60 ? `about ${Math.round(d)} days` : d < 730 ? `about ${Math.round(d / 30)} months` : `about ${Math.round(d / 36.5) / 10} years`;
   // 0.9.1: your reading speed, minutes a page (Saga can't time your reading: book logs have pages and days, not minutes)
   const MPP = [1, 1.5, 2, 2.5, 3, 4];
-  const mpp = () => { const v = +(A().db.get("read_mpp", "1.5")); return v >= 0.3 && v <= 10 ? v : 1.5; };
+  const mppSet = () => { const v = +(A().db.get("read_mpp", "1.5")); return v >= 0.3 && v <= 10 ? v : 1.5; };
+  // 0.9.2: measured from timed reading once there are 3 sessions (books-ui.js timer), otherwise the speed you picked
+  const measured = () => { try { return window.BooksCore && A().books ? window.BooksCore.minPerPage(A().books.books) : null; } catch (e) { return null; } };
+  const mpp = () => { const m = measured(); return m ? m.mpp : mppSet(); };
   function timeData(now = Date.now()) {
     const a = A(), Act = window.Activity, ev = a.activity(), perPage = mpp();
     // universe of a film or series: its canon franchise (by IMDb id); of a game: its multiverse
@@ -166,7 +169,8 @@
       ${uni.length ? `<h4 style="margin:10px 0 4px">Universes you spent most time in</h4><div class="listcard">${uni.map(u => `<div class="item"><div class="grow" style="min-width:0"><b class="ell">${esc(u.name)}</b><div class="small muted">${[u.watch ? `watching ${H(u.watch)}` : "", u.play ? `playing ${H(u.play)}` : "", u.read ? `reading ${H(u.read)}` : ""].filter(Boolean).join(" · ")}</div></div><b class="small">${H(u.all)}</b></div>`).join("")}</div>` : ""}
       <h4 style="margin:12px 0 4px">What's waiting, at your pace</h4><div class="listcard">${left.map(([k, l, m, p, what]) => `<div class="item"><div class="grow" style="min-width:0"><b>${l}: ${H(m)}</b><div class="small muted">${esc(what)}${p > 0 ? ` · you average ${H(p)} a day` : ""}</div></div><span class="small">${m ? (p > 0 ? esc(span(m / p)) : "no pace yet") : "nothing waiting"}</span></div>`).join("")}</div>
       <p class="small muted" style="margin:8px 0 0">Pace: the last 90 days. Playing counts logged sessions (a game finished without sessions counts its time to beat). Reading is estimated from pages at your speed:</p>
-      <div class="chips" style="margin-top:4px">${MPP.map(v => `<button class="chip" data-action="xmpp" data-v="${v}" aria-pressed="${v === mpp()}">${v} min a page</button>`).join("")}</div>
+      ${measured() ? `<p class="small" style="margin:4px 0 0"><b>${measured().mpp} min a page</b>, measured from ${measured().sessions} timed reading sessions.</p>` : `<div class="chips" style="margin-top:4px">${MPP.map(v => `<button class="chip" data-action="xmpp" data-v="${v}" aria-pressed="${v === mppSet()}">${v} min a page</button>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0 0">Or time your reading on a book's page: after 3 sessions Saga uses your real speed.</p>`}
       <p class="small muted" style="margin:4px 0 0">The days left don't depend on it: they come from the pages a day you've read lately.</p>`;
   }
 

@@ -60,8 +60,10 @@
   // ---- barcode → product: UPCitemdb's free lookup (100 a day, no key)
   async function lookup(code) {
     const r = await A().Native.http("GET", `https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(code)}`, { headers: { Accept: "application/json" } });
-    if (r.status === 429) throw new Error("The barcode service's free limit for today is used up: type the title instead.");
-    if (r.status !== 200) throw new Error(`The barcode service answered ${r.status || "nothing"}: type the title instead.`);
+    // 0.9.2: out of lookups for today, or no answer: the scan goes on the waiting list (wait), tried again tomorrow
+    if (r.status === 429) throw Object.assign(new Error("The barcode service's free limit for today is used up"), { wait: true });
+    if (!r.status || r.status >= 500) throw Object.assign(new Error(`The barcode service didn't answer (${r.status || "no connection"})`), { wait: true });
+    if (r.status !== 200) throw new Error(`The barcode service answered ${r.status}: type the title instead.`);
     const j = JSON.parse(r.body || "{}"), it = (j.items || [])[0];
     return it ? Object.assign(parseProduct(it.title), { ean: code, name: it.title }) : null;
   }
@@ -78,15 +80,21 @@
     if (now - (+db.get("shelf_4k_at", "0") || 0) < 7 * 864e5) return [];
     db.set("shelf_4k_at", String(now));
     const l = list(), seen = (() => { try { return JSON.parse(db.get("shelf_4k_seen", "{}")) || {}; } catch (e) { return {}; } })(), found = [];
+    // 0.9.2: a check page in front of the search means blu-ray.com is blocking Saga; weeks of searches with no film link at
+    // all (3 in a row) mean it changed its pages. One empty week is normal: 4K editions of what you own may not exist.
+    let pages = 0, readable = 0, blocked = 0;
     for (const e of needs4k(l).sort((p, q) => (seen[p.id] || 0) - (seen[q.id] || 0)).slice(0, 10)) {
       seen[e.id] = now;
       try {
         const r = await a.Native.http("GET", `https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&section=4k&quicksearch_keyword=${encodeURIComponent(e.title)}`, { headers: { Accept: "text/html" } });
+        if (r.status === 200) { pages++; const body = r.body || ""; if (/\/movies\/[^"/]+\/\d+\//.test(body)) readable++; else if (/cf-browser-verification|challenge-platform|Just a moment|captcha/i.test(body)) blocked++; }
         const hit = r.status === 200 ? find4k(r.body || "", e.title, e.year || ((refItem(e) || {}).year)) : null;
         if (hit && !e.k4) { e.k4 = hit.url; found.push(e); }
       } catch (err) { /* next week */ }
       await new Promise(r => setTimeout(r, 800));
     }
+    const S = window.SagaSources;
+    if (S && pages >= 3) { if (readable) S.parsed("blu-ray.com"); else S.broken("blu-ray.com", blocked ? "a check page in front of the search" : "a week of searches with no film in them", now, blocked ? 3 : 1); }
     db.set("shelf_4k_seen", JSON.stringify(seen)); save(l.map(x => found.find(f => f.id === x.id) || x));
     if (found.length && a.Native.notify) a.Native.notify(Math.abs(found.map(x => x.id).join().split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) + 1, found.length === 1 ? `${found[0].title} is out in 4K` : `${found.length} films on your shelf are out in 4K`, found.map(x => `${x.title} (you have ${x.fmt})`).join(" · ").slice(0, 200), "library");
     return found;
@@ -102,6 +110,7 @@
       <p class="small muted" style="margin:0 0 10px">${l.length ? groups.map(([f, g]) => `${g.length} ${f}`).join(" · ") : "Scan the barcode on the back, or add one by hand. Films you own on Blu-ray or DVD are looked for in 4K once a week."}</p>
       <div class="row wrap" style="margin-bottom:10px"><button class="btn primary small" data-action="shelfscan">Scan a barcode</button><button class="btn small" data-action="shelfaddform">Add by hand</button></div>
       ${ui.found ? foundHtml() : ""}
+      ${waitHtml()}
       ${l.length > 8 ? `<input type="search" data-shelfq="1" value="" placeholder="Filter your shelf" style="width:100%;margin-bottom:8px">` : ""}
       ${groups.map(([f, g]) => `<h4 style="margin:12px 0 4px">${esc(f)} <span class="muted small">· ${g.length}</span></h4><div class="listcard">${g.map(row).join("")}</div>`).join("")}`;
   }
@@ -142,6 +151,41 @@
     };
     tick();
   }
+  // ---- 0.9.2: the waiting list. Scans the barcode service couldn't look up (its limit of 100 a day, or no answer):
+  // kept in the settings (shelf_wait), looked up once a day by Changes by itself (job "shelfwait"), up to 20 at a time.
+  // Found ones go on your shelf with what the barcode service says; unknown ones stay listed for you to type.
+  const waitList = () => { try { const l = JSON.parse(A().db.get("shelf_wait", "[]")); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const waitSave = l => A().db.set("shelf_wait", JSON.stringify(l.slice(0, 200)));
+  function waitAdd(code, now = Date.now()) { const l = waitList(); if (l.some(w => w.ean === code)) return false; l.push({ ean: code, at: now }); waitSave(l); return true; }
+  async function retryWaiting(now = Date.now(), max = 20) {
+    const l = waitList(), done = [], unknown = [];
+    let tried = 0;
+    for (const w of l) {
+      if (w.unknown || tried >= max) continue;
+      if (list().some(e => e.ean === w.ean)) { done.push(w); continue; }
+      tried++;
+      let p;
+      try { p = await lookup(w.ean); } catch (e) { if (e.wait) break; w.tries = (w.tries || 0) + 1; continue; }
+      if (!p || !p.title) { w.unknown = now; unknown.push(w); continue; }
+      const r = add(Object.assign({}, p, { at: w.at, fromWait: true })); done.push(Object.assign(w, { title: r.e.title, fmt: r.e.fmt }));
+      await new Promise(res => setTimeout(res, 400));
+    }
+    waitSave(waitList().filter(w => !done.some(d => d.ean === w.ean)).map(w => unknown.find(u => u.ean === w.ean) || w));
+    const a = A();
+    if ((done.length || unknown.length) && a.Native && a.Native.notify) {
+      const names = done.filter(d => d.title).map(d => `${d.title} (${d.fmt})`);
+      a.Native.notify(Math.abs(done.concat(unknown).map(x => x.ean).join().split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 11)) + 3, names.length ? `${names.length} scan${names.length === 1 ? "" : "s"} looked up` : "Scans the barcode service doesn't know",
+        [names.length ? `On your shelf now: ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}.` : "", unknown.length ? `${unknown.length} it doesn't know: type their titles on Your shelf.` : ""].filter(Boolean).join(" "), "home");
+    }
+    return { done, unknown };
+  }
+  function waitHtml() {
+    const l = waitList(); if (!l.length) return "";
+    const day = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return `<h4>Waiting for a lookup <span class="muted small">· ${l.length}</span></h4><p class="small muted" style="margin:0 0 6px">The barcode service couldn't look these up when you scanned them. Saga tries again once a day and tells you what it found.</p>
+      <div class="listcard">${l.map(w => `<div class="item"><div class="grow"><b>${esc(w.ean)}</b><div class="small muted">Scanned ${esc(day(w.at))}${w.unknown ? " · the barcode service doesn't know it" : w.tries ? ` · tried ${w.tries}×` : ""}</div></div>${w.unknown ? `<button class="btn small" data-action="shelfwaittype" data-ean="${esc(w.ean)}">Type it</button>` : ""}<button class="btn quiet small" data-action="shelfwaitdel" data-ean="${esc(w.ean)}" aria-label="Remove ${esc(w.ean)}">${K.icon("x")}</button></div>`).join("")}</div>
+      <div class="row" style="margin:6px 0 12px"><button class="btn small" data-action="shelfwaittry">Try now</button></div>`;
+  }
   async function fromCode(code) {
     code = String(code || "").replace(/\D/g, ""); if (code.length === 13 && code[0] === "0") code = code.slice(1); // UPC-A read as EAN-13
     if (code.length < 8) return K.toast("That's not a barcode number");
@@ -150,7 +194,10 @@
     const have = list().find(e => e.ean === code || e.ean === "0" + code); if (have) { K.toast(`Already on your shelf: ${have.title} (${have.fmt})`); return open(); }
     ui.found = { ean: code }; ui.busy = true; open();
     try { const p = await lookup(code); ui.found = p || { ean: code }; if (!p) K.toast("The barcode service doesn't know it: type the title"); }
-    catch (e) { K.toast(e.message); }
+    catch (e) {
+      if (e.wait) { const fresh = waitAdd(code); ui.found = null; K.toast(`${e.message}: ${fresh ? "saved on the waiting list" : "it's on the waiting list already"}. Saga looks it up tomorrow, or type the title now.`); }
+      else K.toast(e.message);
+    }
     ui.busy = false; open();
   }
   function open() { stopScan(); try { relink(); } catch (e) { /* as it is */ } window.Saga.sheet(sheetHtml()); }
@@ -163,6 +210,9 @@
     const app = A();
     switch (a) {
       case "shelfopen": ui.found = null; open(); return true;
+      case "shelfwaitdel": waitSave(waitList().filter(w => w.ean !== el.dataset.ean)); open(); return true;
+      case "shelfwaittype": { const ean = el.dataset.ean; waitSave(waitList().filter(w => w.ean !== ean)); ui.found = { ean, fmt: "Blu-ray" }; open(); return true; }
+      case "shelfwaittry": { K.toast("Looking them up…"); retryWaiting(Date.now(), 20).then(r => { K.toast(r.done.length || r.unknown.length ? `${r.done.length} found${r.unknown.length ? `, ${r.unknown.length} unknown` : ""}` : "Nothing yet: the barcode service may still be out of lookups for today"); open(); app.render(); }); return true; }
       case "shelfscan": scan(); return true;
       case "shelfcode": fromCode((document.getElementById("shcode") || {}).value); return true;
       case "shelfaddform": ui.found = { fmt: "Blu-ray" }; open(); return true;
@@ -192,5 +242,5 @@
   // a film or game added later is linked to its shelf entry the next time the shelf is opened or checked
   function relink() { const l = list(); let n = 0; for (const e of l) if (!e.ref || !refItem(e)) { const r = linkOf(e); if (r) { e.ref = r; n++; } } if (n) save(l); return n; }
   K.mods.shelf = { title: "", act, input };
-  window.SagaShelf = { FORMATS, parseProduct, linkOf, add, list, needs4k, find4k, check4k, isBookCode, sheetHtml, libLine, relink, lookup, fromCode, count: () => list().length };
+  window.SagaShelf = { FORMATS, parseProduct, linkOf, add, list, needs4k, find4k, check4k, isBookCode, sheetHtml, libLine, relink, lookup, fromCode, waitList, waitAdd, retryWaiting, count: () => list().length };
 })();

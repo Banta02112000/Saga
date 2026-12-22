@@ -45,6 +45,69 @@ final class Notifier {
         }
     }
 
+    // 0.9.2: while a play or reading timer runs, a quiet notification that stays, with the time counting up and a Stop
+    // button. The button's tap goes to pending_actions.json like Mark watched ({op: "timer_stop", kind, ms}).
+    static final String TIMERS = "timers";
+
+    static int timerId(String kind) {
+        return "book".equals(kind) ? 44 : 43;
+    }
+
+    static void timer(Context ctx, String kind, String title, String text, long start, String label) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService("notification");
+            NotificationChannel ch = new NotificationChannel(TIMERS, "Timers", 2); // IMPORTANCE_LOW: no sound
+            ch.setDescription("A play or reading timer that's running");
+            nm.createNotificationChannel(ch);
+            int id = timerId(kind);
+            Intent open = new Intent(ctx, MainActivity.class);
+            open.putExtra("tab", "book".equals(kind) ? "books" : "games");
+            open.addFlags(0x10000000 | 0x20000000 | 0x00020000);
+            PendingIntent pi = PendingIntent.getActivity(ctx, id, open, 0x04000000 | 0x08000000);
+            int icon = ctx.getResources().getIdentifier("ic_stat_canon", "drawable", ctx.getPackageName());
+            if (icon == 0) icon = ctx.getResources().getIdentifier("ic_menu_recent_history", "drawable", "android");
+            String payload = "{\"op\":\"timer_stop\",\"kind\":\"" + ("book".equals(kind) ? "book" : "game") + "\",\"ms\":__NOWMS__}";
+            PendingIntent ap;
+            if ("book".equals(kind)) {
+                // a reading timer's Stop opens Saga (it asks which page you reached); Android 12 and later don't let a
+                // button's receiver open the app, so the button opens it itself and MainActivity notes the stop
+                Intent o = new Intent(ctx, MainActivity.class);
+                o.putExtra("tab", "books");
+                o.putExtra("pending", payload);
+                o.putExtra("nid", id);
+                o.addFlags(0x10000000 | 0x20000000 | 0x00020000);
+                ap = PendingIntent.getActivity(ctx, id + 100, o, 0x04000000 | 0x08000000);
+            } else {
+                Intent act = new Intent().setClassName(ctx, "com.banta.canonsync.ActionReceiver");
+                act.putExtra("payload", payload);
+                act.putExtra("id", id);
+                ap = PendingIntent.getBroadcast(ctx, id, act, 0x04000000 | 0x08000000);
+            }
+            Notification.Builder b = new Notification.Builder(ctx, TIMERS)
+                    .setSmallIcon(icon)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setColor(0xFFF5B841)
+                    .setOnlyAlertOnce(true)
+                    .setOngoing(true)
+                    .setAutoCancel(false)
+                    .setShowWhen(true)
+                    .setWhen(start)
+                    .setUsesChronometer(true)
+                    .setContentIntent(pi)
+                    .addAction(icon, label, ap);
+            nm.notify(id, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void timerCancel(Context ctx, String kind) {
+        try {
+            ((NotificationManager) ctx.getSystemService("notification")).cancel(timerId(kind));
+        } catch (Throwable ignored) {
+        }
+    }
+
     static void cancelStatus(Context ctx) {
         try {
             ((NotificationManager) ctx.getSystemService("notification")).cancel(STATUS_ID);

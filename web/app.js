@@ -487,7 +487,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.9.1";
+  const VERSION = "0.9.2";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -800,6 +800,12 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.9.2", ["Books: a reading timer on each book you're reading. Start it, read, tap Stop and type the page you reached. After 3 timed sessions Where your time goes uses your real minutes a page instead of the number you picked.",
+      "While a play or reading timer runs, a quiet notification stays with the time counting up and a Stop button. For a game, Stop logs the session up to the moment you tapped; for a book, Saga opens and asks which page you reached.",
+      "Your shelf: when the barcode service is out of lookups for the day (or doesn't answer), the scan goes on a waiting list on Your shelf. Saga looks them up again once a day, puts what it finds on your shelf and tells you; ones it doesn't know stay listed for you to type.",
+      "Outside services: IMDb, JustWatch and blu-ray.com now also say when a page comes back in a shape Saga can't read (the site changed), not only when they don't answer. 3 in a row and that service is paused for what Saga does by itself, shown as \"page changed\".",
+      "An opened Fold held upright (from 680 px wide): a title now opens beside the list, on the right half, with the rail showing icons only. On wider screens the list no longer runs under the panel's edge. Settings › Home can turn it off.",
+      "Fixed: Find on Steam and Link on a game's page could fail with an error when no game matched. Found by a new test that taps every button on every screen (almost 500 of them)."]],
     ["0.9.1", ["Your shelf: a book's barcode (an ISBN, 978 or 979) goes straight to your books and is looked up there, so books no longer use up the barcode service's 100 lookups a day.",
       "Games: a play timer on each game's page. Start it, close Saga if you like, and Stop and log adds the session (with the day you started). While it runs, the top of Games shows it with a Stop button. Over 12 hours it logs 12 h and tells you.",
       "Where your time goes: pick your reading speed (1 to 4 minutes a page) for the reading hours. Saga can't time your reading; the days left already come from the pages a day you've read lately.",
@@ -3104,6 +3110,8 @@
     for (const a of acts) {
       const it = lib.get(a.id);
       if (a.op === "ep" && it && !it.eps[L.epKey(a.s, a.e)]) { lib.toggleEp(it, a.s, a.e, (a.at || "").slice(0, 10) || TODAY()); n++; }
+      // 0.9.2: Stop on a timer's notification
+      if (a.op === "timer_stop") { try { if (a.kind === "book") Kit.mods.books.timerStopped(a.ms); else Kit.mods.games.timerStopAt(a.ms); } catch (e) { logError("error", "timer stop: " + e.message); } continue; }
       if (a.op === "book_step") { const b = books.get(a.id); if (b) { const t = Date.parse((a.at || "") + "T12:00:00") || Date.now(); const when = (a.at || "").slice(0, 10) === TODAY() ? Date.now() : t;
         if (a.ch) BC.setChapter(b, (b.chapter || 0) + a.ch, null, when); else if (a.pages) BC.setPage(b, (b.currentPage || 0) + a.pages, when); nb++; } }
     }

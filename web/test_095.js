@@ -17,5 +17,15 @@ S.broken("JustWatch", "a page Saga couldn't read", t0); S.broken("JustWatch", "x
 ok(S.down("JustWatch", t0 + 10), "a parser can report a broken page");
 const h = S.html(t0 + 60000), tx = S.text(t0 + 60000);
 ok(/Outside services/.test(h) && /blu-ray\.com/.test(h) && /paused/.test(h), "listed on Speed on this phone");
-ok(/JustWatch: paused/.test(tx) && /blu-ray\.com: working/.test(tx), "the text for Copy says which are paused: " + tx.replace(/\n/g, " | "));
+ok(/JustWatch: page changed: paused/.test(tx) && /blu-ray\.com: working/.test(tx), "the text for Copy says which are paused: " + tx.replace(/\n/g, " | "));
+// 0.9.2: pages that answer 200 but can't be read have their own count: a 200 doesn't end it, a page read properly does
+S._reset();
+S.broken("IMDb", "a list page without its data", t0); S.record("https://www.imdb.com/x", { status: 200 }, t0 + 1); S.broken("IMDb", "again", t0 + 2);
+ok(!S.down("IMDb", t0 + 3), "2 unreadable pages: not paused yet");
+S.record("https://www.imdb.com/x", { status: 200 }, t0 + 3); S.broken("IMDb", "again", t0 + 4);
+ok(S.down("IMDb", t0 + 5) && /page changed: paused/.test(S.text(t0 + 5)), "3 unreadable pages, with fine answers in between: paused, as a page change");
+S.parsed("IMDb");
+ok(!S.down("IMDb", t0 + 6), "a page read properly ends it");
+S.broken("blu-ray.com", "a whole batch without results", t0, 3);
+ok(S.down("blu-ray.com", t0 + 1), "a whole batch of unreadable pages counts as 3");
 console.log("ALL OK");

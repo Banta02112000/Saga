@@ -25,7 +25,7 @@
     ["Your website (Pi)", /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$|\.ts\.net$/],
   ];
   const STREAK = 3, PAUSE = 6 * 3600e3, KEY = "saga_sources";
-  /** @type {Record<string, {ok: number, fail: number, lastOk: number, lastFail: number, streak: number, why: string}>} */
+  /** @type {Record<string, {ok: number, fail: number, lastOk: number, lastFail: number, streak: number, why: string, changedN?: number, changedAt?: number, changedWhy?: string}>} */
   let S = {};
   let loaded = false, saveT = 0;
   const store = () => { try { return root.localStorage || null; } catch (e) { return null; } };
@@ -46,23 +46,28 @@
     else { x.ok++; x.lastOk = now; x.streak = 0; }
     save();
   }
-  // a parser that got a page it couldn't read says so (the site changed)
-  function broken(name, why, now = Date.now()) {
-    load(); const x = S[name] || (S[name] = { ok: 0, fail: 0, lastOk: 0, lastFail: 0, streak: 0, why: "" });
-    x.fail++; x.lastFail = now; x.streak++; x.why = String(why || "a page Saga couldn't read").slice(0, 60); save();
+  // 0.9.2: a parser that got a page it couldn't read says so (the site changed its pages). These answers came back
+  // fine (200), so they don't break the failure streak: they have a count of their own, which only a page read
+  // properly (parsed) resets. weight: how sure the parser is (a whole batch of unreadable pages counts as 3).
+  const entry = name => S[name] || (S[name] = { ok: 0, fail: 0, lastOk: 0, lastFail: 0, streak: 0, why: "" });
+  function broken(name, why, now = Date.now(), weight = 1) {
+    load(); const x = entry(name);
+    x.changedN = (x.changedN || 0) + weight; x.changedAt = now; x.changedWhy = String(why || "a page Saga couldn't read").slice(0, 80); save();
   }
-  function down(name, now = Date.now()) { load(); const x = S[name]; return !!x && x.streak >= STREAK && now - x.lastFail < PAUSE; }
+  function parsed(name) { load(); const x = S[name]; if (x && x.changedN) { x.changedN = 0; save(); } }
+  const changed = (x, now) => (x.changedN || 0) >= STREAK && now - (x.changedAt || 0) < PAUSE;
+  function down(name, now = Date.now()) { load(); const x = S[name]; return !!x && ((x.streak >= STREAK && now - x.lastFail < PAUSE) || changed(x, now)); }
   function all() { load(); return Object.entries(S).map(([name, x]) => Object.assign({ name }, x)).sort((a, b) => (b.streak - a.streak) || (Math.max(b.lastOk, b.lastFail) - Math.max(a.lastOk, a.lastFail))); }
   const ago = (t, now) => { if (!t) return "never"; const m = Math.round((now - t) / 60000); return m < 2 ? "just now" : m < 120 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function stateOf(x, now) { return down(x.name, now) ? "paused" : x.streak ? `${x.streak} failed in a row` : "working"; }
+  function stateOf(x, now) { return changed(x, now) ? "page changed: paused" : down(x.name, now) ? "paused" : x.streak ? `${x.streak} failed in a row` : x.changedN ? "a page it couldn't read" : "working"; }
   function html(now = Date.now()) {
     const l = all(); if (!l.length) return "";
-    return `<h3 style="margin:4px 0 0;font-size:15px">Outside services</h3><table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Service</td><td>Now</td><td>Last worked</td><td>Last failed</td></tr>${l.map(x => `<tr style="border-top:1px solid var(--line)"><td>${esc(x.name)}</td><td>${esc(stateOf(x, now))}</td><td>${esc(ago(x.lastOk, now))}</td><td>${x.lastFail ? `${esc(ago(x.lastFail, now))}${x.why ? ` (${esc(x.why)})` : ""}` : "never"}</td></tr>`).join("")}</table><p class="small muted" style="margin:2px 0 8px">After ${STREAK} failures in a row a service is paused for 6 hours for what Saga does by itself; what you start yourself still asks it.</p>`;
+    return `<h3 style="margin:4px 0 0;font-size:15px">Outside services</h3><table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Service</td><td>Now</td><td>Last worked</td><td>Last failed</td></tr>${l.map(x => `<tr style="border-top:1px solid var(--line)"><td>${esc(x.name)}</td><td>${esc(stateOf(x, now))}</td><td>${esc(ago(x.lastOk, now))}</td><td>${x.lastFail ? `${esc(ago(x.lastFail, now))}${x.why ? ` (${esc(x.why)})` : ""}` : "never"}${x.changedN ? `<br>${esc(x.changedWhy || "")}, ${esc(ago(x.changedAt, now))}` : ""}</td></tr>`).join("")}</table><p class="small muted" style="margin:2px 0 8px">After ${STREAK} failures in a row a service is paused for 6 hours for what Saga does by itself; what you start yourself still asks it. The same if 3 pages in a row come back in a shape Saga can't read (the site changed).</p>`;
   }
-  function text(now = Date.now()) { const l = all(); return "Outside services:\n" + (l.length ? l.map(x => `${x.name}: ${stateOf(x, now)}, ok ${x.ok}, failed ${x.fail}, last worked ${ago(x.lastOk, now)}, last failed ${ago(x.lastFail, now)}${x.why ? ` (${x.why})` : ""}`).join("\n") : "nothing yet"); }
+  function text(now = Date.now()) { const l = all(); return "Outside services:\n" + (l.length ? l.map(x => `${x.name}: ${stateOf(x, now)}, ok ${x.ok}, failed ${x.fail}, last worked ${ago(x.lastOk, now)}, last failed ${ago(x.lastFail, now)}${x.why ? ` (${x.why})` : ""}${x.changedN ? `; couldn't read: ${x.changedWhy} (${ago(x.changedAt, now)})` : ""}`).join("\n") : "nothing yet"); }
   function clear() { load(); S = {}; try { const ls = store(); if (ls) ls.removeItem(KEY); } catch (e) { /* none */ } }
-  const API = { SOURCES, sourceOf, record, broken, down, all, html, text, clear, _reset: () => { S = {}; loaded = true; } };
+  const API = { SOURCES, sourceOf, record, broken, parsed, down, all, html, text, clear, _reset: () => { S = {}; loaded = true; } };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.SagaSources = API;
 })(typeof window !== "undefined" ? window : this);

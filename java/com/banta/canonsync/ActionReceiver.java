@@ -8,19 +8,22 @@ import android.content.Intent;
 // A tap on a notification button (Mark watched): saved to pending_actions.json; the app applies it next time it's
 // in front (or right away if it's open), and the notification goes away.
 public class ActionReceiver extends BroadcastReceiver {
+    // one more entry for pending_actions.json (0.9.2: also used by MainActivity for a notification button that opens Saga)
+    static void add(Context c, String p) {
+        p = p.replace("__NOWMS__", String.valueOf(System.currentTimeMillis())).replace("__NOW__", new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date()));
+        synchronized (ActionReceiver.class) {
+            String old = Shared.readFile(c, "pending_actions.json");
+            String body = old == null || old.trim().length() < 2 ? "[]" : old.trim();
+            String next = body.equals("[]") ? "[" + p + "]" : body.substring(0, body.length() - 1) + "," + p + "]";
+            Shared.writeFile(c, "pending_actions.json", next);
+        }
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
         try {
             String p = i.getStringExtra("payload");
-            if (p != null) p = p.replace("__NOW__", new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date()));
-            if (p != null) {
-                synchronized (ActionReceiver.class) {
-                    String old = Shared.readFile(c, "pending_actions.json");
-                    String body = old == null || old.trim().length() < 2 ? "[]" : old.trim();
-                    String next = body.equals("[]") ? "[" + p + "]" : body.substring(0, body.length() - 1) + "," + p + "]";
-                    Shared.writeFile(c, "pending_actions.json", next);
-                }
-            }
+            if (p != null) add(c, p);
             String w = i.getStringExtra("widget");
             if (w != null) {
                 // from a widget button: show it as done right away (the app rewrites the widget when it next runs)
@@ -38,6 +41,7 @@ public class ActionReceiver extends BroadcastReceiver {
                 return;
             }
             ((NotificationManager) c.getSystemService("notification")).cancel(i.getIntExtra("id", 0));
+
         } catch (Throwable ignored) {
         }
     }
