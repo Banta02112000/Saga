@@ -17,7 +17,7 @@
     const ex = A.db.exclusions();
     const hidden = [...A.db.hiddenFranchises()].sort();
     const prof = A.db.get("profile", A.DEFAULT_PROFILE);
-    return `${A.generalSection()}${A.importHub()}${A.featureSection()}${A.backupSection()}<section class="stack">
+    return `${A.generalSection()}${A.importHub()}${A.featureSection()}${A.backupSection()}${window.SagaRadar ? window.SagaRadar.settingsHtml() : ""}<section class="stack">
         <h2 id="accounts">Trakt</h2>
         <label class="switch"><input type="checkbox" data-setting="live_sync" ${A.db.get("live_sync", "1") === "1" ? "checked" : ""}><span>Live sync<small class="muted" style="display:block">Check Trakt whenever you open the app and every 10 minutes, and send changes right away instead of waiting for Sync now.</small></span></label>
         <label class="switch"><input type="checkbox" data-setting="trakt_push" ${A.db.get("trakt_push", "1") === "1" ? "checked" : ""}><span>Send what I log here to Trakt<small class="muted" style="display:block">Episodes, film watches and ratings go to your Trakt history after each sync. Needs the sign-in below.</small></span></label>
@@ -246,7 +246,7 @@
 
   // ---- Settings in groups: a front page with the groups and a search box, then one group at a time
   const SET_GROUPS = [
-    ["accounts", "Accounts and sync", "sync", "Trakt, IMDb, Steam, AniList, MAL, Letterboxd, Goodreads, live sync", ["Trakt", "IMDb", "Steam", "Lists that go into the library", "More services"]],
+    ["accounts", "Accounts and sync", "sync", "Trakt, IMDb, Steam, AniList, MAL, Letterboxd, Goodreads, live sync", ["Trakt", "IMDb", "Steam", "Lists that go into the library", "More services", "Release radar"]],
     ["imports", "Import and export", "upload", "Files from IMDb, Trakt, Letterboxd and more; exports", ["Import from other apps", "IMDb, Trakt and Refract files"]],
     ["backup", "Backup", "box", "Automatic backup file, restore, old screens", ["Backup"]],
     ["general", "Look, language and tabs", "globe", "Theme, accent colour, text size, language, which tabs show, country", ["Look", "Language", "Features", "Region, streaming and TMDB"]],

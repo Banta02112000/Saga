@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "allowJs": true, "checkJs": false, "noEmit": true, "target": "ES2020", "lib": ["ES2020"], "strict": false, "noImplicitAny": false, "skipLibCheck": true },
-  "files": ["types/globals.d.ts", "types/stores.d.ts", "activity.js", "sources.js", "shelf.js", "tonight.js", "timeline.js", "books/core.js"]
+  "files": ["types/globals.d.ts", "types/stores.d.ts", "activity.js", "sources.js", "radar.js", "shelf.js", "tonight.js", "timeline.js", "books/core.js"]
 }

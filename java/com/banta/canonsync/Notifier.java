@@ -94,6 +94,8 @@ final class Notifier {
                     .setShowWhen(true)
                     .setWhen(start)
                     .setUsesChronometer(true)
+                    // 0.9.3: a group of its own, so other Saga notifications bundled by Android never hide its Stop
+                    .setGroup("saga_timer_" + kind)
                     .setContentIntent(pi)
                     .addAction(icon, label, ap);
             nm.notify(id, b.build());

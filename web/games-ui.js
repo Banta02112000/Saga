@@ -73,6 +73,8 @@
   }
   function timerHtml(g) {
     const t = timerOf();
+    if (t && t.id === g.id && ui.gstopping === g.id) return `<div class="nextbox" style="flex-wrap:wrap;gap:6px;margin:0 0 4px"><div class="grow" style="min-width:150px"><b>${hm(Math.min(timerMins(t), TMAX)) || "0 min"} of play</b><div class="small muted">Change the minutes if the timer ran while you weren't playing.</div></div>
+      <label class="small">Minutes <input type="number" inputmode="numeric" data-gtimermins="1" value="${Math.min(timerMins(t), TMAX)}" min="1" style="width:80px"></label><button class="btn primary small" data-action="gtimersave">Save</button><button class="btn quiet small" data-action="gtimercancel">Discard</button></div>`;
     if (t && t.id === g.id) return `<div class="row" style="margin:0 0 4px;gap:6px;flex-wrap:wrap"><span class="small grow">Timer on since ${esc(new Date(t.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))} · ${hm(timerMins(t)) || "0 min"}</span><button class="btn primary small" data-action="gtimerstop">Stop and log</button><button class="btn quiet small" data-action="gtimercancel">Cancel</button></div>`;
     const other = t && lib().get(t.id);
     return `<div class="row" style="margin:0 0 4px;gap:6px"><button class="btn small" data-action="gtimerstart">${K.icon("plus")}Start a timer</button>${other ? `<span class="small muted">The timer for ${esc(other.title)} is on: starting this one logs that first</span>` : ""}</div>`;
@@ -86,10 +88,10 @@
       else Android.timerHide("game");
     } catch (e) { /* the notification is a nicety */ }
   }
-  function stopTimer(now = Date.now()) {
-    const t = timerOf(); Saga.db.set("gtimer", "null"); timerNote(); if (!t) return 0;
+  function stopTimer(now = Date.now(), typed = 0) {
+    const t = timerOf(); Saga.db.set("gtimer", "null"); ui.gstopping = null; timerNote(); if (!t) return 0;
     const g = lib().get(t.id); if (!g) return 0;
-    let m = timerMins(t, now); const long = m > TMAX; if (long) m = TMAX;
+    let m = typed || timerMins(t, now); const long = !typed && m > TMAX; if (long) m = TMAX;
     if (m < 1) { K.toast("Less than a minute: nothing logged"); return 0; }
     G.logSession(g, m, new Date(t.t).toISOString().slice(0, 10), "timer"); save();
     K.toast(long ? `The timer ran over 12 h: logged 12 h for ${g.title}. Remove the session if that's wrong.` : `Logged ${hm(m)} for ${g.title}`);
@@ -273,7 +275,7 @@
       ["Remake", !(g.versions || []).length && g.remake ? [g.remake.title, g.remake.platform, g.remake.date ? dl(g.remake.date) : ""].filter(Boolean).join(" · ") : ""],
       ["Time played", (() => { const tp = G.timePlayed(g); return tp.mins ? `${G.hrs(tp.mins)}${tp.parts.length > 1 || tp.parts[0][0] !== "your sessions" ? ` (${tp.parts.map(p => `${p[0]} ${G.hrs(p[1])}`).join(" · ")})` : ""}` : ""; })()],
       ["From", (() => { const so = G.sourceOf(g); return so.from + (so.linked.length ? ` · linked: ${so.linked.join(", ")}` : ""); })()],
-      ["IMDb rating", g.imdbR ? `★ ${g.imdbR}` : ""], ["Time to beat", g.hours ? `${g.hours} h${g.hoursRemake ? ` (remake ${g.hoursRemake} h)` : ""}` : ""],
+      ["IMDb rating", g.imdbR ? `★ ${g.imdbR}` : ""], ["Time to beat", g.hours ? `${g.hours} h${g.hoursRemake ? ` (remake ${g.hoursRemake} h)` : ""}` : (() => { const e = G.estimateHours(lib().games, g); return e ? `about ${e.h} h · estimated from ${e.from} (Edit to set your own)` : ""; })()],
       ["Studio", g.dev || ""], ["Franchise", g.franchise], ["Multiverse", g.multiverse !== g.franchise ? g.multiverse : ""]].filter(x => x[1]);
     const pr = g.price;
     // 0.7.8: the original first; its remakes, remasters and re-releases each with its own progress (tap one to open it)
@@ -287,6 +289,7 @@
       <label class="switch"><input type="checkbox" data-gnext="1" ${g.next ? "checked" : ""}><span>Next up<small class="muted" style="display:block">${g.nextBy && g.next ? `Set when you finished ${esc((lib().get(g.nextBy) || {}).title || "the one before")}` : "Shows on Home and at the top of Games"}</small></span></label>
       <label class="switch"><input type="checkbox" data-action="gstory" ${g.story === false ? "checked" : ""}><span>No campaign or story<small class="muted" style="display:block">Left out of its series' order, Up next and canon counts</small></span></label>
       ${versionsHtml}
+      ${window.SagaRadar ? window.SagaRadar.libLine(g, "game") : ""}
       <h4>Play sessions <span class="muted small">${(g.sessions || []).length ? `· ${hm(G.playedMins(g))} in ${g.sessions.length}` : ""}</span></h4>
       ${(g.sessions || []).slice(-4).reverse().map((x, j) => `<div class="logrow"><span class="grow">${esc(K.when(x.d, L))} · ${hm(x.mins)}${x.note ? ` · ${esc(x.note)}` : ""}</span><button class="btn quiet small" data-action="gunsess" data-i="${g.sessions.length - 1 - j}" aria-label="Remove this session">✕</button></div>`).join("")}
       ${timerHtml(g)}
@@ -341,7 +344,9 @@
     const reopen = () => { save(); if (g) open(g.id); Saga.render(); };
     switch (a) {
       case "gopen": open(el.dataset.id); return true;
-      case "gtimerstop": { stopTimer(); if (el.dataset.id || !g) Saga.render(); else reopen(); return true; }
+      // 0.9.3: Stop asks how long (the timer's minutes, to change or keep), or Discard
+      case "gtimerstop": { const t = timerOf(); if (!t) return true; ui.gstopping = t.id; if (!g || g.id !== t.id || el.dataset.id) { Saga.render(); open(t.id); } else reopen(); setTimeout(() => { const i = document.querySelector("[data-gtimermins]"); if (i) i.select(); }, 40); return true; }
+      case "gtimersave": { const i = document.querySelector("[data-gtimermins]"); stopTimer(Date.now(), i && +i.value > 0 ? Math.round(+i.value) : 0); Saga.render(); if (g) reopen(); return true; }
       // 0.6.9.6: link two games by hand: a remake, or the same game entered twice
       case "glink": if (!g) return true; ui.linkFor = g.id; ui.lq = ""; Saga.sheet(linkHtml(g), "glinksheet"); return true;
       case "glinkdo": {
@@ -438,7 +443,7 @@
         if (!mins) { K.toast("Type the hours played"); return true; }
         G.logSession(g, mins, (document.getElementById("gDate") || {}).value || today()); reopen(); K.toast(`Logged ${hm(mins)}`); return true; }
       case "gtimerstart": { const t = timerOf(); if (t && t.id !== g.id) stopTimer(); Saga.db.set("gtimer", JSON.stringify({ id: g.id, t: Date.now() })); timerNote(); reopen(); K.toast(`Timer on for ${g.title}`); return true; }
-      case "gtimercancel": { Saga.db.set("gtimer", "null"); timerNote(); reopen(); K.toast("Timer cancelled: nothing logged"); return true; }
+      case "gtimercancel": { Saga.db.set("gtimer", "null"); ui.gstopping = null; timerNote(); reopen(); K.toast("Timer cancelled: nothing logged"); return true; }
       case "gunsess": { g.sessions.splice(+el.dataset.i, 1); reopen(); return true; }
       case "grate": { const v = +el.dataset.v * 2; g.rating = g.rating === v ? v - 1 : g.rating === v - 1 ? 0 : v; reopen(); return true; }
       case "gbundles": { const id = g.id; ui.bundles = { id, busy: true }; reopen();

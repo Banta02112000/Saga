@@ -231,11 +231,18 @@
         } else if (a === "paste") {
           var v = io.paste();
           if (v) { input.value = v; err.textContent = ""; } else { err.className = "bai-err"; err.textContent = "The clipboard is empty."; }
+        } else if (a === "repair") {
+          var bad = input.value.trim();
+          var fix = "Your last answer can't be read by the app that asked for it: " + (check() || "it isn't in the requested format") + "\n\nReply again to the same request, with only the answer in exactly the format it asks for (" + (expect === "json" ? "valid JSON, nothing before or after it" : "the lines in the requested form, nothing else") + "). Don't explain or apologise.\n\nThe request, again:\n\n" + prompt + "\n\nYour answer that couldn't be read (its start):\n\n" + bad.slice(0, 4000);
+          var okc = io.copy(fix);
+          err.className = "bai-err bai-ok"; err.textContent = okc ? "Repair prompt copied: paste it into the same chat, then paste the new answer here." : "Couldn't copy it automatically.";
+          input.value = ""; input.focus();
         } else if (a === "stop") {
           s._cancel();
         } else if (a === "ok") {
           var msg = check();
-          if (msg) { err.className = "bai-err"; err.textContent = msg; return; }
+          // 0.9.3: a malformed answer: a prompt that asks the AI to fix it, to copy into the same chat
+          if (msg) { err.className = "bai-err"; err.textContent = msg + " "; var rb = document.createElement("button"); rb.className = "bai-btn quiet"; rb.setAttribute("data-a", "repair"); rb.textContent = "Copy a repair prompt"; err.appendChild(rb); return; }
           var v2 = input.value.trim();
           close();
           resolve(v2);

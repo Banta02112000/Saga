@@ -1678,7 +1678,17 @@ ${lines.slice(i, i + per).join("\n")}`);
     if (n) { lib._ver = (lib._ver || 0) + 1; lib.save(); }
     return n;
   }
-  const API = { knownRemakes, wikiSays, remakePrompt, parseRemakeAnswer, findVersionGame, remakeCandidates, titleKey, aiSortPrompts, parseAiSort, mergeList, repairFromList, cleanSeries, seriesStem, looseKey, words, setVersionStatus, versionDone, missingRows, canonCheckPrompt, applyCanonCheck, checkKey, storyKey, hasEdition, verDate, versionKind, MY_INFO_PROMPT, infoPromptOne, parseInfoText, imdbCheckMissing, timePlayed, hrs, sourceOf, wordDate, longDate, infoPrompt, parseInfo, applyInfo, steamPlay, backlogHours, findDuplicates, mergeGames, linkRemake, mergeInto, itadCall, itadIds, itadOverview, itadSubs, itadBundles, itadWaitSync, itadAuthUrl, itadToken, priceWatch, readXlsx, fromSheet, sheetDate, steamExtras, imdbGameSearch, STATUSES, LABEL, norm, isoOf, blank, Games, setStatus, logPlay, removePlay, logSession, playedMins, stats, franchiseGuess, fromOld, hasOld, COVER, HEADER,
+  // 0.9.3: when How Long To Beat has no time (and you typed none): the middle time of your other games on the same
+  // platform (5 or more of them), else of all your games (5 or more). { h, from } or null; always shown as an estimate.
+  function estimateHours(games, g) {
+    if (!g || g.hours) return null;
+    const med = l => { const v = l.map(x => +x.hours).filter(h => h > 0).sort((p, q) => p - q); return v.length >= 5 ? { h: Math.round(v[v.length >> 1]), n: v.length } : null; };
+    const all = (games || []).filter(x => x !== g && !x.hidden && x.story !== false);
+    const plat = g.platform ? med(all.filter(x => x.platform === g.platform)) : null;
+    if (plat) return { h: plat.h, from: `your other ${g.platform} games` };
+    const any = med(all); return any ? { h: any.h, from: "your other games" } : null;
+  }
+  const API = { estimateHours, knownRemakes, wikiSays, remakePrompt, parseRemakeAnswer, findVersionGame, remakeCandidates, titleKey, aiSortPrompts, parseAiSort, mergeList, repairFromList, cleanSeries, seriesStem, looseKey, words, setVersionStatus, versionDone, missingRows, canonCheckPrompt, applyCanonCheck, checkKey, storyKey, hasEdition, verDate, versionKind, MY_INFO_PROMPT, infoPromptOne, parseInfoText, imdbCheckMissing, timePlayed, hrs, sourceOf, wordDate, longDate, infoPrompt, parseInfo, applyInfo, steamPlay, backlogHours, findDuplicates, mergeGames, linkRemake, mergeInto, itadCall, itadIds, itadOverview, itadSubs, itadBundles, itadWaitSync, itadAuthUrl, itadToken, priceWatch, readXlsx, fromSheet, sheetDate, steamExtras, imdbGameSearch, STATUSES, LABEL, norm, isoOf, blank, Games, setStatus, logPlay, removePlay, logSession, playedMins, stats, franchiseGuess, fromOld, hasOld, COVER, HEADER,
     steamSearch, linkSteam, fixSharedSteam, steamPrices, storePrices, steamDates, importRows, fromImdb, storeLinks, indexFor, yearOf, NA };
   if (typeof module !== "undefined" && module.exports) { module.exports = API; return; }
   root.GamesCore = API;

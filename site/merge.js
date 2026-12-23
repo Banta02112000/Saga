@@ -2,7 +2,8 @@
    base = the version both sides last agreed on, mine = the phone's, theirs = the server's (the website's).
    Per entry: changed on one side only → that side; changed on both → merged further down, and where they really
    differ the phone's wins. Entries removed on one side and untouched on the other stay removed. Lists of
-   records (films, games, books, sync rows…) are matched by their id, not their position. */
+   records (films, games, books, sync rows…) are matched by their id, not their position. 0.9.3: entries without an id
+   (reading log, timed sessions, play sessions) by what they are; page reached and ratings by RULES below. */
 "use strict";
 const KEYS = {
   "canonsync.json": { items: x => `${x.source}|${x.kind}|${x.list_name}|${x.key}`, exclusions: x => x.key, canon: x => `${x.franchise}|${x.norm}|${x.year}|${x.origin}`,
@@ -12,10 +13,21 @@ const KEYS = {
   "books.json": { books: x => x.id },
   "music.json": { recent: x => `${x.at}|${x.track}|${x.artist}` },
 };
+// 0.9.3: lists of entries without an id, matched by what they are, so both sides' entries are kept: a book's reading
+// log (time), its timed sessions (start), a game's play sessions (day, minutes, note)
+const ENTRY_KEYS = { log: x => (x && x.t != null ? "t:" + x.t : null), timed: x => (x && x.t0 != null ? "t0:" + x.t0 : null), sessions: x => (x && x.d ? `s:${x.d}|${x.mins}|${x.note || ""}` : null) };
+// fields where a real conflict isn't settled by "the phone wins": progress goes to the furthest point, and a rating
+// is never lost to a copy without one
+const RULES = {
+  currentPage: (m, t) => Math.max(+m || 0, +t || 0),
+  rating: (m, t) => (+m ? m : +t ? t : m),
+  finished: (m, t) => Math.max(+m || 0, +t || 0) || m,
+  started: (m, t) => (+m && +t ? Math.min(+m, +t) : +m || +t || m),
+};
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 function keyFor(file, field) {
-  const k = (KEYS[file] || {})[field];
+  const k = (KEYS[file] || {})[field] || ENTRY_KEYS[field];
   if (k) return k;
   return x => (isObj(x) ? (x.id != null ? "id:" + x.id : x.k != null ? "k:" + x.k : x.key != null ? "key:" + x.key : null) : null);
 }
@@ -27,7 +39,8 @@ function merge3(base, mine, theirs, file = "", field = "") {
   if (isObj(mine) && isObj(theirs)) {
     const b = isObj(base) ? base : {}, out = {};
     for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
-      const v = merge3(b[k], mine[k], theirs[k], file, field || k);
+      // the field's own name decides how its list is matched (log, timed, sessions) and its conflict rule
+      const v = merge3(b[k], mine[k], theirs[k], file, ENTRY_KEYS[k] || RULES[k] ? k : field || k);
       if (v !== undefined) out[k] = v;
     }
     return out;
@@ -50,6 +63,7 @@ function merge3(base, mine, theirs, file = "", field = "") {
       return out;
     }
   }
+  if (RULES[field] && mine !== undefined && theirs !== undefined && !isObj(mine) && !Array.isArray(mine)) return RULES[field](mine, theirs);
   return mine === undefined ? (base === undefined ? theirs : undefined) : mine; // a real conflict: the phone's version
 }
 function mergeText(file, baseText, mineText, theirsText) {
@@ -59,4 +73,4 @@ function mergeText(file, baseText, mineText, theirsText) {
   if (theirs === undefined) return mineText;
   return JSON.stringify(merge3(base === undefined ? {} : base, mine, theirs, file, ""));
 }
-if (typeof module !== "undefined") module.exports = { merge3, mergeText, KEYS };
+if (typeof module !== "undefined") module.exports = { merge3, mergeText, KEYS, RULES, ENTRY_KEYS };

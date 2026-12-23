@@ -20,6 +20,7 @@ public class Notification {
         public Builder setShowWhen(boolean b) { return this; }
         public Builder setWhen(long t) { return this; }
         public Builder setUsesChronometer(boolean b) { return this; }
+        public Builder setGroup(String g) { return this; }
         public Builder addAction(int icon, CharSequence title, PendingIntent p) { return this; }
         public Notification build() { return null; }
     }

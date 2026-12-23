@@ -115,20 +115,26 @@ const mock = (seed) => {
   let tx = await text();
   if (!/Now playing Clockwork Tower/.test(tx) || !/1 h 35 min/.test(tx)) throw new Error("the bar on Games: " + tx.slice(0, 400));
   await pg.evaluate(() => document.querySelector('.nextbox [data-action="gtimerstop"]').click()); await pg.waitForTimeout(400);
+  // 0.9.3: Stop asks the minutes (prefilled with the timer's), then Save
+  if ((await pg.evaluate(() => (document.querySelector("[data-gtimermins]") || {}).value)) !== "95") throw new Error("the stop form shows the timer's minutes");
+  await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimersave"]').click()); await pg.waitForTimeout(400);
   r = await pg.evaluate(id => { const g = window.__app.games.get(id); return { s: g.sessions, st: g.status, timer: window.__app.db.get("gtimer") }; }, gid);
   if (!r.s || r.s.length !== 1 || r.s[0].mins !== 95 || r.s[0].note !== "timer" || r.st !== "playing" || r.timer !== "null") throw new Error("stop and log: " + JSON.stringify(r));
   if (/Now playing/.test(await text())) throw new Error("the bar goes away");
   // left running for 20 h: 12 h logged
   await pg.evaluate(id => { window.__app.db.set("gtimer", JSON.stringify({ id, t: Date.now() - 20 * 3600e3 })); window.Kit.mods.games.act("gopen", { dataset: { id } }); }, gid); await pg.waitForTimeout(300);
-  await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimerstop"]').click()); await pg.waitForTimeout(400);
+  await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimerstop"]').click()); await pg.waitForTimeout(300);
+  // the minutes start at 12 h (the cap); typed minutes win: 90
+  if ((await pg.evaluate(() => (document.querySelector("[data-gtimermins]") || {}).value)) !== "720") throw new Error("a 20 h timer offers 12 h");
+  await pg.evaluate(() => { document.querySelector("[data-gtimermins]").value = "90"; document.querySelector('#overlay [data-action="gtimersave"]').click(); }); await pg.waitForTimeout(400);
   r = await pg.evaluate(id => window.__app.games.get(id).sessions.map(s => s.mins), gid);
-  if (r.join() !== "95,720") throw new Error("12 h cap: " + r);
+  if (r.join() !== "95,90") throw new Error("typed minutes: " + r);
   // cancel logs nothing
   await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimerstart"]').click()); await pg.waitForTimeout(200);
   await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimercancel"]').click()); await pg.waitForTimeout(200);
   r = await pg.evaluate(id => window.__app.games.get(id).sessions.length, gid);
   if (r !== 2) throw new Error("cancel logged something");
-  console.log("ok  play timer: survives a restart, the bar on Games, stop logs 95 min, a 20 h timer logs 12 h, cancel logs nothing");
+  console.log("ok  play timer: survives a restart, the bar on Games, Stop asks the minutes (95), a 20 h timer offers 12 h and typed minutes win, cancel logs nothing");
   if (errs.length) throw new Error("page errors: " + errs.join(" | "));
   console.log("ALL OK");
   await browser.close(); srv.close();

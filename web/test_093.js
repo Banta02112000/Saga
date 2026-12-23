@@ -119,6 +119,8 @@ const show = ([sec, z]) => { window.Saga.close(); document.documentElement.style
       if (!s.open || s.t !== title) throw new Error(`the title stays open at ${w}px: ${JSON.stringify(s)}`);
       if (s.side !== wantSide) throw new Error(`beside the list at ${w}px should be ${wantSide}: ${JSON.stringify(s)}`);
       if (s.sw > s.W + 1) throw new Error(`off the edge at ${w}px: ${JSON.stringify(s)}`);
+      // 0.9.3: beside a title on an upright Fold, the library's toolbars still fit (no menu cut to "Films & se")
+      if (wantSide && w < 880) { await pg.evaluate(() => { const t = document.querySelector("#overlay .sheet h2, #overlay .sheet h1"); void t; }); const tb = await pg.evaluate(() => [...document.querySelectorAll("main#view .toolbar select, main#view .toolbar input[type=search]")].map(e => { const cs = getComputedStyle(e), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const txt = e.tagName === "SELECT" ? e.options[e.selectedIndex].text : ""; return { tag: e.tagName, w: Math.round(e.getBoundingClientRect().width), need: Math.round(c.measureText(txt).width) + 34, right: Math.round(e.getBoundingClientRect().right), max: Math.round(document.querySelector("main#view").getBoundingClientRect().right) }; })); const bad = tb.filter(x => x.right > x.max + 1 || (x.tag === "SELECT" && x.w < x.need) || (x.tag === "INPUT" && x.w < 150)); if (bad.length) throw new Error(`toolbar at ${w}px: ${JSON.stringify(bad)}`); }
       if (wantSide) { const o = await pg.evaluate(() => { const m = document.querySelector("main#view").getBoundingClientRect(), sh = document.querySelector("#overlay .sheet").getBoundingClientRect(); return { mr: Math.round(m.right), sl: Math.round(sh.left), mw: Math.round(m.width) }; }); if (o.mr > o.sl + 1 || o.mw < 250) throw new Error(`the panel covers the list at ${w}px: ${JSON.stringify(o)}`); }
     }
     console.log("ok  folding and unfolding (344 → 717 → 884 → 344 → 690 → 884): the title stays open; beside the list from 680px");
@@ -128,6 +130,25 @@ const show = ([sec, z]) => { window.Saga.close(); document.documentElement.style
     await pg.evaluate(() => { window.Saga.close(); window.__app.db.set("side_pane", "1"); }); await pg.evaluate(show, ["sheet"]); await pg.waitForTimeout(400);
     if (!(await state()).side) throw new Error("side panel back on");
     console.log("ok  Settings switch: off opens titles over the page at 884px, on puts them beside the list again");
+    await ctx.close();
+  }
+  // 4. keyboard: a sheet takes the focus, Tab stays inside it, Escape closes it and the focus goes back to its button
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(mock, { ls: {}, files: {} });
+    const pg = await ctx.newPage(); pg.on("pageerror", e => errs.push(String(e)));
+    await pg.goto(BASE() + "/index.html"); await pg.waitForFunction(() => window.__app, null, { timeout: 60000 }); await pg.waitForTimeout(800);
+    await pg.focus('header [data-action="search"]'); await pg.keyboard.press("Enter"); await pg.waitForTimeout(300);
+    const inside = async () => pg.evaluate(() => !!document.querySelector("#overlay .sheet") && document.querySelector("#overlay .sheet").contains(document.activeElement));
+    if (!(await inside())) throw new Error("the sheet takes the focus");
+    for (let i = 0; i < 25; i++) { await pg.keyboard.press("Tab"); if (!(await inside())) throw new Error(`Tab left the sheet after ${i + 1}`); }
+    for (let i = 0; i < 5; i++) { await pg.keyboard.press("Shift+Tab"); if (!(await inside())) throw new Error("Shift+Tab left the sheet"); }
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+    const back = await pg.evaluate(() => (document.activeElement && document.activeElement.getAttribute("data-action")) || document.activeElement.tagName);
+    if (back !== "search") throw new Error("focus back on the Search button: " + back);
+    const named = await pg.evaluate(async () => { window.Saga.sheet("<h3>A test sheet</h3><p>x</p>"); await new Promise(r => setTimeout(r, 0)); return document.querySelector("#overlay .sheet").getAttribute("aria-label"); });
+    if (named !== "A test sheet") throw new Error("a sheet is named by its heading: " + named);
+    console.log("ok  keyboard: a sheet takes the focus, Tab and Shift+Tab stay inside, Escape gives the focus back to its button; sheets are named by their heading");
     await ctx.close();
   }
   if (errs.length) throw new Error("page errors: " + errs.join(" | "));

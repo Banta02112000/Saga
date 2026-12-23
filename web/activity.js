@@ -77,9 +77,9 @@
   // 0.9.0: where the time went, all time: minutes watching, playing and reading, per month and per universe.
   // Playing: logged sessions; a game finished with no sessions counts its time to beat on the day it was finished.
   // Reading: pages read × minPerPage (an estimate: 1.5 minutes a page unless given). universeOf(e) → a name or "".
-  /** @param {ActivityEvent[]} events @param {{ minPerPage?: number, universeOf?: (e: ActivityEvent) => string }} [opt] */
+  /** @param {ActivityEvent[]} events @param {{ minPerPage?: number, perPageOf?: (e: ActivityEvent) => number, universeOf?: (e: ActivityEvent) => string }} [opt] */
   function hours(events, opt = {}) {
-    const perPage = opt.minPerPage || 1.5, uni = opt.universeOf || (() => ""), withSessions = new Set(events.filter(e => e.kind === "session").map(e => e.key));
+    const perPage = opt.minPerPage || 1.5, ppOf = e => (opt.perPageOf ? opt.perPageOf(e) || perPage : perPage), uni = opt.universeOf || (() => ""), withSessions = new Set(events.filter(e => e.kind === "session").map(e => e.key));
     const tot = { watch: 0, play: 0, read: 0, films: 0, episodes: 0, games: 0, books: 0, first: "" }, months = new Map(), byUni = new Map();
     const add = (e, kind, m) => {
       if (!m) return; tot[kind] += m;
@@ -93,19 +93,20 @@
       else if (e.kind === "episode") { tot.episodes++; add(e, "watch", e.mins || 0); }
       else if (e.kind === "session") add(e, "play", e.mins || 0);
       else if (e.kind === "game") { tot.games++; if (!withSessions.has(e.key)) add(e, "play", Math.round((e.hours || 0) * 60)); }
-      else if (e.kind === "reading") add(e, "read", Math.round((e.pages || 0) * perPage));
+      else if (e.kind === "reading") add(e, "read", Math.round((e.pages || 0) * ppOf(e)));
       else if (e.kind === "book") tot.books++;
     }
     return { tot, months: [...months].sort((a, b) => a[0].localeCompare(b[0])).map(([m, o]) => Object.assign({ m }, o)), universes: [...byUni.values()].map(x => Object.assign(x, { all: x.watch + x.play + x.read })).sort((a, b) => b.all - a.all) };
   }
   // minutes a day over the last n days, from the same events (for "at your pace")
+  /** @param {ActivityEvent[]} events @param {string} kind @param {number} [now] @param {number} [days] @param {number | ((e: ActivityEvent) => number)} [perPage] */
   function pace(events, kind, now = Date.now(), days = 90, perPage = 1.5) {
     const from = new Date(now - days * 864e5).toISOString().slice(0, 10); let m = 0;
     for (const e of events) {
       if (e.bulk || !e.d || e.d < from) continue;
       if (kind === "watch" && (e.kind === "film" || e.kind === "rewatch" || e.kind === "episode")) m += e.mins || 0;
       else if (kind === "play" && e.kind === "session") m += e.mins || 0;
-      else if (kind === "read" && e.kind === "reading") m += (e.pages || 0) * perPage;
+      else if (kind === "read" && e.kind === "reading") m += (e.pages || 0) * (typeof perPage === "function" ? perPage(e) : perPage);
     }
     return m / days;
   }

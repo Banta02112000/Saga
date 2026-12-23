@@ -181,8 +181,42 @@
   function sheet(html, cls, id) {
     const open = document.querySelector("#overlay .sheet");
     if (open && cls && open.dataset.cls === cls && open.dataset.id === String(id || "")) { const top = open.scrollTop; open.innerHTML = html; open.scrollTop = top; if (window.BantaI18n && BantaI18n.isOn()) BantaI18n.walk(open); return; }
-    A.$("#overlay").innerHTML = `<div class="scrim bottom" data-action="dismiss"><div class="sheet ${A.esc(cls || "")}" data-cls="${A.esc(cls || "")}" data-id="${A.esc(id || "")}" role="dialog" aria-modal="true">${html}</div></div>`;
+    // 0.9.3: keyboard and screen readers: the sheet is named by its heading, takes the focus (given back on closing)
+    // and keeps it while open (Tab goes round inside it)
+    A.$("#overlay").innerHTML = `<div class="scrim bottom" data-action="dismiss"><div class="sheet ${A.esc(cls || "")}" data-cls="${A.esc(cls || "")}" data-id="${A.esc(id || "")}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
   }
+  let lastFocus = null;
+  // Tab inside an open sheet; focus back where it was when the sheet goes
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const sh = document.querySelector("#overlay .sheet"); if (!sh) return;
+    const f = [...sh.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [data-action][role=button]')].filter(x => x.offsetParent || x.getClientRects().length);
+    if (!f.length) { e.preventDefault(); sh.focus(); return; }
+    const first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (e.shiftKey && (at === first || at === sh || !sh.contains(at))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !sh.contains(at))) { e.preventDefault(); first.focus(); }
+  });
+  // any sheet, however it was opened: named by its heading, given the focus (unless something in it already has it),
+  // and the focus goes back where it was when it closes
+  let shown = null;
+  const ov = document.getElementById("overlay");
+  const onOverlay = () => {
+    const sh = document.querySelector("#overlay .sheet");
+    if (sh && sh !== shown) {
+      if (!shown) lastFocus = lastOutside;
+      shown = sh;
+      if (!sh.hasAttribute("tabindex")) sh.setAttribute("tabindex", "-1");
+      sh.setAttribute("role", sh.getAttribute("role") || "dialog"); sh.setAttribute("aria-modal", "true");
+      const h = sh.querySelector("h1, h2, h3"); if (h && !sh.getAttribute("aria-label")) sh.setAttribute("aria-label", h.textContent.trim().slice(0, 80));
+      if (!sh.contains(document.activeElement)) try { sh.focus({ preventScroll: true }); } catch (e) { /* old WebView */ }
+    } else if (!sh && shown) {
+      shown = null; const el = lastFocus; lastFocus = null;
+      if (el && document.contains(el)) try { el.focus({ preventScroll: true }); } catch (e) { /* gone */ }
+    }
+  };
+  let lastOutside = null; // the last thing focused outside sheets (a sheet may focus its own field at once)
+  document.addEventListener("focusin", e => { if (!(ov && ov.contains(e.target))) lastOutside = e.target; });
+  if (ov) new MutationObserver(onOverlay).observe(ov, { childList: true, subtree: true });
   // 0.6.1: where you were, so Back returns there (not straight to Home)
   const backStack = [];
   function go(sec, tab, fromBack) {

@@ -493,5 +493,16 @@ summary { padding-block: 4px; cursor: pointer; } /* 0.9.1: 24px tap target at le
   body.sideopen main#view .grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
   body.sideopen main#view .listcard { display: block; }
   body.sideopen main#view .chips, body.sideopen main#view .subnav { flex-wrap: nowrap; overflow-x: auto; }
+  /* 0.9.3: the toolbars at about 280px: a filter box on its own row, the menus share the next one evenly */
+  body.sideopen main#view .toolbar input[type=search] { flex: 1 1 100%; text-overflow: ellipsis; }
+  body.sideopen main#view .toolbar:has(> button) input[type=search] { flex: 1 1 0; }
+  body.sideopen main#view .toolbar select { flex: 1 1 0; max-width: none; }
   body.sideopen #overlay > .scrim.bottom > .sideclose { display: flex; position: absolute; top: 14px; right: 18px; z-index: 60; pointer-events: auto; background: rgba(0,0,0,.5); border-radius: 50%; }
+}
+/* 0.9.3: on a touch screen every small button, chip and icon button takes taps over 48px of height (Android's
+   minimum), without being drawn bigger: an invisible area around it. */
+@media (pointer: coarse) {
+  .btn.small, .chip, .iconbtn { position: relative; }
+  .btn.small::after, .chip::after, .iconbtn::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 48px; min-width: 48px; transform: translateY(-50%); }
+  .iconbtn::after { left: 50%; transform: translate(-50%, -50%); width: 48px; }
 }

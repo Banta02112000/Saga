@@ -637,6 +637,7 @@
       ${eps ? `<h4>Episodes</h4>${eps}` : ""}
       ${it.overview ? `<details class="report"><summary>About (may contain spoilers)</summary><p class="small">${A.esc(it.overview)}</p></details>` : ""}
       ${window.SagaShelf && !it.anime ? SagaShelf.libLine(it) : ""}
+      ${window.SagaRadar ? SagaRadar.libLine(it) : ""}
       <label class="field" style="margin-top:8px"><span>Notes</span><textarea data-libnotes="1" rows="2" placeholder="Where you watched it, with whom…">${A.esc(it.notes || "")}</textarea></label>
       <div style="margin-top:8px">
         ${(() => { const x = A.streamsFor(it); return x ? `<p class="small" style="margin:4px 0 8px">${x.mine ? `On ${A.esc(A.shortName(x.o.name))}${x.o.res ? ` in ${A.esc(x.o.res)}` : ""}, one of your services` : x.o ? `Streaming on ${A.esc(A.shortName(x.o.name))}` : `Not in Italy: ${A.esc(x.vpn.flag)} ${A.esc(A.shortName(x.vpn.name))} with a VPN`}</p>` : ""; })()}

@@ -915,3 +915,26 @@ P += [
   (r"Scanned (.+) · the barcode service doesn't know it", "Scansionato il $1 · il servizio dei codici a barre non lo conosce"),
   (r"Scanned (.+) · tried (\d+)×", "Scansionato il $1 · provato $2 volte"), (r"Scanned (.+)", "Scansionato il $1"),
 ]
+
+# 0.9.3
+D.update({
+  "Release radar": "Radar delle uscite", "All dates": "Tutte le date", "Read it now": "Leggilo ora", "Set up your own radar": "Imposta il tuo radar",
+  "Link to your sheet": "Link al tuo foglio", "Home card": "Scheda nella Home", "Notify me": "Avvisami",
+  "Copy the agent's instructions": "Copia le istruzioni dell'agente", "Copy my watchlist for Titles": "Copia la mia watchlist per Titles",
+  "Copy for the Games tab": "Copia per la scheda Games", "Copy for the Books tab": "Copia per la scheda Books", "Copy for the Shelf tab": "Copia per la scheda Shelf",
+  "Set up your own release radar": "Imposta il tuo radar delle uscite", "Release dates": "Date di uscita",
+  "Rate what you finished": "Valuta ciò che hai finito", "Rate": "Valuta", "Still going?": "Ancora in corso?", "Not now": "Non ora", "Pause": "Pausa", "Drop": "Abbandona", "Keep": "Tieni",
+  "Untouched for two months or more. Pause or drop what you've put down, or keep it as it is.": "Non toccati da due mesi o più. Metti in pausa o abbandona ciò che hai lasciato, o tienilo così.",
+  "Anything": "Qualsiasi", "Owned": "Posseduti", "On my services": "Sui miei servizi", "Rewatch": "Da rivedere",
+  "Try again": "Riprova", "Outside services": "Servizi esterni", "Copy a repair prompt": "Copia un prompt di correzione",
+  "Change the minutes if the timer ran while you weren't playing.": "Cambia i minuti se il timer è andato avanti mentre non giocavi.",
+  "Minutes": "Minuti", "Page": "Pagina", "Not rated": "Senza voto", "Every episode so far": "Tutti gli episodi finora", "Finished": "Finito", "At the last page": "All'ultima pagina",
+  "Add a TMDB key (optional)": "Aggiungi una chiave TMDB (facoltativa)",
+  "Details beside the list on wide screens": "Dettagli accanto all'elenco sugli schermi larghi",
+})
+P += [
+  (r"(.+) · nothing for (\d+) days", "$1 · niente da $2 giorni"), (r"(.+) · not rated", "$1 · senza voto"),
+  (r"(.+) of play", "$1 di gioco"), (r"about (\d+) h · estimated from your other (.+) games \(Edit to set your own\)", "circa $1 h · stima dai tuoi altri giochi $2 (Modifica per mettere la tua)"),
+  (r"about (\d+) h · estimated from your other games \(Edit to set your own\)", "circa $1 h · stima dai tuoi altri giochi (Modifica per mettere la tua)"),
+  (r"(\d+) release rows, read (.+)", "$1 righe di uscite, lette $2"), (r"Couldn't read it: (.+)", "Non sono riuscita a leggerlo: $1"),
+]

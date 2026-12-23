@@ -43,19 +43,22 @@
     if (B.isManga(b)) return "";
     const t = timerOf();
     if (t && t.id === b.id && ui.stopping === b.id) return `<div class="nextbox" style="flex-wrap:wrap;gap:6px"><div class="grow" style="min-width:150px"><b>${thm(tmins(t))} of reading</b><div class="small muted">From page ${t.p0}. Which page are you on now?</div></div>
-      <input type="number" inputmode="numeric" data-btimerpage="1" value="${b.currentPage || t.p0 || ""}" placeholder="page" style="width:90px"><button class="btn primary small" data-action="btimersave">Save</button><button class="btn quiet small" data-action="btimercancel">Discard</button></div>`;
+      <label class="small">Page <input type="number" inputmode="numeric" data-btimerpage="1" value="${b.currentPage || t.p0 || ""}" placeholder="page" style="width:80px"></label>
+      <label class="small">Minutes <input type="number" inputmode="numeric" data-btimermins="1" value="${Math.min(tmins(t), TMAX)}" min="1" style="width:70px"></label>
+      <button class="btn primary small" data-action="btimersave">Save</button><button class="btn quiet small" data-action="btimercancel">Discard</button></div>`;
     if (t && t.id === b.id) return `<div class="row" style="margin:0 0 8px;gap:6px;flex-wrap:wrap"><span class="small grow">Reading timer on since ${esc(clock(t.t))} · ${thm(tmins(t))}</span><button class="btn primary small" data-action="btimerstop">Stop</button><button class="btn quiet small" data-action="btimercancel">Cancel</button></div>`;
     if (b.status !== "reading") return "";
     const other = t && lib().get(t.id), m = B.minPerPage(lib().books, b.id);
     return `<div class="row" style="margin:0 0 8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-action="btimerstart">${K.icon("plus")}Start a reading timer</button><span class="small muted grow">${other ? `The timer for ${esc(other.title)} is on: starting this one stops it first` : m ? `You read about ${m.mpp} min a page (${m.sessions} timed sessions${m.own ? " of this book" : ""})` : "Time 3 sessions and Saga learns how fast you read"}</span></div>`;
   }
-  function saveTimer(b, page, now = Date.now()) { // eslint-disable-line no-param-reassign
+  // 0.9.3: minutes you typed replace the timer's (a timer left running overnight)
+  function saveTimer(b, page, now = Date.now(), typed = 0) { // eslint-disable-line no-param-reassign
     const t = timerOf(); Saga.db.set("btimer", "null"); ui.stopping = null; timerNote();
     if (!t || !b || t.id !== b.id) return;
-    now = t.stopAt || now;
+    now = typed ? t.t + typed * 60000 : t.stopAt || now;
     const m = tmins(t, now), p1 = Math.max(0, Math.round(+page || 0));
     if (m < 1) { K.toast("Less than a minute: nothing logged"); return; }
-    if (m > TMAX) { if (p1 !== b.currentPage) B.setPage(b, p1, now); save(); K.toast("The timer ran over 12 h: the page is saved, the time isn't counted for your speed"); return; }
+    if (m > TMAX && !typed) { if (p1 !== b.currentPage) B.setPage(b, p1, now); save(); K.toast("The timer ran over 12 h: the page is saved, the time isn't counted for your speed"); return; }
     B.addTimed(b, t.t, now, t.p0, p1);
     if (p1 !== b.currentPage) B.setPage(b, p1, now);
     save();
@@ -169,6 +172,7 @@
       ${b.status === "reading" && !B.isManga(b) ? `<div class="nextbox"><div class="grow"><div class="kicker">Progress</div><b>${B.percent(b)}%</b><div class="small muted">page ${b.currentPage || 0}${b.pages ? ` of ${b.pages}` : ""}</div></div>
         <input type="number" inputmode="numeric" data-bpage="1" value="${b.currentPage || ""}" placeholder="page" style="width:96px"></div>` : ""}
       ${timerHtml(b)}
+      ${window.SagaRadar ? window.SagaRadar.libLine(b, "book") : ""}
       <h4>Reads <span class="muted small">${reads.length ? `· ${reads.length}×` : ""}</span></h4>
       ${reads.map((r, i) => `<div class="logrow"><span class="grow">${i + 1}. ${r.started && r.started !== r.finished ? `${esc(d(r.started))} – ` : ""}${esc(d(r.finished))}</span><button class="btn quiet small" data-action="bunread" data-i="${i}" aria-label="Remove this read">✕</button></div>`).join("") || `<p class="small muted">Not finished yet.</p>`}
       <details class="report"${ui.addRead ? " open" : ""}><summary>Add a read (a past one, or another time through)</summary>
@@ -261,7 +265,7 @@
       case "bopen": open(el.dataset.id); return true;
       case "btimerstart": if (b) { const t = timerOf(); if (t && t.id !== b.id) stopOther(); Saga.db.set("btimer", JSON.stringify({ id: b.id, t: Date.now(), p0: b.currentPage || 0 })); ui.stopping = null; timerNote(); open(b.id); K.toast(`Reading timer on for ${b.title}`); } return true;
       case "btimerstop": { const id = el.dataset.id || (b && b.id); if (!id) return true; ui.stopping = id; open(id); setTimeout(() => { const i = document.querySelector("[data-btimerpage]"); if (i) { i.focus(); i.select(); } }, 40); return true; }
-      case "btimersave": { const i = document.querySelector("[data-btimerpage]"); if (b) { saveTimer(b, i ? i.value : b.currentPage); open(b.id); Saga.render(); } return true; }
+      case "btimersave": { const i = document.querySelector("[data-btimerpage]"), mi = document.querySelector("[data-btimermins]"); if (b) { saveTimer(b, i ? i.value : b.currentPage, Date.now(), mi && +mi.value > 0 ? Math.round(+mi.value) : 0); open(b.id); Saga.render(); } return true; }
       case "btimercancel": Saga.db.set("btimer", "null"); ui.stopping = null; timerNote(); if (b) open(b.id); Saga.render(); K.toast("Timer cancelled: nothing logged"); return true;
       case "bview": ui.view = el.dataset.v; ui.q = ""; Saga.render(); return true;
       case "bfilter": ui.f = el.dataset.v; ui.lim = 120; Saga.render(); return true;

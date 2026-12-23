@@ -80,21 +80,23 @@
     if (now - (+db.get("shelf_4k_at", "0") || 0) < 7 * 864e5) return [];
     db.set("shelf_4k_at", String(now));
     const l = list(), seen = (() => { try { return JSON.parse(db.get("shelf_4k_seen", "{}")) || {}; } catch (e) { return {}; } })(), found = [];
-    // 0.9.2: a check page in front of the search means blu-ray.com is blocking Saga; weeks of searches with no film link at
-    // all (3 in a row) mean it changed its pages. One empty week is normal: 4K editions of what you own may not exist.
+    // 0.9.2/0.9.3: how the week's searches went, for Outside services (a bot check counts 3, pages without the site's
+    // search form 2: two such weeks pause the job; a week of searches with no 4K result is fine)
     let pages = 0, readable = 0, blocked = 0;
     for (const e of needs4k(l).sort((p, q) => (seen[p.id] || 0) - (seen[q.id] || 0)).slice(0, 10)) {
       seen[e.id] = now;
       try {
         const r = await a.Native.http("GET", `https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&section=4k&quicksearch_keyword=${encodeURIComponent(e.title)}`, { headers: { Accept: "text/html" } });
-        if (r.status === 200) { pages++; const body = r.body || ""; if (/\/movies\/[^"/]+\/\d+\//.test(body)) readable++; else if (/cf-browser-verification|challenge-platform|Just a moment|captcha/i.test(body)) blocked++; }
+        // 0.9.3: a page with blu-ray.com's own search form (quicksearch fields, on every page of the site) is a working
+        // page even with no 4K result: only a page without it, or a bot check, is one Saga can't read
+        if (r.status === 200) { pages++; const body = r.body || ""; if (/cf-browser-verification|challenge-platform|Just a moment|captcha/i.test(body)) blocked++; else if (/\/movies\/[^"/]+\/\d+\//.test(body) || /name=["']?quicksearch/i.test(body)) readable++; }
         const hit = r.status === 200 ? find4k(r.body || "", e.title, e.year || ((refItem(e) || {}).year)) : null;
         if (hit && !e.k4) { e.k4 = hit.url; found.push(e); }
       } catch (err) { /* next week */ }
       await new Promise(r => setTimeout(r, 800));
     }
     const S = window.SagaSources;
-    if (S && pages >= 3) { if (readable) S.parsed("blu-ray.com"); else S.broken("blu-ray.com", blocked ? "a check page in front of the search" : "a week of searches with no film in them", now, blocked ? 3 : 1); }
+    if (S && pages >= 3) { if (readable) S.parsed("blu-ray.com"); else S.broken("blu-ray.com", blocked ? "a check page in front of the search" : "search pages without the site's search form", now, blocked ? 3 : 2); }
     db.set("shelf_4k_seen", JSON.stringify(seen)); save(l.map(x => found.find(f => f.id === x.id) || x));
     if (found.length && a.Native.notify) a.Native.notify(Math.abs(found.map(x => x.id).join().split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) + 1, found.length === 1 ? `${found[0].title} is out in 4K` : `${found.length} films on your shelf are out in 4K`, found.map(x => `${x.title} (you have ${x.fmt})`).join(" · ").slice(0, 200), "library");
     return found;
@@ -161,11 +163,12 @@
     const l = waitList(), done = [], unknown = [];
     let tried = 0;
     for (const w of l) {
-      if (w.unknown || tried >= max) continue;
+      if (w.unknown || w.gaveUp || tried >= max) continue;
       if (list().some(e => e.ean === w.ean)) { done.push(w); continue; }
       tried++;
       let p;
-      try { p = await lookup(w.ean); } catch (e) { if (e.wait) break; w.tries = (w.tries || 0) + 1; continue; }
+      // 0.9.3: three tries at most (out of lookups doesn't count: it's tried again tomorrow)
+      try { p = await lookup(w.ean); } catch (e) { if (e.wait) break; w.tries = (w.tries || 0) + 1; if (w.tries >= 3) w.gaveUp = now; unknown.push(w); continue; }
       if (!p || !p.title) { w.unknown = now; unknown.push(w); continue; }
       const r = add(Object.assign({}, p, { at: w.at, fromWait: true })); done.push(Object.assign(w, { title: r.e.title, fmt: r.e.fmt }));
       await new Promise(res => setTimeout(res, 400));
@@ -183,7 +186,7 @@
     const l = waitList(); if (!l.length) return "";
     const day = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     return `<h4>Waiting for a lookup <span class="muted small">· ${l.length}</span></h4><p class="small muted" style="margin:0 0 6px">The barcode service couldn't look these up when you scanned them. Saga tries again once a day and tells you what it found.</p>
-      <div class="listcard">${l.map(w => `<div class="item"><div class="grow"><b>${esc(w.ean)}</b><div class="small muted">Scanned ${esc(day(w.at))}${w.unknown ? " · the barcode service doesn't know it" : w.tries ? ` · tried ${w.tries}×` : ""}</div></div>${w.unknown ? `<button class="btn small" data-action="shelfwaittype" data-ean="${esc(w.ean)}">Type it</button>` : ""}<button class="btn quiet small" data-action="shelfwaitdel" data-ean="${esc(w.ean)}" aria-label="Remove ${esc(w.ean)}">${K.icon("x")}</button></div>`).join("")}</div>
+      <div class="listcard">${l.map(w => `<div class="item"><div class="grow"><b>${esc(w.ean)}</b><div class="small muted">Scanned ${esc(day(w.at))}${w.unknown ? " · the barcode service doesn't know it" : w.gaveUp ? " · tried 3 times: type it" : w.tries ? ` · tried ${w.tries}×` : ""}</div></div>${w.unknown || w.gaveUp ? `<button class="btn small" data-action="shelfwaittype" data-ean="${esc(w.ean)}">Type it</button>` : ""}<button class="btn quiet small" data-action="shelfwaitdel" data-ean="${esc(w.ean)}" aria-label="Remove ${esc(w.ean)}">${K.icon("x")}</button></div>`).join("")}</div>
       <div class="row" style="margin:6px 0 12px"><button class="btn small" data-action="shelfwaittry">Try now</button></div>`;
   }
   async function fromCode(code) {

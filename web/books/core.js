@@ -7,7 +7,7 @@
   const DAY = 864e5;
   const GB = "https://www.googleapis.com/books/v1/volumes";
   const OL = "https://openlibrary.org";
-  const UA = { "User-Agent": "Saga/0.9.2 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
+  const UA = { "User-Agent": "Saga/0.9.3 (+https://github.com/Banta02112000/Saga)", Accept: "application/json" };
   const STATUSES = ["reading", "paused", "want", "read", "dnf"];
   const STATUS_LABEL = { reading: "Reading", paused: "Paused", want: "Want to read", read: "Read", dnf: "Did not finish" };
   const FORMATS = ["Paper", "Ebook", "Audio"];
@@ -133,16 +133,18 @@
     void pages; return s;
   }
   // only sessions that moved forward and read at a believable speed (6 s to 15 min a page) count
-  function timedSessions(books) {
+  // 0.9.3: kind "manga" or "prose" keeps the two apart (a manga page goes much faster than a novel's)
+  function timedSessions(books, kind) {
     const l = [];
-    for (const b of books || []) for (const s of b.timed || []) {
+    for (const b of books || []) { if (kind && (isManga(b) ? "manga" : "prose") !== kind) continue; for (const s of b.timed || []) {
       const mins = (s.t1 - s.t0) / 60000, pages = s.p1 - s.p0;
       if (pages > 0 && mins >= 1 && mins / pages >= 0.1 && mins / pages <= 15) l.push({ id: b.id, mins, pages });
-    }
+    } }
     return l;
   }
-  function minPerPage(books, id) {
-    const all = timedSessions(books), mine = id ? all.filter(s => s.id === id) : [];
+  function minPerPage(books, id, kind) {
+    const b0 = id ? (books || []).find(b => b.id === id) : null;
+    const all = timedSessions(books, kind || (b0 ? (isManga(b0) ? "manga" : "prose") : "")), mine = id ? all.filter(s => s.id === id) : [];
     const use = mine.length >= TIMED_MIN ? mine : all.length >= TIMED_MIN ? all : null;
     if (!use) return null;
     const m = use.reduce((a, s) => a + s.mins, 0), p = use.reduce((a, s) => a + s.pages, 0);

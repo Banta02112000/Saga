@@ -303,7 +303,10 @@
     const rows = Object.entries(diagR).filter(([, x]) => x.n).sort((a, b) => b[1].max - a[1].max);
     return (window.SagaSources ? window.SagaSources.html() : "") + freezesHtml() + (rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`);
   }
-  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + (window.SagaSources ? window.SagaSources.text() + "\n" : "") + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
+  // 0.9.3: how big each saved file is, and the screen update in use (or the one turned off after failing to start)
+  const storeSizes = () => { const l = []; for (const n of ["canonsync.json", "library.json", "games.json", "books.json", "dw.json", "cache.json", "tmdb.json"]) { try { const t = Native.load(n); if (t) l.push(`${n} ${t.length > 1048576 ? (t.length / 1048576).toFixed(1) + " MB" : Math.round(t.length / 1024) + " KB"}`); } catch (e) { /* not there */ } } return l.length ? `Saved files: ${l.join(", ")}\n` : ""; };
+  const otaLine = () => { const o = Native.otaInfo(); if (!o) return ""; return `Screen update: ${o.active ? `bundle ${o.active}` : "the app's own screens"} (app ${o.apk || "?"}${o.disabled ? `; turned off after it failed to start: ${o.disabled}` : ""})\n`; };
+  const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + (window.SagaSources ? window.SagaSources.text() + "\n" : "") + storeSizes() + otaLine() + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
   // tidy.js: what it uses from here, and what it gives back
   let P_tidy$ = null;
   function P_tidy() { return P_tidy$ || (P_tidy$ = SagaParts.tidy(A_tidy)); }
@@ -487,7 +490,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.9.2";
+  const VERSION = "0.9.3";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -536,24 +539,26 @@
     }
 
     // 0.9.1: every answer is counted for its service (sources.js: Speed on this phone, and pauses for the jobs Saga runs by itself)
-    const counted = (url, r) => { try { if (window.SagaSources) window.SagaSources.record(url, r); } catch (e) { /* never in the way */ } return r; };
+    const counted = (url, r, t0) => { try { if (window.SagaSources) window.SagaSources.record(url, r, Date.now(), t0 ? Date.now() - t0 : 0); } catch (e) { /* never in the way */ } return r; };
     async function http(method, url, opt = {}) {
       url = httpsUrl(url); // the app allows HTTPS only
       const headers = opt.headers || {}, body = opt.body || "";
       if (A) {
+        const t0 = Date.now();
         return new Promise(res0 => {
-          const res = r => res0(counted(url, r));
+          const res = r => res0(counted(url, r, t0));
           const id = "h" + (++seq);
           pending.set(id, res);
           A.http(id, method, url, Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join("\n"), body);
         });
       }
+      const t1 = Date.now();
       try {
         const r = await fetch(url, { method, headers, body: method === "GET" ? undefined : body });
         const h = {};
         for (const k of ["retry-after", "x-pagination-page-count", "content-type"]) if (r.headers.get(k)) h[k] = r.headers.get(k);
-        return counted(url, { status: r.status, headers: h, body: await r.text() });
-      } catch (e) { return counted(url, { status: 0, headers: {}, body: "", error: String(e) }); }
+        return counted(url, { status: r.status, headers: h, body: await r.text() }, t1);
+      } catch (e) { return counted(url, { status: 0, headers: {}, body: "", error: String(e) }, t1); }
     }
 
     function pick(multiple, skip) {
@@ -800,6 +805,14 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.9.3", ["Release radar: Saga reads a Google Sheet of release dates kept up to date by AI agents you schedule (or by you): films, series, games, books and manga, 4K and disc editions, Doctor Who. Dates show on each title's, game's and book's page, the next 30 days and moved dates in a Home card, and as notifications if you want. Anyone can set up their own: Settings › Accounts and sync › Release radar has the guide, the agent's instructions and buttons that copy your lists for the agents.",
+      "Home: Rate what you finished (what you finished in the last 60 days without a rating; in Saga a rating is what marks it finished) and, once a month, Still going? (what you're watching, playing or reading but haven't touched in two months: Pause, Drop or Keep).",
+      "Tonight: filters for Owned (what's on your shelf and the games you own), On my services and Rewatch (films you loved, not seen for a year); a pick on your shelf says so. A sequel waits until you've seen or finished what comes before it.",
+      "Timers: Stop asks how long (the timer's minutes, to change if it ran while you weren't playing or reading) or Discard. Manga and novels get their own reading speed. The timer notification has a group of its own and comes back when you open Saga if it was swiped away.",
+      "Games: when How Long To Beat has no time, an estimate from your other games on the same platform, marked as estimated. Shared links from Amazon open the right search, and Search everything finds your shelf and release radar too.",
+      "Speed on this phone: how long each service takes to answer, a Try again button for a paused one, the size of each saved file and the state of screen updates. The waiting list for scans gives up after 3 failed tries (type those). blu-ray.com is only marked as changed for pages without its own search form, not for a week with no 4K.",
+      "Fixes and care: the library's search and menus no longer get cut beside a title on an opened Fold; a sheet takes the keyboard focus, keeps it and gives it back; small buttons take taps over 48px on touch screens; the AI dialog offers a repair prompt for an answer it can't read; phone and website merging: the furthest page wins, a rating is never lost to an unrated copy, and both sides' reading logs and play sessions are kept.",
+      "For whoever builds Saga: new tests for the release radar, a backup restored into a fresh install, the merge rules and the new cards."]],
     ["0.9.2", ["Books: a reading timer on each book you're reading. Start it, read, tap Stop and type the page you reached. After 3 timed sessions Where your time goes uses your real minutes a page instead of the number you picked.",
       "While a play or reading timer runs, a quiet notification stays with the time counting up and a Stop button. For a game, Stop logs the session up to the moment you tapped; for a book, Saga opens and asks which page you reached.",
       "Your shelf: when the barcode service is out of lookups for the day (or doesn't answer), the scan goes on a waiting list on Your shelf. Saga looks them up again once a day, puts what it finds on your shelf and tells you; ones it doesn't know stay listed for you to type.",
@@ -2085,6 +2098,11 @@
   }
   function searchExtra(q) {
     let html = "";
+    // 0.9.3: your shelf (discs, cartridges) and release radar rows
+    const sh = window.SagaShelf ? window.SagaShelf.list().filter(e => L.norm(e.title).includes(q)).slice(0, 10) : [];
+    if (sh.length) html += `<div class="kicker" style="margin:16px 0 6px">Your shelf · ${sh.length}</div><div class="listcard">${sh.map(e => `<div class="item" data-action="shelfopen" role="button"><div class="grow" style="min-width:0"><b class="ell">${esc(e.title)}</b><div class="small muted">${esc(e.fmt)}${e.year ? ` · ${e.year}` : ""}${e.edition ? ` · ${esc(e.edition)}` : ""}</div></div></div>`).join("")}</div>`;
+    const rr = window.SagaRadar ? window.SagaRadar.rows().filter(r => L.norm(r.title).includes(q) || L.norm(r.connected || "").includes(q)).slice(0, 8) : [];
+    if (rr.length) html += `<div class="kicker" style="margin:16px 0 6px">Release radar · ${rr.length}</div><div class="listcard">${rr.map(r => `<div class="item" data-action="radarsheet" role="button"><div class="grow" style="min-width:0"><b class="ell">${esc(r.title)}</b><div class="small muted">${esc(r.date || "no date")} · ${esc(r.release || "")}${r.country ? ` · ${esc(r.country)}` : ""}${r.service ? ` · ${esc(r.service)}` : ""}</div></div></div>`).join("")}</div>`;
     const ppl = peopleIn(q).slice(0, 12);
     if (ppl.length) html += `<div class="kicker" style="margin:16px 0 6px">People · ${ppl.length}</div><div class="listcard">${ppl.map(p => { const seen = p.ids.filter(id => (lib.get(id) || {}).status === "watched").length;
       return `<div class="item" data-action="personlib" data-v="${esc(p.name)}" role="button"><span class="xic">${icon("eye")}</span><div class="grow" style="min-width:0"><b class="ell">${esc(p.name)}</b><div class="small muted ell">${fmt(p.ids.length)} in your library${seen ? ` · ${fmt(seen)} watched` : ""}${p.roles.length ? ` · ${esc([...new Set(p.roles)].slice(0, 2).join(", "))}` : ""}</div></div>${icon("chev")}</div>`; }).join("")}</div>`;
@@ -2698,9 +2716,10 @@
     return x.left > 1 ? `${x.left} to watch` : "Next episode";
   }
   function gameLeft(g) {
-    if (!g.hours) return "";
-    const played = (GC.timePlayed ? GC.timePlayed(g).mins : 0) || 0, left = Math.round(g.hours * 60 - played);
-    return left > 0 ? `about ${P_watchtab().lenTxt(left >= 120 ? Math.round(left / 60) * 60 : Math.round(left / 5) * 5)} left` : "past the usual time to beat";
+    const est = !g.hours && GC.estimateHours ? GC.estimateHours(games.games, g) : null, h = g.hours || (est && est.h);
+    if (!h) return "";
+    const played = (GC.timePlayed ? GC.timePlayed(g).mins : 0) || 0, left = Math.round(h * 60 - played);
+    return left > 0 ? `about ${P_watchtab().lenTxt(left >= 120 ? Math.round(left / 60) * 60 : Math.round(left / 5) * 5)} left${est ? " (estimated)" : ""}` : "past the usual time to beat";
   }
   function bookLeft(b) {
     const pages = b.pages ? Math.max(0, b.pages - (b.currentPage || 0)) : 0; if (!pages) return "";
@@ -3086,6 +3105,13 @@
     const lbx = (text.match(/letterboxd\.com\/film\/([^/?#\s]+)/) || [])[1];
     const isbn = (text.replace(/[-\s]/g, "").match(/97[89]\d{10}/) || [])[0];
     const gr = (text.match(/goodreads\.com\/book\/show\/\d+[.-]([^?#\s]+)/) || [])[1];
+    // 0.9.3: Amazon (any country): a book's ISBN-10 in /dp/ goes to Books; anything else searches every tab for its name
+    const amz = text.match(/amazon\.[a-z.]+\/(?:([^/?#\s]+)\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+    if (amz && !isbn && !tt) {
+      if (/^\d{9}[\dX]$/i.test(amz[2]) && window.BooksCore && BooksCore.isbn10to13) { go("books"); Kit.mods.books.ui.sq = BooksCore.isbn10to13(amz[2]); Kit.mods.books.ui.res = []; render(); Kit.mods.books.act("bsearch", {}); return; }
+      const name = amz[1] ? decodeURIComponent(amz[1]).replace(/-/g, " ").replace(/\b(blu ray|4k|uhd|dvd|steelbook|edition|edizione|ps5|ps4|switch|xbox)\b.*$/i, "").trim() : "";
+      if (name) { ui.allQ = name; openSearch(); return; }
+    }
     if (steam[1]) { go("games"); const t = steam[2] ? decodeURIComponent(steam[2]).replace(/_/g, " ") : ""; Kit.mods.games.ui.sq = t; Kit.mods.games.ui.res = []; render(); if (t) Kit.mods.games.act("gsearch", {}); return; }
     if (isbn || gr) { go("books"); Kit.mods.books.ui.sq = isbn || decodeURIComponent(gr).replace(/[_-]/g, " "); Kit.mods.books.ui.res = []; render(); Kit.mods.books.act("bsearch", {}); return; }
     let q = tt ? "" : lbx ? decodeURIComponent(lbx).replace(/-\d{4}$/, "").replace(/-/g, " ") : text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
@@ -4021,6 +4047,8 @@
   // Coming back (from another tab, the Gemini app or a notification): only re-read and recompute if the
   // background sync changed the file meanwhile; otherwise just refresh date-dependent text.
   window.__resumed = () => {
+    // 0.9.3: a timer's notification swiped away (Android 14 and later allow it) comes back when Saga is opened again
+    try { Kit.mods.games.timerNote(); Kit.mods.books.timerNote(); } catch (e) { /* not loaded yet */ }
     if (ui.job) return;
     if (libPending()) libWrite(true); // our own unsaved changes first, so they're never taken for the background job's
     if (db.reload()) { invalidate(); ui.report = db.get("last_report", ui.report); }
@@ -4054,7 +4082,7 @@
     changed: k => changed(k), logError: (a, b) => logError(a, b), esc: t => esc(t), lang: () => lang(), get Kit() { return Kit; }, get SH() { return P_settings().SH; }, autoBackup: () => autoBackup(),
     myServices: () => myServices(), libCanon: it => P_deals().libCanon(it), notify: (id, t, x, tab) => Native.notify(id, t, x, tab),
   }) : null;
-  window.__sagaAuto = Auto && { _countsOf: t => Auto._countsOf(t), run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
+  window.__sagaAuto = Auto && { _countsOf: t => Auto._countsOf(t), _jobs: Auto._jobs, run: why => ((navigator.webdriver && !window.__wantAuto) || window.__sagaWeb ? Promise.resolve() : Auto.run(why)) }; // the phone does them; the website gets the result
   // also when the app opens and they haven't run for 12 hours (no sync needed); a failed part from before is retried later
   setTimeout(() => { try { if (window.__sagaAuto && !window.__sagaWeb && Date.now() - (+db.get("auto_at", "0") || 0) > 12 * 3600e3 && !ui.job) window.__sagaAuto.run("app opened"); } catch (e) { /* next time */ } }, 90000);
   const Saga = window.Saga = { remakeAi: () => remakeAi(), fixSteam: () => runJob("Asking Steam", async () => { const r = await GC.fixSharedSteam(games, Native.http); changed("games"); render(); return r.length ? `${fmt(r.length)} Steam games given to the right game` : "Nothing to change"; }), gameAiSort: () => gameAiSort(), aiSortHtml: () => aiSortHtml(), universeRefresh: n => universeRefresh(n), gameRefresh: id => gameRefreshOne(id), gameCanonCheck: () => gameCanonCheck(), gameImdbCheck: () => gameImdbCheck(), gameInfo: ids => gameInfoRun(ids), http: C.robust(Native.http, { timeout: 30000, tries: 2 }), Native, db, games, books, lib, lang, feat: P_settings().feat, render, sheet, go, changed,
@@ -4173,5 +4201,5 @@
   const last = parseFloat(db.get("last_sync", "0")) || 0;
   const hasSources = db.get("username") || db.get("imdb_user") || db.get("canon_urls") || db.get("imdb_lists");
   if (db.get("auto_sync") === "1" && hasSources && Date.now() / 1000 - last > AUTO_SYNC_HOURS * 3600) { db.set("sync_open", "0"); doSync(); db.set("sync_open", "1"); }
-  window.__app = { activity: () => activity(), statusNow: () => lastMemo || [], libSearchFor: q => { go("library"); ui.libQ = q; ui.libType = "all"; libSearch(); }, secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
+  window.__app = { streamsFor: (...x) => streamsFor(...x), activity: () => activity(), statusNow: () => lastMemo || [], libSearchFor: q => { go("library"); ui.libQ = q; ui.libType = "all"; libSearch(); }, secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
 })();

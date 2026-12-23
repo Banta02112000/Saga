@@ -39,7 +39,7 @@
   function startHtml() {
     const steps = [
       ["features", "Pick your tabs", "Films and series, Games, Books, Doctor Who: switch off what you don't use.", A.db.get("features_seen") === "1"],
-      ["accounts", "Add a TMDB key", "Free from themoviedb.org: posters, details, new seasons, suggestions.", !!A.db.get("tmdb_key")],
+      ["accounts", "Add a TMDB key (optional)", "Free from themoviedb.org: posters, cast, episode lists, new seasons, where to watch, suggestions. Without it Saga still works: search uses IMDb and TVmaze, anime MyAnimeList, books Open Library and Google Books, and the AI features any AI chat by copy and paste.", !!A.db.get("tmdb_key")],
       ["accounts", "Connect Trakt or IMDb", "Brings your ratings, watchlist and history; a rating counts as watched.", !!(A.db.get("username") || A.db.get("imdb_user"))],
       ["accounts", "Your Saga website", "The address and sync key you were given: your data on your phone and the web, and friends.", !!A.db.get("web_sync_url")],
       ["importhub", "Import from other apps", "Letterboxd, Goodreads, HowLongToBeat, Steam, MyAnimeList, a games spreadsheet…", !!A.db.get("hub_last")],
