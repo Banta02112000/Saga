@@ -105,6 +105,18 @@ const LOGIN = (msg, next = "") => `<!doctype html><html lang="en"><head><meta ch
 // ---- the last version each file had when the phone and the server agreed (the base of the next merge)
 const basePath = (dir, n) => path.join(dir, ".sync", n);
 const sha = t => crypto.createHash("sha256").update(t || "").digest("hex");
+// 0.9.4: what /api/fetch and /api/img may reach
+const FETCH_HOSTS = /^(apis\.justwatch\.com|www\.blu-ray\.com)$/, FETCH_TTL = 12 * 3600e3;
+const IMG_HOSTS = /^(image\.tmdb\.org|m\.media-amazon\.com|cdn\.cloudflare\.steamstatic\.com|shared\.akamai\.steamstatic\.com|covers\.openlibrary\.org|books\.google\.com|cdn\.myanimelist\.net|static\.tvmaze\.com)$/;
+// WebP with whichever converter the Pi has; false when there's none (the original is served)
+let WEBP_TOOL;
+function toWebp(src, dst) {
+  const { spawnSync } = require("child_process");
+  if (WEBP_TOOL === undefined) { WEBP_TOOL = null; for (const t of ["cwebp", "convert"]) { try { if (spawnSync(t, ["-version"]).status === 0 || spawnSync(t, ["--version"]).status === 0) { WEBP_TOOL = t; break; } } catch (e) { /* not there */ } } }
+  if (!WEBP_TOOL) return false;
+  const r = WEBP_TOOL === "cwebp" ? spawnSync("cwebp", ["-quiet", "-q", "78", "-resize", "342", "0", src, "-o", dst]) : spawnSync("convert", [src, "-resize", "342x>", "-quality", "78", dst]);
+  return r.status === 0 && fs.existsSync(dst);
+}
 // texts the website was given, by hash, so a save from an older page can be merged instead of overwriting
 const served = new Map();
 function remember(n, t) { const h = sha(t); let m = served.get(n); if (!m) served.set(n, m = new Map()); /* n is "dir|name" */ m.set(h, t); while (m.size > 4) m.delete(m.keys().next().value); return h; }
@@ -357,6 +369,47 @@ const handler = isPublic => async (req, res) => {
       res.writeHead(302, { Location: next && next !== "index.html" ? `login?next=${encodeURIComponent(next)}` : "login" }); return res.end();
     }
     const DIR = dirOf(user);
+    // ---- 0.9.4: a cache for the two sources that change their pages and limit how often they're asked (JustWatch,
+    // blu-ray.com). The phone asks here first when it has a website: one answer serves the phone and the website
+    // for 12 hours, and the Pi's own copy is used when the site is down. Only these hosts; nothing personal is sent.
+    if (p === "/api/fetch" && req.method === "POST") {
+      let j = {}; try { j = JSON.parse((await readBody(req, 256 * 1024)).toString("utf8")); } catch (e) { return send(res, 400, '{"error":"not JSON"}'); }
+      let u; try { u = new URL(String(j.url || "")); } catch (e) { return send(res, 400, '{"error":"no address"}'); }
+      if (u.protocol !== "https:" || !FETCH_HOSTS.test(u.hostname)) return send(res, 403, '{"error":"not a cached site"}');
+      const method = j.method === "POST" ? "POST" : "GET", body = method === "POST" ? String(j.body || "") : "";
+      const key = sha(method + " " + u.href + " " + body), dir = path.join(DATA, "fetch-cache"), f = path.join(dir, key + ".json");
+      let old = null; try { old = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { /* none */ }
+      if (old && Date.now() - old.at < FETCH_TTL) return send(res, 200, JSON.stringify(Object.assign({ cached: true }, old)));
+      try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+        const r = await fetch(u.href, { method, body: body || undefined, headers: { "User-Agent": "Mozilla/5.0 (Saga website)", Accept: method === "POST" ? "application/json" : "text/html", "Content-Type": method === "POST" ? "application/json" : "text/plain" }, signal: ctl.signal });
+        clearTimeout(t);
+        const out = { status: r.status, body: await r.text(), at: Date.now() };
+        if (r.status === 200) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); }
+        else if (old) return send(res, 200, JSON.stringify(Object.assign({ cached: true, stale: true }, old)));
+        return send(res, 200, JSON.stringify(out));
+      } catch (e) {
+        if (old) return send(res, 200, JSON.stringify(Object.assign({ cached: true, stale: true }, old)));
+        return send(res, 200, JSON.stringify({ status: 0, body: "", error: String(e.message || e) }));
+      }
+    }
+    // ---- 0.9.4: posters for the website, kept on the Pi (30 days) and made WebP when the Pi has a converter (cwebp,
+    // or ImageMagick's convert); otherwise the original is kept. Only the image hosts Saga uses.
+    if (p === "/api/img" && req.method === "GET") {
+      let u; try { u = new URL(String(url.searchParams.get("u") || "")); } catch (e) { return send(res, 400, '{"error":"no address"}'); }
+      if (u.protocol !== "https:" || !IMG_HOSTS.test(u.hostname)) return send(res, 403, '{"error":"not an image host"}');
+      const dir = path.join(DATA, "img-cache"), key = sha(u.href), webp = path.join(dir, key + ".webp"), orig = path.join(dir, key + ".img");
+      const serve = (file, type) => { res.writeHead(200, { "Content-Type": type, "Cache-Control": "max-age=2592000" }); fs.createReadStream(file).pipe(res); };
+      const fresh = f => { try { return Date.now() - fs.statSync(f).mtimeMs < 30 * 864e5; } catch (e) { return false; } };
+      if (fresh(webp)) return serve(webp, "image/webp");
+      if (fresh(orig)) return serve(orig, "image/jpeg");
+      try {
+        const r = await fetch(u.href); if (r.status !== 200) return send(res, 502, '{"error":"the image host answered ' + r.status + '"}');
+        fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(orig, Buffer.from(await r.arrayBuffer()));
+        if (toWebp(orig, webp)) { try { fs.unlinkSync(orig); } catch (e) { /* kept */ } return serve(webp, "image/webp"); }
+        return serve(orig, r.headers.get("content-type") || "image/jpeg");
+      } catch (e) { return send(res, 502, JSON.stringify({ error: String(e.message || e) })); }
+    }
     // 0.6.9: the phone sends the calendar file after each sync; the answer is the address to subscribe to
     if (p === "/api/calendar" && req.method === "POST" && AUTH) {
       let j = {}; try { j = JSON.parse((await readBody(req, 4 * 1048576)).toString("utf8")); } catch (e) { return send(res, 400, '{"error":"not JSON"}'); }

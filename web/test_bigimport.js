@@ -150,7 +150,7 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(Object.values(st.max).every(n => n < 400000), "no single huge text crossed to the phone: " + JSON.stringify(st.max));
   // leaving the app right after a change: written at once, whole
   const left = await A(() => { const it = __app.lib.all()[0]; it.notes = "left the app"; __app.db.set("left_at", "now"); window.__paused();
-    return { lib: /left the app/.test(window.__files["library.json"]), canon: JSON.parse(window.__files["canonsync.json"]).settings.left_at === "now" }; });
+    return { lib: /left the app/.test(window.__files["library.json"]), canon: JSON.parse(window.__files["canonsync.json"]).settings.left_at === "now" || /"left_at"/.test(window.__files["settings.log"] || "") }; }); // 0.9.4: a setting may sit in the settings journal
   ok(left.canon, "leaving the app saves at once: " + JSON.stringify(left));
   ok(!lt.length || lt[0][1] < 1200, "sync never blocks the screen for long: " + JSON.stringify(lt.slice(0, 3)));
   // 0.7.3: a change to one title is one line in library.log; leaving the app writes the whole file and empties the log

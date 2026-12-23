@@ -37,7 +37,7 @@
     return "";
   }
   // 0.9.3: what's on your shelf (a disc or cartridge you own), for the Owned filter and the badge on a pick
-  const shelfOf = id => { try { return window.SagaShelf ? window.SagaShelf.list().filter(e => e.ref && (e.ref.lib === id || e.ref.game === id)).map(e => e.fmt) : []; } catch (e) { return []; } };
+  const shelfOf = id => { try { if (window.SagaIndex) return window.SagaIndex.shelfOf(id).map(e => e.fmt); return window.SagaShelf ? window.SagaShelf.list().filter(e => e.ref && (e.ref.lib === id || e.ref.game === id)).map(e => e.fmt) : []; } catch (e) { return []; } };
   const badge = id => { const f = shelfOf(id); return f.length ? ` · on your shelf (${f.join(", ")})` : ""; }; // escaped with the rest of the line
   const tFilter = () => A().db.get("tonight_f", "");
   function tonightPicks(mins, skip = skipped()) {

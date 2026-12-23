@@ -123,6 +123,12 @@
   // ---- matching your library: by IMDb ID first, then by title (a release row of a connected title matches the title
   // it's connected to only on its own page as "connected")
   function libIndex() {
+    // 0.9.4: the shared index (sindex.js) when it's there
+    if (root.SagaIndex) {
+      const i = root.SagaIndex.get();
+      return { byId: i.imdb, byTitle: i.libTitle, gSteam: i.steam, bIsbn: i.isbn,
+        games: { get: k => i.gameTitle.get(k) || i.franchise.get(k) }, books: { get: k => i.bookTitle.get(k) || i.series.get(k) } };
+    }
     const a = A(), byId = new Map(), byTitle = new Map(), games = new Map(), gSteam = new Map(), books = new Map(), bIsbn = new Map();
     for (const it of (a.lib && a.lib.all ? a.lib.all() : [])) {
       if (it.imdb) byId.set(it.imdb, it);

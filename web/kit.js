@@ -3,7 +3,9 @@
 (function () {
   "use strict";
   // plain-http links are upgraded: the app only talks HTTPS
-  const https = u => String(u || "").replace(/^http:\/\//i, "https://");
+  // 0.9.4: on the website, posters come through the Pi's own cache (/api/img: kept 30 days, WebP when the Pi can)
+  const IMG_VIA_PI = /^https:\/\/(image\.tmdb\.org|m\.media-amazon\.com|cdn\.cloudflare\.steamstatic\.com|shared\.akamai\.steamstatic\.com|covers\.openlibrary\.org|books\.google\.com|cdn\.myanimelist\.net|static\.tvmaze\.com)\//;
+  const https = u => { const s = String(u || "").replace(/^http:\/\//i, "https://"); return typeof window !== "undefined" && window.__sagaWeb && IMG_VIA_PI.test(s) ? "/api/img?u=" + encodeURIComponent(s) : s; };
   const esc = s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const hue = s => { let h = 0; for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
   const sec = { watch: "Film", show: "Series", movie: "Film", game: "Game", book: "Book", story: "Story" };

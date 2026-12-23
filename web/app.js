@@ -304,7 +304,7 @@
     return (window.SagaSources ? window.SagaSources.html() : "") + freezesHtml() + (rows.length ? `<table class="small" style="width:100%;border-collapse:collapse"><tr class="muted"><td>Screen</td><td>Opened</td><td>Usual</td><td>Slowest</td></tr>${rows.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td>${esc(k)}</td><td>${fmt(x.n)}</td><td>${Math.round(x.sum / x.n)} ms</td><td>${Math.round(x.max)} ms</td></tr>`).join("")}</table>` : `<p class="small muted" style="margin:0">Nothing measured yet: open a few screens.</p>`);
   }
   // 0.9.3: how big each saved file is, and the screen update in use (or the one turned off after failing to start)
-  const storeSizes = () => { const l = []; for (const n of ["canonsync.json", "library.json", "games.json", "books.json", "dw.json", "cache.json", "tmdb.json"]) { try { const t = Native.load(n); if (t) l.push(`${n} ${t.length > 1048576 ? (t.length / 1048576).toFixed(1) + " MB" : Math.round(t.length / 1024) + " KB"}`); } catch (e) { /* not there */ } } return l.length ? `Saved files: ${l.join(", ")}\n` : ""; };
+  const storeSizes = () => { const l = []; for (const n of ["canonsync.json", "settings.log", "library.json", "games.json", "books.json", "dw.json", "cache.json", "tmdb.json"]) { try { const t = Native.load(n); if (t) l.push(`${n} ${t.length > 1048576 ? (t.length / 1048576).toFixed(1) + " MB" : Math.round(t.length / 1024) + " KB"}`); } catch (e) { /* not there */ } } return l.length ? `Saved files: ${l.join(", ")}\n` : ""; };
   const otaLine = () => { const o = Native.otaInfo(); if (!o) return ""; return `Screen update: ${o.active ? `bundle ${o.active}` : "the app's own screens"} (app ${o.apk || "?"}${o.disabled ? `; turned off after it failed to start: ${o.disabled}` : ""})\n`; };
   const diagText = () => `Saga ${VERSION} speed on ${navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1")}, ${innerWidth}x${innerHeight}\n` + Object.entries(diagR).map(([k, x]) => `${k}: ${x.n}x, usual ${Math.round(x.sum / x.n)} ms, slowest ${Math.round(x.max)} ms`).join("\n") + "\nFreezes over 0.2 s, longest first:\n" + (FZ.list.length ? FZ.list.slice(0, 20).map(x => `${new Date(x.at).toISOString().slice(0, 16)} ${x.ms} ms ${x.v}: ${x.what}${x.hidden ? " (IMDb page open)" : ""}`).join("\n") : "none") + "\n" + (window.SagaSources ? window.SagaSources.text() + "\n" : "") + storeSizes() + otaLine() + errLog().filter(x => /SLOW/.test(x.m)).slice(-10).map(x => `${new Date(x.at).toISOString()} ${x.m}`).join("\n");
   // tidy.js: what it uses from here, and what it gives back
@@ -490,7 +490,7 @@
   function undoChange(...a) { return P_website().undoChange(...a); }
   function syncWithWebServer(...a) { return P_website().syncWithWebServer(...a); }
   const C = window.Core;
-  const VERSION = "0.9.3";
+  const VERSION = "0.9.4";
   let dataVer = 0; // 0.8.1: bumped on every change of your data (memos key on it)
   const AUTO_SYNC_HOURS = 12;
   Object.assign(C.PROFILES, (window.CANONSYNC_PRESET || {}).traktProfiles || {});
@@ -540,9 +540,26 @@
 
     // 0.9.1: every answer is counted for its service (sources.js: Speed on this phone, and pauses for the jobs Saga runs by itself)
     const counted = (url, r, t0) => { try { if (window.SagaSources) window.SagaSources.record(url, r, Date.now(), t0 ? Date.now() - t0 : 0); } catch (e) { /* never in the way */ } return r; };
+    // 0.9.4: JustWatch and blu-ray.com through your website's cache first (the Pi keeps answers 12 hours, and its copy
+    // when the site is down); straight to the site when there's no website or it doesn't answer
+    const PI_CACHED = /^https:\/\/(apis\.justwatch\.com|www\.blu-ray\.com)\//;
+    async function viaPi(method, url, body) {
+      try {
+        const get = k => { try { return window.__app ? window.__app.db.get(k, "") : ""; } catch (e) { return ""; } };
+        if (!window.__sagaWeb && (!get("web_sync_url") || get("pi_fetch") === "0")) return null;
+        let base = String(get("web_sync_url")).trim().replace(/\/+$/, ""); if (base && !/^https?:\/\//i.test(base)) base = (/^(\d+\.){3}\d+(:\d+)?$|^localhost\b/i.test(base) ? "http://" : "https://") + base;
+        const target = window.__sagaWeb ? "/api/fetch" : base + "/api/fetch", key = get("web_sync_key");
+        const H = { "Content-Type": "application/json", Accept: "application/json" }; if (key) H.Authorization = "Bearer " + key;
+        const r = window.__sagaWeb ? await fetch(target, { method: "POST", credentials: "same-origin", headers: H, body: JSON.stringify({ url, method, body }) }).then(async x => ({ status: x.status, body: await x.text() })) : await http("POST", target, { headers: H, body: JSON.stringify({ url, method, body }), _noPi: true });
+        if (!r || r.status !== 200) return null;
+        const j = JSON.parse(r.body || "{}");
+        return j && j.status ? { status: j.status, headers: {}, body: j.body || "", cached: !!j.cached } : null;
+      } catch (e) { return null; }
+    }
     async function http(method, url, opt = {}) {
       url = httpsUrl(url); // the app allows HTTPS only
       const headers = opt.headers || {}, body = opt.body || "";
+      if (!opt._noPi && PI_CACHED.test(url)) { const t0 = Date.now(), r = await viaPi(method, url, body); if (r) return counted(url, r, t0); }
       if (A) {
         const t0 = Date.now();
         return new Promise(res0 => {
@@ -674,6 +691,8 @@
                            cache: Object.assign({ load: () => Native.load("cache.json"), save: t => Native.saveLater("cache.json", t) },
                              Native.canAppend ? { loadLog: () => Native.load("cache.log"), append: t => Native.append("cache.log", t), clearLog: () => Native.saveLater("cache.log", ""), saveParts: parts => Native.saveParts("cache.json", parts) } : {}),
                            stamp: () => (window.Android && Android.stamp ? Android.stamp("canonsync.json") : ""),
+                           // 0.9.4: settings changes as lines in settings.log (see Store._sJournal)
+                           settingsLog: Native.canAppend ? { load: () => Native.load("settings.log"), append: t => Native.append("settings.log", t), clear: () => Native.saveLater("settings.log", "") } : null,
                            // keys and tokens: encrypted with the phone's Keystore when this Android build offers it
                            secrets: window.Android && Android.secretsLoad ? { load: () => Android.secretsLoad(), save: t => Android.secretsSave(t) } : null });
   // Personal defaults and keys come from preset.js; the shareable build ships that file empty.
@@ -805,6 +824,7 @@
   }
   // ---- what's new: shown once after an update (never on a fresh install)
   const CHANGES = [
+    ["0.9.4", ["Faster: changing a setting no longer rewrites your whole save file (about 8 MB). Saga writes just the change and folds it in later, so taps in Settings and on toggles feel instant.", "Faster lists: long lists and grids skip drawing rows that are off screen, and look-ups by IMDb, TMDB, Steam, ISBN or title use one shared index instead of searching every list each time.", "Faster start: the Doctor Who data (390 KB) loads after the first screen, and only when the Doctor Who tab is on.", "Your website as a cache: when you have a Saga website on your Pi, JustWatch and blu-ray.com answers come through it first. The Pi keeps them 12 hours and gives its last copy when the site is down. On the website, posters are kept on the Pi for 30 days, as WebP when it can."]],
     ["0.9.3", ["Release radar: Saga reads a Google Sheet of release dates kept up to date by AI agents you schedule (or by you): films, series, games, books and manga, 4K and disc editions, Doctor Who. Dates show on each title's, game's and book's page, the next 30 days and moved dates in a Home card, and as notifications if you want. Anyone can set up their own: Settings › Accounts and sync › Release radar has the guide, the agent's instructions and buttons that copy your lists for the agents.",
       "Home: Rate what you finished (what you finished in the last 60 days without a rating; in Saga a rating is what marks it finished) and, once a month, Still going? (what you're watching, playing or reading but haven't touched in two months: Pause, Drop or Keep).",
       "Tonight: filters for Owned (what's on your shelf and the games you own), On my services and Rewatch (films you loved, not seen for a year); a pick on your shelf says so. A sequel waits until you've seen or finished what comes before it.",
@@ -3274,6 +3294,7 @@
       else if (existing && localStorage.getItem("gc_mine") !== "0") { await loadScript("gc-mine.js"); if (window.GC_MINE && window.GC_MINE.length) rows = GC.fromOld({}, window.GC_MINE); }
       if (rows.length) { games.games = rows; games.save(); gn = rows.length; }
     }
+    await dwReady();
     if (window.DW_DATA) {
       const snapDw = P_settings().SH.read("snap_dw.json");
       if (!snapDw && existing) await loadScript("dw-mine.js");
@@ -3286,6 +3307,10 @@
     if (gn || dn) toast(`Brought over ${gn ? `${fmt(gn)} games` : ""}${gn && dn ? " and " : ""}${dn ? `${fmt(dn)} Doctor Who marks` : ""}`);
     render();
   }
+  // 0.9.4: the Doctor Who data (390 KB) is read only when the Doctor Who tab is on, after the first screen is up
+  let dwP = null;
+  function dwReady() { if (window.DW_DATA) return Promise.resolve(true); return dwP = dwP || loadScript("dw-data.js").then(ok => { if (ok && window.DW_DATA) { try { render(); } catch (e) { /* the next render shows it */ } } else dwP = null; return ok; }); }
+  window.__dwReady = dwReady;
   const loadScript = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
 
   // ------------------------------------------------------------ dialogs
@@ -3927,7 +3952,7 @@
     if (el.dataset && el.dataset.lang) { BantaShell.setLang(el.value); prefsOut(); toast(el.value === "it" ? "Italiano attivo" : "English on"); render(); return; }
     if (el.dataset && el.dataset.feature) {
       BantaShell.setFeature(el.dataset.feature, el.checked); prefsOut();
-      if (el.dataset.feature === "dw") dwSoon(true);
+      if (el.dataset.feature === "dw") dwReady().then(() => dwSoon(true));
       db.set("features_seen", "1");
       if (el.dataset.feature === "streamAlerts") { db.set("stream_alerts", el.checked ? "1" : "0"); db.flush(); }
       toast(`${P_settings().FEATURES.find(f => f[0] === el.dataset.feature)[1]}: ${el.checked ? "on" : "off"}`);
@@ -3956,7 +3981,7 @@
 
   // leaving the app: everything written now and waited for, so a background sync starts from the latest copy
   // leaving the app: everything not yet written is written at once (the background job reads these files)
-  const saveAllNow = () => { commitFields(); if (libPending() || libLogN) { libDirtyAll = true; libWrite(true); } else libOwnStamp(); gamesFile.now(); booksFile.now(); if (db._timer || db._flushing || db._cacheDirty || db._dirty) db.flush(true); };
+  const saveAllNow = () => { commitFields(); if (libPending() || libLogN) { libDirtyAll = true; libWrite(true); } else libOwnStamp(); gamesFile.now(); booksFile.now(); if (db._timer || db._flushing || db._cacheDirty || db._dirty) db.flush(true); else if (db._sLines && db._sLines.length) db._sFlush(); };
   window.addEventListener("pagehide", saveAllNow);
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveAllNow(); });
   window.__paused = saveAllNow;
@@ -4012,6 +4037,7 @@
   let dwT = null;
   function dwSoon(now) {
     if (window.__sagaWeb && window.__sagaPhoneSeen !== false) return;
+    if (!window.DW_DATA) { if (secOn("timeline")) dwReady().then(ok => ok && dwSoon(now)); return; }
     clearTimeout(dwT);
     dwT = setTimeout(() => { try { const r = dwMirror(); const n = r.books + r.films + r.games; if (now && (n || r.removed)) toast(`Doctor Who: ${fmt(n)} added to Books, Watch and Games${r.removed ? `, ${fmt(r.removed)} taken out` : ""}`); } catch (e) { logError("dw mirror", e.message); } }, now ? 300 : 2500);
   }
@@ -4159,6 +4185,7 @@
   try { const nz = fixImdbPageNoise(); if (nz && (nz.films || nz.games)) { render(); setTimeout(() => toast(`Removed ${fmt(nz.films)} title${nz.films === 1 ? "" : "s"}${nz.games ? ` and ${fmt(nz.games)} games` : ""} IMDb's page had wrongly marked watched. A copy from before is in Settings › Data.`), 1500); } } catch (e) { logError("fix", e.message); }
   try { const fx = fixListedWatched(); if (fx && (fx.films || fx.games)) { render(); setTimeout(() => toast(`${fmt(fx.films)} titles and ${fmt(fx.games)} games were only on a list, not rated: back to To watch / Wishlist`), 1200); } } catch (e) { logError("fixlisted", e.message); }
   applyPending();
+  if (secOn("timeline")) dwReady();
   setTimeout(() => window.__sharePoll(), 400);
   setTimeout(() => { if (!navigator.webdriver || window.__wantDw) dwSoon(); }, 6000);
   applyBackground();
@@ -4201,5 +4228,5 @@
   const last = parseFloat(db.get("last_sync", "0")) || 0;
   const hasSources = db.get("username") || db.get("imdb_user") || db.get("canon_urls") || db.get("imdb_lists");
   if (db.get("auto_sync") === "1" && hasSources && Date.now() / 1000 - last > AUTO_SYNC_HOURS * 3600) { db.set("sync_open", "0"); doSync(); db.set("sync_open", "1"); }
-  window.__app = { streamsFor: (...x) => streamsFor(...x), activity: () => activity(), statusNow: () => lastMemo || [], libSearchFor: q => { go("library"); ui.libQ = q; ui.libType = "all"; libSearch(); }, secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
+  window.__app = { get dataVer() { return dataVer; }, streamsFor: (...x) => streamsFor(...x), activity: () => activity(), statusNow: () => lastMemo || [], libSearchFor: q => { go("library"); ui.libQ = q; ui.libType = "all"; libSearch(); }, secOn, libDetails: it => L.details(Native.http, it, libOpt()), viewPoster, dwMirror, nightRun, fixImdbPageNoise, libSave, openHistory, behindCheck, libSyncOne, fixListedWatched, webApi, webWhy, prefsIn, prefsOut, keysIn, keysText, notDropped, openLib, wipe, syncWithWebServer, whatsNew, setLook, icsText, forYou, picksToday, imgState, applyRule, RULE_PRESETS: P_rules().RULE_PRESETS, wrappedData, wrappedText, universeEntries, openWrapped, livePull, ownTraktChange, logError, widgetFiles, fillImages, lib, libAdopt, db, ui, render, setTab, go, Native, invalidate, games, books, migrate, doSync, bundle: P_backup().bundle, applyBackup, readBackup2, yearCounts, sealBackup, openBackup, restoreFrom, undoRestore, bundleOut };
 })();

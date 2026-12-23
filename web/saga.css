@@ -506,3 +506,7 @@ summary { padding-block: 4px; cursor: pointer; } /* 0.9.1: 24px tap target at le
   .btn.small::after, .chip::after, .iconbtn::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 48px; min-width: 48px; transform: translateY(-50%); }
   .iconbtn::after { left: 50%; transform: translate(-50%, -50%); width: 48px; }
 }
+/* 0.9.4: long lists and cover grids: rows and covers off the screen aren't laid out or painted until you scroll near
+   them (their place is kept with an estimated size, so the page doesn't jump) */
+main#view .listcard > .item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+main#view .grid > .tile, main#view .grid > [data-action] { content-visibility: auto; contain-intrinsic-size: auto 280px; }

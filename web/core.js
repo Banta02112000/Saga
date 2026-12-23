@@ -274,9 +274,46 @@
           if (fromMain) { this._cacheDirty = true; this._cacheFull = true; this.touch(); } // an older file kept the cache inside: move it out
         }
       }
+      this._sLines = []; this._sAfter = null; this._sTimer = null; this._sSize = 0; this._fullInFlight = false;
+      this._applySettingsLog();
       this._sec = this._secLoad();
       this._moveSecrets();
     }
+    // ---- 0.9.4: a settings journal. Changing one setting used to rewrite the whole file (about 8 MB with a big
+    // library); now it adds one line to settings.log, and the file is rewritten only when something else in it
+    // changes, when the journal passes 300 KB, or before the website sync (foldSettings). canonsync.json stays the
+    // whole truth (older screens and the website read it); the journal is applied on top when it's loaded.
+    _applySettingsLog() {
+      const sl = this.persist && this.persist.settingsLog; if (!sl || !sl.load) return;
+      let t = ""; try { t = sl.load() || ""; } catch (e) { return; }
+      this._sSize = t.length;
+      for (const line of t.split("\n")) { if (!line) continue; try { const [k, v] = JSON.parse(line); if (v === null) delete this.settings[k]; else this.settings[k] = v; } catch (e) { /* a torn last line */ } }
+    }
+    _sJournal(k, v) {
+      const sl = this.persist && this.persist.settingsLog;
+      if (!sl || !sl.append || !sl.clear || CONFIG_BUSY.on) return false;
+      const line = JSON.stringify([k, v]);
+      this._sLines.push(line); if (this._fullInFlight && this._sAfter) this._sAfter.push(line);
+      this._sSize += line.length + 1;
+      if (this._sSize > 300000) { this.touch(); return true; } // folded into the file by the next full save
+      if (!this._sTimer) this._sTimer = setTimeout(() => this._sFlush(), 800);
+      return true;
+    }
+    _sFlush() {
+      clearTimeout(this._sTimer); this._sTimer = null;
+      if (!this._sLines.length) return;
+      const t = this._sLines.join("\n") + "\n"; this._sLines = [];
+      try { this.persist.settingsLog.append(t); } catch (e) { this.touch(); }
+    }
+    // a full save has the settings in it: the journal starts over (with what changed while the save was being built)
+    _sFolded(after) {
+      const sl = this.persist && this.persist.settingsLog; if (!sl || !sl.clear) return;
+      clearTimeout(this._sTimer); this._sTimer = null; this._sLines = [];
+      try { sl.clear(); this._sSize = 0; if (after && after.length) { const t = after.join("\n") + "\n"; sl.append(t); this._sSize = t.length; } } catch (e) { /* the journal stays: applied again on load, harmless */ }
+    }
+    get settingsPending() { return this._sSize > 0 || this._sLines.length > 0; }
+    // before the website reads canonsync.json: the journal folded in
+    foldSettings() { if (this.settingsPending) this.flush(true); }
 
     // null when there's no encrypted store; otherwise the stored keys as an object
     _secLoad() {
@@ -389,6 +426,7 @@
       const text = JSON.stringify(this.toJSON());
       if (!sync && this.persist.saveLater) { this.persist.saveLater(text); this._stamp = null; }
       else { this.persist.save(text); this._stamp = this._fileStamp(); }
+      this._sFolded(null);
       this._lastFlush = Date.now();
       if (this._cacheDirty) this.flushCache(sync);
     }
@@ -401,9 +439,11 @@
           this._again = false;
           if (this.persist.prepare) await this.persist.prepare();
           const gen = ++this._gen;
+          this._fullInFlight = true; this._sAfter = [];
           const parts = await jsonParts(this.toJSON());
-          if (gen !== this._gen) break;
-          if (await this.persist.saveParts(parts, () => gen === this._gen)) { this._stamp = null; this._lastFlush = Date.now(); }
+          if (gen !== this._gen) { this._fullInFlight = false; break; }
+          if (await this.persist.saveParts(parts, () => gen === this._gen)) { this._stamp = null; this._lastFlush = Date.now(); this._sFolded(this._sAfter); }
+          this._fullInFlight = false; this._sAfter = null;
         } while (this._again);
       } catch (e) { /* the next change saves again */ }
       this._flushing = false;
@@ -429,7 +469,8 @@
         if (this._secSave()) { if (k in this.settings) { delete this.settings[k]; this.touch(); } return; }
         if (old === undefined) delete this._sec[k]; else this._sec[k] = old;
       }
-      this.settings[k] = String(v); this.touch();
+      this.settings[k] = String(v);
+      if (!this._sJournal(k, String(v))) this.touch();
     }
 
     // 0.5.9: the same, 400 rows at a time with a pause in between (a sync adds tens of thousands of rows)
@@ -636,7 +677,7 @@
       if (st && st === own) return false;
       const raw = this.persist.load();
       if (!raw) return false;
-      try { const d = JSON.parse(raw); const sec = this._secLoad(); if (sec) this._sec = sec; const keep = this.tmdbCache; this._gen++; this.reset(); this.fromJSON(d);
+      try { const d = JSON.parse(raw); const sec = this._secLoad(); if (sec) this._sec = sec; const keep = this.tmdbCache; this._gen++; this.reset(); this.fromJSON(d); this._sFlush(); this._applySettingsLog();
         for (const [k, v] of keep) if (!this.tmdbCache.has(k)) this.tmdbCache.set(k, v); // the cache file isn't part of the reload
         if (this.persist.cache && d.tmdbCache && d.tmdbCache.length) { this._cacheFull = true; this._cacheTouch(); }
         this._stamp = st; return true; } catch (e) { return false; }

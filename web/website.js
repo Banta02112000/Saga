@@ -220,6 +220,8 @@
       if (mj.imdbCheck && JSON.stringify(mj.imdbCheck) !== JSON.stringify(WS.get().imdb || null)) WS.set({ imdb: mj.imdbCheck }); // 0.7.3: the Pi's daily IMDb check
       const last = WS.get().state || {};
       const changedHere = [];
+      // 0.9.4: the settings journal folded into canonsync.json first, so the website gets the current settings
+      try { if (A.db.foldSettings) A.db.foldSettings(); } catch (e) { /* the file as it is */ }
       // 0.7.0: websites that keep a history send and take only the entries that changed; the first time (and whenever
       // the two disagree) the whole file goes, as before. A copy of everything is kept before the first one.
       const SE = window.SagaEntries, v2 = !!(mj.sync2 && SE), S2 = (WS.get().v2) || {};
