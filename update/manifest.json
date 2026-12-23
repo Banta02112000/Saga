@@ -1,9 +1,0 @@
-{
- "version": "0.9.4",
- "shell": 1,
- "bundle": "bundle.gz",
- "sig": "bundle.sig",
- "size": 982718,
- "sha256": "de425931dff329c91abaacc98b44804ce0f1a870d3c82354204187e435fe63f1",
- "files": 50
-}

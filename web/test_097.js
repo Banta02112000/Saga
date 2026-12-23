@@ -81,8 +81,11 @@ const mock = (seed) => {
   const bid = await pg.evaluate(() => { const a = window.__app; const r = a.books.add({ title: "Long Road", authors: ["A. Writer"], pages: 400 }, "reading"); const b = r.book || r; b.currentPage = 50; a.books.save(); return b.id; });
   await pg.evaluate(id => { window.__app.go("books"); window.Kit.mods.books.open(id); }, bid); await pg.waitForTimeout(300);
   if (!/Time 3 sessions and Saga learns how fast you read/.test(await text())) throw new Error("the timer offer on a book");
-  await pg.evaluate(() => document.querySelector('#overlay [data-action="btimerstart"]').click()); await pg.waitForTimeout(200);
-  let n = await pg.evaluate(() => window.__notes.slice(-1)[0]);
+  const n0 = await pg.evaluate(() => window.__notes.length);
+  await pg.evaluate(() => document.querySelector('#overlay [data-action="btimerstart"]').click());
+  // (a slow machine can post other notes around it, such as a game timer's "hide": look for the book's own note)
+  await pg.waitForFunction(k => window.__notes.slice(k).some(x => x[0] === "show" && x[1] === "book"), n0, { timeout: 5000 }).catch(() => {});
+  let n = await pg.evaluate(k => window.__notes.slice(k).filter(x => x[1] === "book").slice(-1)[0], n0);
   if (!n || n[0] !== "show" || n[1] !== "book" || n[3] !== "Stop") throw new Error("notification while reading: " + JSON.stringify(n));
   const session = async (mins, toPage) => {
     await pg.evaluate(([m]) => { const t = JSON.parse(window.__app.db.get("btimer")); t.t -= m * 60000; window.__app.db.set("btimer", JSON.stringify(t)); }, [mins]);
@@ -93,7 +96,7 @@ const mock = (seed) => {
   await session(30, 70);
   let b = await pg.evaluate(id => window.__app.books.get(id), bid);
   if (b.currentPage !== 70 || !b.timed || b.timed.length !== 1 || b.timed[0].p0 !== 50 || b.timed[0].p1 !== 70) throw new Error("a session saved: " + JSON.stringify([b.currentPage, b.timed]));
-  if ((await pg.evaluate(() => window.__notes.slice(-1)[0]))[0] !== "hide") throw new Error("the notification goes when stopped");
+  if (!(await pg.evaluate(() => window.__notes.slice(-6).some(x => x[0] === "hide" && x[1] === "book")))) throw new Error("the notification goes when stopped");
   for (const [m, p] of [[40, 90], [20, 100]]) { await pg.evaluate(() => document.querySelector('#overlay [data-action="btimerstart"]').click()); await pg.waitForTimeout(150); await session(m, p); }
   const sp = await pg.evaluate(() => { const x = window.SagaExtras.timeData(); window.Saga.sheet(window.SagaExtras.timeHtml()); return x; });
   const tx = await text();
@@ -103,8 +106,10 @@ const mock = (seed) => {
   // 2. Stop tapped in a notification: a game logged up to the tap; a book stopped at the tap, asking the page
   const gid = await pg.evaluate(() => { const g = window.__app.games.add({ title: "Clockwork Tower", date: "2021-05-01", hours: 30 }, "backlog").game; window.__app.games.save(); return g.id; });
   await pg.evaluate(id => { window.Saga.close(); window.__app.go("games"); window.Kit.mods.games.act("gopen", { dataset: { id } }); }, gid); await pg.waitForTimeout(200);
-  await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimerstart"]').click()); await pg.waitForTimeout(200);
-  n = await pg.evaluate(() => window.__notes.slice(-1)[0]);
+  const g0 = await pg.evaluate(() => window.__notes.length);
+  await pg.evaluate(() => document.querySelector('#overlay [data-action="gtimerstart"]').click());
+  await pg.waitForFunction(k => window.__notes.slice(k).some(x => x[0] === "show" && x[1] === "game"), g0, { timeout: 5000 }).catch(() => {});
+  n = await pg.evaluate(k => window.__notes.slice(k).filter(x => x[1] === "game").slice(-1)[0], g0);
   if (!n || n[1] !== "game" || n[3] !== "Stop and log") throw new Error("notification while playing: " + JSON.stringify(n));
   await pg.evaluate(() => { const t = JSON.parse(window.__app.db.get("gtimer")); t.t -= 90 * 60000; window.__app.db.set("gtimer", JSON.stringify(t)); localStorage.setItem("f:pending_actions.json", JSON.stringify([{ op: "timer_stop", kind: "game", ms: t.t + 45 * 60000 }])); window.__resumed(); });
   await pg.waitForTimeout(400);
